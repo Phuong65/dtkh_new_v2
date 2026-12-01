@@ -49,6 +49,7 @@ import { TabsModule } from 'primeng/tabs';
 import { PanelModule } from 'primeng/panel';
 import { DialogModule } from 'primeng/dialog';
 import { DatePickerModule } from 'primeng/datepicker';
+import { TooltipModule } from 'primeng/tooltip';
 import { BaitapChuyendeComponent } from '../baitap-chuyende/baitap-chuyende.component';
 import { DocumentFileAndLink } from '@modules/shared/components/form-document-file-and-link/form-document-file-and-link.component';
 import { OvicDateTimePipe } from '../../../../../shared/pipes/ovic-date-time.pipe';
@@ -72,7 +73,7 @@ interface CoursePlanDisplay extends CoursePlanActivities {
 
 @Component({
     standalone: true,
-    imports: [CommonModule, SharedModule, TabsModule, PanelModule, DialogModule, DatePickerModule, ReactiveFormsModule, FormsModule, BaitapChuyendeComponent, OvicDateTimePipe, OvicFileSizePipe, OvicFileIconPipe, AudioViewerComponent, ViewDocumentComponent],
+    imports: [CommonModule, SharedModule, TabsModule, PanelModule, DialogModule, DatePickerModule, ReactiveFormsModule, FormsModule, BaitapChuyendeComponent, OvicDateTimePipe, OvicFileSizePipe, OvicFileIconPipe, AudioViewerComponent, ViewDocumentComponent, TooltipModule],
     selector: 'app-class-noidung-giangday-v2',
     templateUrl: './class-noidung-giangday-v2.component.html',
     styleUrls: ['./class-noidung-giangday-v2.component.css']

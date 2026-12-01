@@ -1,21 +1,19 @@
 <div class="layout_component_container class-details" [ngClass]="closeLeft?'close-left-body':''">
     <div class="class-details-left">
-        <button style="margin-left: 5px; padding: 0px; min-width: 0px; z-index: 50;" (click)="closeLeftBody()"
-            class="btn btn-success button-close-left-body">
-            <i style="margin: 0px;vertical-align: middle; font-size: 13px;"
-                [ngClass]="closeLeft?'pi pi-angle-double-right':'pi pi-angle-double-left'"></i>
+        <button type="button" (click)="closeLeftBody()" class="btn btn-success button-close-left-body"
+            [attr.aria-label]="closeLeft ? 'Mở thanh điều hướng' : 'Thu gọn thanh điều hướng'">
+            <i [ngClass]="closeLeft ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'" aria-hidden="true"></i>
         </button>
-        <div class="class-details-left-menu">
-            <mat-selection-list (selectionChange)="onSelectedMenu($event)" [multiple]="false" class="selection-list-mat"
-                #items>
-                @for (item of settingOwnClass_1 ; track item) {
-<mat-list-option [selected]="selectedMenu && selectedMenu.id === item.id ? true: false"
-                    [value]="item">
-                    <div mat-line style="font-weight: 500;">{{item.label}}</div>
-                </mat-list-option>
-}
-            </mat-selection-list>
-        </div>
+        <nav class="class-details-left-menu" aria-label="Điều hướng lớp học">
+            @for (item of settingOwnClass_1; track item.id) {
+                <button type="button" class="class-details-menu-item"
+                    [class.class-details-menu-item--active]="selectedMenu && selectedMenu.id === item.id"
+                    [attr.aria-current]="selectedMenu && selectedMenu.id === item.id ? 'page' : null"
+                    (click)="onSelectedMenu(item)">
+                    <span>{{ item.label }}</span>
+                </button>
+            }
+        </nav>
     </div>
     <div class="class-details-right">
         <!-- <div class="class-section-grid-background"></div> -->

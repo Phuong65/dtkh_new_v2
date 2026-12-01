@@ -43,7 +43,7 @@
         </button>
 }
         @if (displayDelete && tongtest !== 0) {
-<button ngbTooltip="Xóa" container="body" placement="left"
+<button pTooltip="Xóa" appendTo="body" tooltipPosition="left"
             (click)="deleteTest()" style="line-height: 1; margin-left: 5px;" class="btn btn-danger btn-icon">
             <i class="fa fa-trash"></i>
         </button>
@@ -90,8 +90,8 @@
                                     class="p-input-icon-left ml-auto filter-student-test-status">
                                     <button pBadge value="{{list_warning.length}}" severity="danger"
                                         (click)="openWarning()"
-                                        ngbTooltip="Danh sách cảnh báo thoát khỏi màn hình bài KT (sử dụng phần mềm khác hoặc tab khác,...)"
-                                        placement="left" container="body" style="margin-left: 5px; line-height: 1;"
+                                        pTooltip="Danh sách cảnh báo thoát khỏi màn hình bài KT (sử dụng phần mềm khác hoặc tab khác,...)"
+                                        tooltipPosition="left" appendTo="body" style="margin-left: 5px; line-height: 1;"
                                         class="btn btn-warning btn-icon">
                                         <i class="fa fa-exclamation-circle"></i>
                                     </button>
@@ -242,7 +242,7 @@
                                             @if (row.user && row.user['is_locked'] === 1) {
 <button (click)="unLockLoginStudent(row)"
                                                
-                                                ngbTooltip="Đã khóa đăng nhập" container="body" placement="left"
+                                                pTooltip="Đã khóa đăng nhập" appendTo="body" tooltipPosition="left"
                                                 style="margin-right: 5px;" pButton pRipple type="button"
                                                 icon="pi pi-lock" class="p-button-danger p-button-text">
                                             </button>
@@ -250,15 +250,15 @@
                                             @if (row.user && row.user['is_locked'] === 0) {
 <button (click)="lockLoginStudent(row)"
                                                
-                                                ngbTooltip="Đã mở khóa đăng nhập" container="body" placement="left"
+                                                pTooltip="Đã mở khóa đăng nhập" appendTo="body" tooltipPosition="left"
                                                 style="margin-right: 5px;" pButton pRipple type="button"
                                                 icon="pi pi-lock-open" class="p-button-secondary p-button-text">
                                             </button>
 }
                                             <button
                                                 [disabled]="row['student_test'] &&  row['student_test'].status === 0 ? false : true"
-                                                (click)="nopBaiOne(row)" ngbTooltip="Yêu cầu nộp bài" container="body"
-                                                placement="left" style="margin-right: 5px;" pButton pRipple
+                                                (click)="nopBaiOne(row)" pTooltip="Yêu cầu nộp bài" appendTo="body"
+                                                tooltipPosition="left" style="margin-right: 5px;" pButton pRipple
                                                 type="button" icon="pi pi-inbox" class="p-button-success p-button-text">
                                             </button>
                                             @if (row['student_test'] && row['student_test']['tracking'] && row['student_test']['tracking']['warnings'] && row['student_test']['tracking']['warnings'].length > 0) {
@@ -267,14 +267,14 @@
                                                 (click)="openWarningStudent(row)" pBadge
                                                 value="{{ row['student_test'] && row['student_test']['tracking'] && row['student_test']['tracking']['warnings']?row['student_test']['tracking']['warnings'].length: 0}}"
                                                 severity="danger"
-                                                ngbTooltip="Số lần cảnh báo sử dụng phần mềm khác hoặc thoát khỏi bài KT"
-                                                container="body" placement="left" style="margin-right: 5px;" pButton
+                                                pTooltip="Số lần cảnh báo sử dụng phần mềm khác hoặc thoát khỏi bài KT"
+                                                appendTo="body" tooltipPosition="left" style="margin-right: 5px;" pButton
                                                 pRipple type="button" icon="pi pi-info-circle"
                                                 class="p-button-warning p-button-text btn-warning-test-15">
                                             </button>
 }
-                                            <button [matMenuTriggerFor]="menuActionTest" ngbTooltip="Thao tác khác"
-                                                container="body" placement="left" style="margin-right: 5px;" pButton
+                                            <button [matMenuTriggerFor]="menuActionTest" pTooltip="Thao tác khác"
+                                                appendTo="body" tooltipPosition="left" style="margin-right: 5px;" pButton
                                                 pRipple type="button" icon="pi pi-ellipsis-h"
                                                 class="p-button-info p-button-text">
                                             </button>

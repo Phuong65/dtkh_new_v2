@@ -11,11 +11,11 @@
             <button class="btn btn-primary" (click)="openAddImportSinhvien()"><i class="fa fa-refresh"
                     style="margin-right: 5px!important;"></i>Đồng bộ sinh viên</button>
             }
-            <!-- <button [attr.disabled]="list_student && list_student.length ? null: ''" container="body" placement="left"
-                ngbTooltip="Hiển thị theo nhóm" [ngClass]="openGroupStudent? 'btn btn-primary':'btn btn-cancel'"
+            <!-- <button [attr.disabled]="list_student && list_student.length ? null: ''" appendTo="body" tooltipPosition="left"
+                pTooltip="Hiển thị theo nhóm" [ngClass]="openGroupStudent? 'btn btn-primary':'btn btn-cancel'"
                 (click)="changeShowStudent()" class="btn-icon"><i class="fa fa-users"></i></button> -->
             @if (!openGroupStudent) {
-            <button container="body" placement="left" ngbTooltip="Xóa toàn bộ sinh viên trong lớp"
+            <button appendTo="body" tooltipPosition="left" pTooltip="Xóa toàn bộ sinh viên trong lớp"
                 class="btn btn-danger btn-icon" (click)="deleteStudents()"><i class="fa fa-trash"></i></button>
             }
         </div>
@@ -55,8 +55,8 @@
                                     @if (col['key'] === 'action') {
                                     <div>
                                         <button (click)="loadClassInCourse(row)"
-                                            style="margin-right: 5px; line-height: 1;" container="body" placement="left"
-                                            ngbTooltip="Lấy dữ liệu từ lớp học cũ sang lớp học hiện tại"
+                                            style="margin-right: 5px; line-height: 1;" appendTo="body" tooltipPosition="left"
+                                            pTooltip="Lấy dữ liệu từ lớp học cũ sang lớp học hiện tại"
                                             class="btn btn-success btn-icon">
                                             <i class="fa fa-exchange"></i>
                                         </button>
@@ -180,8 +180,8 @@
                                 <td>
                                     <div class="group-student-full-name"><button
                                             (click)="chooseLeaderGroup(child,rowData)" class="btn btn-cancel"
-                                            container="body" placement="left"
-                                            ngbTooltip="{{child['student_id'] === rowData.leader_id?'Nhóm trưởng':'Chọn làm nhóm trưởng'}}"><i
+                                            appendTo="body" tooltipPosition="left"
+                                            pTooltip="{{child['student_id'] === rowData.leader_id?'Nhóm trưởng':'Chọn làm nhóm trưởng'}}"><i
                                                 [ngClass]="child && child['student_id'] === rowData['leader_id']?'hight-star-color':''"
                                                 class="fa fa-star"></i></button>{{child['full_name']}}</div>
                                 </td>

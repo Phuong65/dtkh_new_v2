@@ -21,7 +21,7 @@ import {
     OB_STATUS_IMPORT_ONE_STUDENT,
     STATUS_IMPORT_ONE_STUDENT,
 } from '@modules/shared/utils/syscat';
-import { NgbModal, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { saveAs } from 'file-saver';
 import { Paginator, PaginatorModule } from 'primeng/paginator';
 import { catchError, concatMap, forkJoin, mergeMap, Observable, of, tap, throwError } from 'rxjs';
@@ -45,6 +45,7 @@ import { ButtonModule } from 'primeng/button';
 import { ClassPlanActivitiesTestsService } from '@modules/shared/services/class-plan-activities-tests.service';
 import { HelperService } from '@core/services/helper.service';
 import { FormsModule } from '@angular/forms';
+import { TooltipModule } from 'primeng/tooltip';
 
 export interface CLASS_GROUPS {
     group: number,
@@ -70,7 +71,7 @@ export interface TOPICS {
 @Component({
     selector: 'app-sinhvien-hvu',
     standalone: true,
-    imports: [ CommonModule, SharedModule, TableModule, PaginatorModule, NgbTooltipModule, MatListModule, CheckboxModule, DialogModule, DividerModule, MatProgressBarModule, ButtonModule,FormsModule],
+    imports: [ CommonModule, SharedModule, TableModule, PaginatorModule, MatListModule, CheckboxModule, DialogModule, DividerModule, MatProgressBarModule, ButtonModule, FormsModule, TooltipModule],
     templateUrl: './sinhvien-hvu.component.html',
     styleUrls: ['./sinhvien-hvu.component.css']
 })

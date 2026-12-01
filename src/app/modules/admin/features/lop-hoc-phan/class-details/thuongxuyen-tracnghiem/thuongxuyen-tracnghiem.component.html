@@ -79,8 +79,8 @@
             </div>
             }
             @if (displayDelete) {
-            <button (click)="deleteCode()" style="margin-left: 5px;" ngbTooltip="Xóa đề của sinh viên đã chọn"
-                container="body" placement="left" class="btn btn-danger btn-icon"><i class="fa fa-trash"></i>
+            <button (click)="deleteCode()" style="margin-left: 5px;" pTooltip="Xóa đề của sinh viên đã chọn"
+                appendTo="body" tooltipPosition="left" class="btn btn-danger btn-icon"><i class="fa fa-trash"></i>
             </button>
             }
         </div>
@@ -150,18 +150,18 @@
                                         </p-select>
                                         <button (click)="openGroupActionConfirm('diemdanh')" style="margin-left: 3px;"
                                             class="btn btn-warning  btn-icon"
-                                            ngbTooltip="Đánh dấu vắng mặt cho tất cả thành viên trong nhóm"
-                                            container="body">
+                                            pTooltip="Đánh dấu vắng mặt cho tất cả thành viên trong nhóm"
+                                            appendTo="body">
                                             <i class="fa fa-square-o"></i>
                                         </button>
                                         <button (click)="openGroupActionConfirm('huy_diemdanh')"
                                             style="margin-left: 3px;" class="btn btn-primary btn-icon"
-                                            ngbTooltip="Đánh dấu có mặt cho tất cả thành viên trong nhóm"
-                                            container="body">
+                                            pTooltip="Đánh dấu có mặt cho tất cả thành viên trong nhóm"
+                                            appendTo="body">
                                             <i class="fa fa-check-square-o"></i>
                                         </button>
                                         <button (click)="openGroupActionConfirm('submit')" style="margin-left: 3px;"
-                                            class="btn btn-danger btn-icon" ngbTooltip="Thu bài nhóm" container="body">
+                                            class="btn btn-danger btn-icon" pTooltip="Thu bài nhóm" appendTo="body">
                                             <i class="fa fa-stop-circle-o"></i>
                                         </button>
                                     </div>
@@ -320,31 +320,31 @@
                                             <button (click)="openWarningStudent(row)" pBadge
                                                 value="{{ row['test_tracnghiem'] && row['test_tracnghiem']['tracking'] && row['test_tracnghiem']['tracking']['warning']?row['test_tracnghiem']['tracking']['warning'].length: 0}}"
                                                 severity="danger"
-                                                ngbTooltip="Số lần cảnh báo sử dụng phần mềm khác hoặc thoát khỏi bài KT"
-                                                container="body" placement="left" style="margin-right: 5px;" pButton
+                                                pTooltip="Số lần cảnh báo sử dụng phần mềm khác hoặc thoát khỏi bài KT"
+                                                appendTo="body" tooltipPosition="left" style="margin-right: 5px;" pButton
                                                 pRipple type="button" icon="pi pi-info-circle"
                                                 class="p-button-warning p-button-text btn-warning-test-15">
                                             </button>
                                             }
                                             @if (row['status_test'] === 1 || row['status_test'] === -2) {
                                             <button (click)="pauseAndContinue(row)"
-                                                [ngbTooltip]="row['status_test'] === 1 ? 'Cho tạm dừng bài kiểm tra':'Cho bài kiểm tra tiếp tục'"
-                                                container="body" placement="left" style="margin-right: 5px;" pButton
+                                                [pTooltip]="row['status_test'] === 1 ? 'Cho tạm dừng bài kiểm tra':'Cho bài kiểm tra tiếp tục'"
+                                                appendTo="body" tooltipPosition="left" style="margin-right: 5px;" pButton
                                                 pRipple type="button"
                                                 [icon]="row['status_test'] === -2 ?'pi pi-play':'pi pi-pause'"
                                                 class="p-button-help p-button-text">
                                             </button>
                                             }
                                             @if (row.user && row.user['is_locked'] === 1) {
-                                            <button (click)="unLockLoginStudent(row)" ngbTooltip="Đã khóa đăng nhập"
-                                                container="body" placement="left" style="margin-right: 5px;" pButton
+                                            <button (click)="unLockLoginStudent(row)" pTooltip="Đã khóa đăng nhập"
+                                                appendTo="body" tooltipPosition="left" style="margin-right: 5px;" pButton
                                                 pRipple type="button" icon="pi pi-lock"
                                                 class="p-button-danger p-button-text">
                                             </button>
                                             }
                                             @if (row.user && row.user['is_locked'] === 0) {
-                                            <button (click)="lockLoginStudent(row)" ngbTooltip="Đã mở khóa đăng nhập"
-                                                container="body" placement="left" style="margin-right: 5px;" pButton
+                                            <button (click)="lockLoginStudent(row)" pTooltip="Đã mở khóa đăng nhập"
+                                                appendTo="body" tooltipPosition="left" style="margin-right: 5px;" pButton
                                                 pRipple type="button" icon="pi pi-lock-open"
                                                 class="p-button-secondary p-button-text">
                                             </button>

@@ -1,4 +1,4 @@
-import { NgbModal, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ClassPlanActivityStudentTestsService } from '@modules/shared/services/class-plan-activity-student-tests.service';
 import { Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, viewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -25,6 +25,7 @@ import { DialogModule } from 'primeng/dialog';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LARGE_MODAL_OPTIONS, MAXIMIZE_MODAL_OPTIONS, ROLES } from '@modules/shared/utils/syscat';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { SelectModule } from 'primeng/select';
 import { CourseQuestions } from '@modules/shared/models/course-questions';
 import { CourseQuestionsService } from '@modules/shared/services/course-questions.service';
@@ -93,7 +94,7 @@ interface BulkAiProgress {
     templateUrl: './theodoi-kiemtra-daugio.component.html',
     styleUrls: ['./theodoi-kiemtra-daugio.component.css'],
     standalone: true,
-    imports: [CommonModule, SharedModule, PaginatorModule, TableModule, DialogModule, ReactiveFormsModule, FormsModule, ButtonModule, SelectModule, NgbTooltipModule, MatMenuModule, ViewTracnghiemTuluanComponent]
+    imports: [CommonModule, SharedModule, PaginatorModule, TableModule, DialogModule, ReactiveFormsModule, FormsModule, ButtonModule, SelectModule, MatMenuModule, TooltipModule, ViewTracnghiemTuluanComponent]
 })
 export class TheodoiKiemtraDaugioComponent implements OnInit, OnDestroy {
     @ViewChild('scrollMe') private warningScroll: ElementRef;

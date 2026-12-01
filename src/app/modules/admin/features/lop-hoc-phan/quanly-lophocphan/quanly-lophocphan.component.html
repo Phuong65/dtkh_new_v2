@@ -17,23 +17,23 @@
                 style="margin-left: 5px;" (onChange)="onChangeFilter($event, 'hocky' )" [options]="listHocky"
                 placeholder="- Học kỳ -" optionId="value" optionLabel="label" [filter]="true">
             </ovic-dropdown>
-            <button class="btn btn-icon" [disabled]="startProgress" (click)="chooseStyleClass(1)" container="body"
-                placement="left" ngbTooltip="Hiển thị dưới dạng thẻ"
+            <button class="btn btn-icon" [disabled]="startProgress" (click)="chooseStyleClass(1)" appendTo="body"
+                tooltipPosition="left" pTooltip="Hiển thị dưới dạng thẻ"
                 [ngClass]="activeIndex_class === 1?'btn btn-primary':'btn btn-secondary'"><i style="margin-right: 0px;"
                     class="pi pi-th-large"></i></button>
-            <button class="btn btn-icon" [disabled]="startProgress" (click)="chooseStyleClass(0)" container="body"
-                placement="left" ngbTooltip="Hiển thị dưới dạng danh sách"
+            <button class="btn btn-icon" [disabled]="startProgress" (click)="chooseStyleClass(0)" appendTo="body"
+                tooltipPosition="left" pTooltip="Hiển thị dưới dạng danh sách"
                 [ngClass]="activeIndex_class === 0?'btn btn-primary':'btn btn-secondary'"><i style="margin-right: 0px;"
                     class="pi pi-list"></i></button>
             @if (isLanhDaoKhoa || isManager) {
-            <button class="btn btn-icon" (click)="filterMyClass()" [disabled]="startProgress" container="body"
-                placement="left" ngbTooltip="Lớp học được phân công"
+            <button class="btn btn-icon" (click)="filterMyClass()" [disabled]="startProgress" appendTo="body"
+                tooltipPosition="left" pTooltip="Lớp học được phân công"
                 [ngClass]="filterOwn?'btn btn-primary':'btn btn-secondary'"><i style="margin-right: 0px;"
                     class="pi pi-filter"></i></button>
             }
             @if (isLanhDaoKhoa || isManager) {
-            <button class="btn btn-icon" (click)="openFormAddClass(false)" [disabled]="startProgress" container="body"
-                placement="left" ngbTooltip="Thêm lớp học phần" class="btn btn-success"><i style="margin-right: 0px;"
+            <button class="btn btn-icon" (click)="openFormAddClass(false)" [disabled]="startProgress" appendTo="body"
+                tooltipPosition="left" pTooltip="Thêm lớp học phần" class="btn btn-success"><i style="margin-right: 0px;"
                     class="pi pi-plus"></i></button>
             }
         </div>

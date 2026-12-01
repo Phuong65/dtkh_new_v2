@@ -72,6 +72,7 @@ import { RoleService } from '@core/services/role.service';
 import { SharedModule } from '@modules/shared/shared.module';
 import { TableModule } from 'primeng/table';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { TooltipModule } from 'primeng/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { TabsModule } from 'primeng/tabs';
@@ -95,6 +96,7 @@ import { ResizingImageComponent } from '@modules/shared/components/resizing-imag
     CheckboxModule,
     RouterModule,
     MatButtonModule,
+    TooltipModule,
     ResizingImageComponent
 ],
     templateUrl: './quanly-lophocphan.component.html',

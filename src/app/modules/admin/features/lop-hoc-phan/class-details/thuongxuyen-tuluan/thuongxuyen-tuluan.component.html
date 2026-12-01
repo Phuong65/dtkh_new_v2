@@ -92,13 +92,13 @@
                                      
                                     <button (click)="openGroupActionConfirm('diemdanh')"
                                         style="margin-left: 3px; line-height: 1;" class="btn btn-warning btn-icon"
-                                        ngbTooltip="Đánh dấu vắng mặt cho tất cả thành viên trong nhóm"
-                                        container="body">
+                                        pTooltip="Đánh dấu vắng mặt cho tất cả thành viên trong nhóm"
+                                        appendTo="body">
                                         <i class="fa fa-square-o"></i>
                                     </button>
                                     <button (click)="openGroupActionConfirm('huy_diemdanh')"
                                         style="margin-left: 3px; line-height: 1;" class="btn btn-primary btn-icon"
-                                        ngbTooltip="Đánh dấu có mặt cho tất cả thành viên trong nhóm" container="body">
+                                        pTooltip="Đánh dấu có mặt cho tất cả thành viên trong nhóm" appendTo="body">
                                         <i class="fa fa-check-square-o"></i>
                                     </button>
                                 </div>
@@ -167,8 +167,8 @@
                                                 style="width: 100%; text-align: center;" [(ngModel)]="row[col['key']]"
                                                 type="text" />
                                             {{input_point | focusInput : index_focus : row.id}}
-                                            <button ngbTooltip="Chấm điểm theo tiêu chí" placement="left"
-                                                container="body" (click)="openPointCode(row)"
+                                            <button pTooltip="Chấm điểm theo tiêu chí" tooltipPosition="left"
+                                                appendTo="body" (click)="openPointCode(row)"
                                                 class="btn btn-primary btn-icon">
                                                 <i class="fa fa-pencil-square-o"></i>
                                             </button>

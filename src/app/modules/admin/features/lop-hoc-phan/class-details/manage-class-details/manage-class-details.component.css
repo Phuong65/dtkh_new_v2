@@ -10,9 +10,10 @@
     border-right: 1px solid #c8c8c8;
     position: relative;
     transition: all 0.3s;
-    box-shadow: 0 4px 4px 0 rgb(60 64 67 / 30%), 0 8px 12px 6px rgb(60 64 67 / 15%);
+    box-shadow: 4px 0 12px rgb(60 64 67 / 15%);
     background-color: #f2f2f2;
     font-weight: 600;
+    z-index: 2;
 }
 
 .class-details-right {
@@ -25,44 +26,37 @@
 
 /* Button close */
 .button-close-left-body {
-    margin-left: 5px;
-    /* padding: 0px 8px; */
-    min-width: 0px;
+    min-width: 0;
     position: absolute;
-    right: -14px;
+    right: -15px;
     top: calc(50% - 40px);
-    padding: 0;
-    width: 14px;
+    width: 15px;
     height: 80px;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
     border: none;
     background-color: transparent !important;
     box-shadow: none !important;
+    z-index: 3;
 }
 
-.button-close-left-body.btn.btn-success:before {
-    position: absolute;
-    content: '';
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 50%;
-    border-left: 15px solid #28a745;
-    border-top: 15px solid transparent;
-    z-index: -1;
+.button-close-left-body i {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
 }
 
-.button-close-left-body.btn.btn-success:after {
+.button-close-left-body.btn.btn-success::before {
     position: absolute;
+    inset: 0;
     content: '';
-    top: 50%;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-left: 15px solid #28a745 !important;
-    border-bottom: 15px solid transparent !important;
+    background: #28a745;
+    clip-path: polygon(0 0, 100% 18%, 100% 82%, 0 100%);
     z-index: -1;
 }
 
@@ -79,6 +73,46 @@
 .class-details-left-menu {
     height: 100%;
     overflow: auto;
+    scrollbar-width: thin;
+}
+
+.class-details-menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 1px dashed #c8c8c8;
+    background: transparent;
+    color: #111;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.class-details-menu-item:hover,
+.class-details-menu-item:focus-visible {
+    background-color: #e6f3fc;
+    outline: none;
+}
+
+.class-details-menu-item--active {
+    background-color: #cfe5f5;
+}
+
+.class-details-menu-item--active:hover,
+.class-details-menu-item--active:focus-visible {
+    background-color: #cfe5f5;
+}
+
+.class-details-menu-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .class-details-right-content {

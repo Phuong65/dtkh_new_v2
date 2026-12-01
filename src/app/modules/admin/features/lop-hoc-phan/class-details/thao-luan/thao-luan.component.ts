@@ -12,7 +12,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { KatexImgDirective } from '@modules/shared/directives/katex-img.directive';
 import { LoadMediaOnTextDirective } from '@modules/shared/directives/load-media-on-text.directive';
-import { NgbModal, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -52,7 +52,6 @@ import { OpenFileManagerV2Component } from '@modules/shared/components/open-file
         SharedModule,
         TableModule,
         PaginatorModule,
-        NgbTooltipModule,
         MatListModule,
         CheckboxModule,
         DialogModule,

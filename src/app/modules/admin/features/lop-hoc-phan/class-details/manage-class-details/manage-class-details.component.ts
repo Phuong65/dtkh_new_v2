@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
-import { MatListModule, MatSelectionListChange } from '@angular/material/list';
+import { MatListModule } from '@angular/material/list';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OvicQueryCondition } from '@core/models/dto';
 import { AuthService } from '@core/services/auth.service';
@@ -210,8 +210,8 @@ export class ManageClassDetailsComponent implements OnInit {
         this.closeLeft = !this.closeLeft;
     }
 
-    onSelectedMenu(event: MatSelectionListChange) {
-        this.selectedMenu = event.options[0].value;
+    onSelectedMenu(item: typeof this.settingOwnClass_1[number]) {
+        this.selectedMenu = item;
     }
 
 

@@ -6,6 +6,7 @@ import { SharedModule } from '@modules/shared/shared.module';
 import { CheckboxModule } from 'primeng/checkbox';
 import { Paginator, PaginatorModule } from 'primeng/paginator';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { TooltipModule } from 'primeng/tooltip';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -48,6 +49,7 @@ import { catchError, concatMap, finalize, forkJoin, from, map, mergeMap, of, tap
         CheckboxModule,
         DialogModule,
         DatePickerModule,
+        TooltipModule,
         PopoverModule
     ],
     templateUrl: './caidat-lophocphan.component.html',

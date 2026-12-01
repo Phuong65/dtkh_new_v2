@@ -27,7 +27,6 @@ import { Router } from '@angular/router';
 import { SharedModule } from '@modules/shared/shared.module';
 import { CommonModule } from '@angular/common';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { DividerModule } from 'primeng/divider';
@@ -57,7 +56,6 @@ import { OvicGroupsRadioV2Component } from '@modules/shared/components/ovic-grou
     SharedModule,
     TableModule,
     PaginatorModule,
-    NgbTooltipModule,
     MatListModule,
     CheckboxModule,
     DialogModule,

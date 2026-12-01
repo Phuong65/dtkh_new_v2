@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, ViewChild, ElementRef, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import {CommonModule} from '@angular/common';
 import { HelperService } from '@core/services/helper.service';
 import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute } from '@angular/router';
@@ -11,13 +12,12 @@ import { NORMAL_MODAL_OPTIONS } from '../../utils/syscat';
 import { AuthService } from '@core/services/auth.service';
 import { OpenFileManagerService } from '@modules/shared/services/open-file-manager.service';
 import { APP_CONFIGS } from '@env';
-import { BrowserModule } from '@angular/platform-browser';
 
 @Component({standalone: true, 
     selector: 'resizing-image',
     templateUrl: './resizing-image.component.html',
     styleUrls: ['./resizing-image.component.css'],
-    imports: [BrowserModule]
+    imports: [CommonModule]
 })
 export class ResizingImageComponent implements OnInit, OnChanges {
 

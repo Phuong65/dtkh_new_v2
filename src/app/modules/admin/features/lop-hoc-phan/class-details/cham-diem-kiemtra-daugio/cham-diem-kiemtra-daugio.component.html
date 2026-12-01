@@ -105,7 +105,7 @@
                             <button type="button" class="student-review-button"
                                 [disabled]="!canOpenStudentTest(student)"
                                 [attr.aria-label]="'Xem bài kiểm tra của ' + student.full_name"
-                                ngbTooltip="Xem bài kiểm tra" container="body" placement="left"
+                                pTooltip="Xem bài kiểm tra" appendTo="body" tooltipPosition="left"
                                 (keydown)="$event.stopPropagation()" (click)="openViewTest($event, student)">
                                 <i class="fa fa-eye" aria-hidden="true"></i>
                             </button>

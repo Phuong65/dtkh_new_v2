@@ -23,7 +23,8 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { TableModule } from 'primeng/table';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PaginatorModule } from 'primeng/paginator';
-import { NgbModal, NgbModalModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { TooltipModule } from 'primeng/tooltip';
+import { NgbModal, NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
 import { DividerModule } from 'primeng/divider';
 import { CoursePlanActivityTuluanTieuchicham } from '@modules/shared/models/course-plan-activity-tuluan-tieuchicham';
 import { LoadMediaOnTextDirective } from '@modules/shared/directives/load-media-on-text.directive';
@@ -46,7 +47,7 @@ import { ViewThuongxuyenTuluanComponent } from '@modules/shared/components/view-
     ReactiveFormsModule,
     FormsModule,
     PaginatorModule,
-    NgbTooltipModule,
+    TooltipModule,
     DividerModule,
     LoadMediaOnTextDirective,
     PanelModule,

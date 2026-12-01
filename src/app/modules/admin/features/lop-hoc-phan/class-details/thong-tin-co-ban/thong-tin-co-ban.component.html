@@ -46,7 +46,7 @@
                             <td colspan="3" class="text-left font-weight-bold">
                                 <button class="btn-link-to-book"
                                     [disabled]="classSelected && classSelected['course_id']? false: true "
-                                    (click)="moveToLesson()" container="body" placement="top" type="button" pButton
+                                    (click)="moveToLesson()" appendTo="body" tooltipPosition="top" type="button" pButton
                                     pRipple
                                     [icon]="classSelected && classSelected['course_id']? 'pi pi-external-link': 'pi pi-ban' "
                                     [ngClass]="classSelected && classSelected['course_id']? 'ui-button-success': 'ui-button-danger' "

@@ -118,7 +118,7 @@
                                         <span style="margin-right: 10px; flex: 1;">
                                             {{row[col['key']] || row[col['key']] === 0 ? row[col['key']] : '-'}}
                                         </span>
-                                        <button ngbTooltip="Chấm điểm" placement="left" container="body"
+                                        <button pTooltip="Chấm điểm" tooltipPosition="left" appendTo="body"
                                             (click)="openPointCode(row)"
                                             class="btn btn-primary btn-icon btn-transparent">
                                             <i class="fa fa-pencil-square-o"></i>

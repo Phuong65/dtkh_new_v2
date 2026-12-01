@@ -56,8 +56,8 @@
                                     </div>
                                 </div>
                                 <div mat-line class="mat-list-option-own-class-action">
-                                    <button style="cursor: unset;" container="body" placement="left"
-                                        [ngbTooltip]="test.status === 1?'Đã kích hoạt bài kiểm tra':'Chưa kích hoạt bài kiểm tra'"
+                                    <button style="cursor: unset;" appendTo="body" tooltipPosition="left"
+                                        [pTooltip]="test.status === 1?'Đã kích hoạt bài kiểm tra':'Chưa kích hoạt bài kiểm tra'"
                                         mat-list-item>@if (test.status === 1) {
                                         <i style="color: #28a745;" class="fa fa-circle"></i>
                                         }
@@ -88,8 +88,8 @@
                                     </div>
                                 </div>
                                 <div mat-line class="mat-list-option-own-class-action">
-                                    <button style="cursor: unset;" container="body" placement="left"
-                                        [ngbTooltip]="test.status === 1?'Đã kích hoạt bài kiểm tra':'Chưa kích hoạt bài kiểm tra'"
+                                    <button style="cursor: unset;" appendTo="body" tooltipPosition="left"
+                                        [pTooltip]="test.status === 1?'Đã kích hoạt bài kiểm tra':'Chưa kích hoạt bài kiểm tra'"
                                         mat-list-item>@if (test.status === 1) {
                                         <i style="color: #28a745;" class="fa fa-circle"></i>
                                         }
@@ -123,8 +123,8 @@
                                 </div>
                                 <div mat-line class="mat-list-option-own-class-action">
                                     @if (test.ordering !==0) {
-                                    <button style="cursor: unset;" container="body" placement="left"
-                                        [ngbTooltip]="test.status === 1?'Đã kích hoạt bài kiểm tra':'Chưa kích hoạt bài kiểm tra'"
+                                    <button style="cursor: unset;" appendTo="body" tooltipPosition="left"
+                                        [pTooltip]="test.status === 1?'Đã kích hoạt bài kiểm tra':'Chưa kích hoạt bài kiểm tra'"
                                         mat-list-item>@if (test.status === 1) {
                                         <i style="color: #28a745;" class="fa fa-circle"></i>
                                         }

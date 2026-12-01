@@ -52,10 +52,11 @@ import { Dialog } from 'primeng/dialog';
 import { TabsModule } from 'primeng/tabs';
 import { DatePickerModule } from 'primeng/datepicker';
 import { TableModule } from 'primeng/table';
+import { TooltipModule } from 'primeng/tooltip';
 @Component( {
     selector: 'app-class-noidung-giangday',
     standalone: true,
-    imports: [CommonModule, FormsModule, OvicDatePipe, ShowLabelData, SafeHtmlDecodePipe, OvicDateTimePipe, ThuongxuyenTuluanComponent, OvicDatePickerComponent, SafeHtmlPipe, OvicFileIconPipe, AudioViewerComponent, Paginator, ViewDocumentComponent, GeneralModule, Panel, Dialog, TabsModule, DatePickerModule, TableModule],
+    imports: [CommonModule, FormsModule, OvicDatePipe, ShowLabelData, SafeHtmlDecodePipe, OvicDateTimePipe, ThuongxuyenTuluanComponent, OvicDatePickerComponent, SafeHtmlPipe, OvicFileIconPipe, AudioViewerComponent, Paginator, ViewDocumentComponent, GeneralModule, Panel, Dialog, TabsModule, DatePickerModule, TableModule, TooltipModule],
     templateUrl: './class-noidung-giangday.component.html',
     styleUrls: [ './class-noidung-giangday.component.css' ],
 } )

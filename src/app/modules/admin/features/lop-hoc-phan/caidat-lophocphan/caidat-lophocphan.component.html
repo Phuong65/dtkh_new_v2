@@ -23,13 +23,13 @@
                     </ng-container>
                 </ng-template>
             </p-popover>
-            <button (click)="op.toggle($event)" class="btn btn-icon btn-primary" container="body" placement="left"
-                ngbTooltip="Lọc">
+            <button (click)="op.toggle($event)" class="btn btn-icon btn-primary" appendTo="body" tooltipPosition="left"
+                pTooltip="Lọc">
                 <i style="margin-right: 0px;" class="pi pi-filter"></i>
             </button>
 
-            <button class="btn btn-icon" (click)="onResetPage()" container="body" placement="left"
-                ngbTooltip="Làm mới danh sách">
+            <button class="btn btn-icon" (click)="onResetPage()" appendTo="body" tooltipPosition="left"
+                pTooltip="Làm mới danh sách">
                 <i style="margin-right: 0px;" class="pi pi-refresh"></i>
             </button>
         </div>

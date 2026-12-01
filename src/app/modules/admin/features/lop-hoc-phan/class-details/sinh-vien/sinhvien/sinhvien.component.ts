@@ -26,7 +26,7 @@ import {
     STATUS_IMPORT_ONE_STUDENT,
     STATUS_IMPORT_STUDENT_CLASS,
 } from '@modules/shared/utils/syscat';
-import { NgbModal, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { saveAs } from 'file-saver';
 import { Paginator, PaginatorModule } from 'primeng/paginator';
 import { catchError, forkJoin, mergeMap, Observable, of } from 'rxjs';
@@ -48,6 +48,7 @@ import { DialogModule } from 'primeng/dialog';
 import { DividerModule } from 'primeng/divider';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { ClassPlanActivitiesTestsService } from '@modules/shared/services/class-plan-activities-tests.service';
 import { HelperService } from '@core/services/helper.service';
 
@@ -73,7 +74,7 @@ export interface TOPICS {
 }
 @Component({
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, TableModule, PaginatorModule, NgbTooltipModule, MatListModule, CheckboxModule, DialogModule, DividerModule, MatProgressBarModule, ButtonModule],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, TableModule, PaginatorModule, MatListModule, CheckboxModule, DialogModule, DividerModule, MatProgressBarModule, ButtonModule, TooltipModule],
     selector: 'app-sinhvien',
     templateUrl: './sinhvien.component.html',
     styleUrls: ['./sinhvien.component.css'],

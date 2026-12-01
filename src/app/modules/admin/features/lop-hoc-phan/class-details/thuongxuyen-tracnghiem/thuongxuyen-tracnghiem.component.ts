@@ -30,13 +30,14 @@ import { DialogModule } from 'primeng/dialog';
 import { PaginatorModule } from 'primeng/paginator';
 import { CheckboxModule } from 'primeng/checkbox';
 import { SelectModule } from 'primeng/select';
-import { NgbModal, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CourseQuestions } from '@modules/shared/models/course-questions';
 import { ClassPlanActivityTestsAnswersService } from '@modules/shared/models/class-plan-activities-tests-answer.service';
 import { CourseQuestionsService } from '@modules/shared/services/course-questions.service';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { RippleModule } from 'primeng/ripple';
 import { BadgeModule } from 'primeng/badge'
 import { ClassGroupService } from '@modules/shared/services/class-group.service';
@@ -57,7 +58,7 @@ import { ViewTestComponent } from '@modules/shared/components/view-test/view-tes
     PaginatorModule,
     CheckboxModule,
     SelectModule,
-    NgbTooltipModule,
+    TooltipModule,
     MatMenuModule,
     MatProgressBarModule,
     BadgeModule, FormsModule,

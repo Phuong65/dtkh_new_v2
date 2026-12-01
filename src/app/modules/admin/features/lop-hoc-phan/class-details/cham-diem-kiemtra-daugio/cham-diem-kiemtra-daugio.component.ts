@@ -26,6 +26,7 @@ import { ElnKhoaHocService } from '@modules/shared/services/elearning-khoa-hoc.s
 import { SharedModule } from '@modules/shared/shared.module';
 import { LARGE_MODAL_OPTIONS, ROLES } from '@modules/shared/utils/syscat';
 import { DialogModule } from 'primeng/dialog';
+import { TooltipModule } from 'primeng/tooltip';
 import { SelectModule } from 'primeng/select';
 import { PaginatorModule } from 'primeng/paginator';
 import {
@@ -153,6 +154,7 @@ interface EssaySaveResult {
         PaginatorModule,
         DialogModule,
         SelectModule,
+        TooltipModule,
         KatexImgDirective,
         ViewTracnghiemTuluanComponent,
         OvicSafeHtmlPipe

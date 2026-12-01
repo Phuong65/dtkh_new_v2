@@ -80,13 +80,13 @@
                         <div>
                             @switch (parent['canSync']) {
                             @case (false) {
-                            <span container="body" placement="top" ngbTooltip="Chờ duyệt"
+                            <span appendTo="body" tooltipPosition="top" pTooltip="Chờ duyệt"
                                 class="action-icon status-is-deactive">
                                 <i style="margin-left: 5px;" class="fa fa-circle-o"></i>
                             </span>
                             }
                             @case (true) {
-                            <span container="body" placement="top" ngbTooltip="Đạt"
+                            <span appendTo="body" tooltipPosition="top" pTooltip="Đạt"
                                 class="action-icon status-is-active">
                                 <i style="margin-left: 5px;" class="fa fa-check-circle-o"></i>
                             </span>
@@ -94,8 +94,8 @@
                             }
                         </div>
                         @if (parent['canSync'] === true) {
-                        <span (click)="syncPLanActivity(parent)" container="body" placement="top"
-                            ngbTooltip="Đồng bộ dữ liệu" class="action-icon status-is-active">
+                        <span (click)="syncPLanActivity(parent)" appendTo="body" tooltipPosition="top"
+                            pTooltip="Đồng bộ dữ liệu" class="action-icon status-is-active">
                             <i style="margin-left: 5px;" class="fa fa-refresh"></i>
                         </span>
                         }

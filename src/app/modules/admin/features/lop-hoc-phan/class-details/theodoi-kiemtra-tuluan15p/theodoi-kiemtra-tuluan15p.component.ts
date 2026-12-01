@@ -1,5 +1,5 @@
 import { CourseFormTuluan15pService } from '@modules/shared/services/course-form-tuluan-15p.service';
-import { NgbModal, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ClassPlanActivityStudentTestsService } from '@modules/shared/services/class-plan-activity-student-tests.service';
 import { Component, ElementRef, OnDestroy, OnInit, QueryList, TemplateRef, ViewChild, viewChild, viewChildren, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -26,6 +26,7 @@ import { DialogModule } from 'primeng/dialog';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LARGE_MODAL_OPTIONS, ROLES } from '@modules/shared/utils/syscat';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { CoursePlanActivityTuluan } from '@modules/shared/models/course-plan-activity-tuluan';
 import { CoursePlanActivityTuluanService } from '@modules/shared/services/course-plan-activity-tuluan.service';
 import { io, Socket } from 'socket.io-client';
@@ -42,7 +43,7 @@ import { LoadMediaOnTextDirective } from '@modules/shared/directives/load-media-
     templateUrl: './theodoi-kiemtra-tuluan15p.component.html',
     styleUrls: ['./theodoi-kiemtra-tuluan15p.component.css'],
     standalone: true,
-    imports: [CommonModule, SharedModule, PaginatorModule, TableModule, DialogModule, ReactiveFormsModule, FormsModule, ButtonModule, SelectModule, NgbTooltipModule, MatMenuModule, LoadMediaOnTextDirective,
+    imports: [CommonModule, SharedModule, PaginatorModule, TableModule, DialogModule, ReactiveFormsModule, FormsModule, ButtonModule, SelectModule, MatMenuModule, TooltipModule, LoadMediaOnTextDirective,
         KatexImgDirective]
 })
 export class TheodoiKiemtraTuluan15pComponent implements OnInit, OnDestroy {

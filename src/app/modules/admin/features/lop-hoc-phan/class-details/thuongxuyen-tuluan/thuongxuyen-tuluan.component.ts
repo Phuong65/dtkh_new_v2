@@ -27,7 +27,7 @@ import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PaginatorModule } from 'primeng/paginator';
-import { NgbModal, NgbModalModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
 import { DividerModule } from 'primeng/divider';
 import { CoursePlanActivityTuluanTieuchicham } from '@modules/shared/models/course-plan-activity-tuluan-tieuchicham';
 import { LoadMediaOnTextDirective } from '@modules/shared/directives/load-media-on-text.directive';
@@ -38,6 +38,7 @@ import { CHAM_DIEM_TULUAN_TX, CHUAN_DAU_RA, MAXIMIZE_MODAL_OPTIONS } from '@modu
 import { key_server } from '@env';
 import { FocusInputPipe } from '../../../../../shared/pipes/focus-input.pipe';
 import { ViewThuongxuyenTuluanComponent } from '@modules/shared/components/view-thuongxuyen-tuluan/view-thuongxuyen-tuluan.component';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
     standalone: true,
@@ -50,7 +51,7 @@ import { ViewThuongxuyenTuluanComponent } from '@modules/shared/components/view-
     ReactiveFormsModule,
     FormsModule,
     PaginatorModule,
-    NgbTooltipModule,
+    TooltipModule,
     DividerModule,
     LoadMediaOnTextDirective,
     PanelModule,

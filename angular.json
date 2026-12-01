@@ -112,7 +112,12 @@
                         "polyfills": ["zone.js", "zone.js/testing"],
                         "tsConfig": "tsconfig.spec.json",
                         "assets": ["src/favicon.ico", "src/assets"],
-                        "styles": ["src/styles.css"],
+                        "styles": [
+                            "src/styles.css",
+                            "src/app/core-new/styles/ictu-admin-form.css",
+                            "src/app/core-new/styles/ictu-buttons.css",
+                            "src/app/core-new/styles/ictu-notification.css"
+                        ],
                         "scripts": []
                     }
                 }

@@ -24,7 +24,7 @@ import { CoursePlanActivityTuluanTieuchichamService } from '@modules/shared/serv
 import { CoursePlanActivityTuluanService } from '@modules/shared/services/course-plan-activity-tuluan.service';
 import { ElnKhoaHocService } from '@modules/shared/services/elearning-khoa-hoc.service';
 import { CHAM_DIEM_TULUAN_TX, CHUAN_DAU_RA, MAXIMIZE_MODAL_OPTIONS, ROLES } from '@modules/shared/utils/syscat';
-import { NgbTooltipModule, NgbModalModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModalModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { DividerModule } from 'primeng/divider';
@@ -56,7 +56,6 @@ import { ViewThuongxuyenTuluanComponent } from '@modules/shared/components/view-
     ReactiveFormsModule,
     FormsModule,
     PaginatorModule,
-    NgbTooltipModule,
     DividerModule,
     LoadMediaOnTextDirective,
     PanelModule,
@@ -69,7 +68,6 @@ import { ViewThuongxuyenTuluanComponent } from '@modules/shared/components/view-
     MatListModule,
     DragDropModule,
     MatCheckboxModule,
-    NgbTooltipModule,
     FocusInputPipe,
     ViewThuongxuyenTuluanComponent
 ],
