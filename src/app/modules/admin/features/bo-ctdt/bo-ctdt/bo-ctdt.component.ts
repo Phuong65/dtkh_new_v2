@@ -557,14 +557,35 @@ export class BoCtdtComponent implements OnInit, OnDestroy {
 
     isSubjectSelected(id: number): boolean { return this.selectedSubjectIds().has(Number(id)); }
 
+    private buildCourseFromSubject(bo: BoCtdt, subject: Subject): Record<string, unknown> {
+        const params = {
+            ...(subject.params || {}),
+            sotinchi: Number(subject.sotinchi) || 0,
+            sotinchi_th: Number(subject.sotinchi_th) || 0
+        };
+        return {
+            bo_ctdt_id: Number(bo.id),
+            subject_id: Number(subject.id),
+            title: subject.name,
+            maso: `${bo.code}_${subject.code}`,
+            slug: this.helper.slugVietnamese(subject.name),
+            desc: subject.desc || '',
+            status: 1,
+            params,
+            av: subject.av ?? null,
+            muctieu: subject.muctieu ?? null,
+            yeucau_sinhvien: subject.yeucau_sinhvien ?? null,
+            tailieu_chinh: subject.tailieu_chinh ? subject.tailieu_chinh.map(item => ({ ...item })) : [],
+            tailieu_thamkhao: subject.tailieu_thamkhao ? subject.tailieu_thamkhao.map(item => ({ ...item })) : []
+        };
+    }
+
     private createRelation(bo: BoCtdt, subject: Subject): Observable<unknown> {
         const key = `${bo.id}:${subject.id}`;
         const existing = this.pendingCourseIds.get(key);
-        const course$ = existing ? of(existing) : this.courseService.addElnKhoaHoc({
-            bo_ctdt_id: Number(bo.id), subject_id: Number(subject.id), title: subject.name,
-            maso: `${bo.code}_${subject.code}`, slug: this.helper.slugVietnamese(subject.name), desc: subject.desc || '', status: 1,
-            params: { sotinchi: Number(subject.sotinchi) || 0, sotinchi_th: Number(subject.sotinchi_th) || 0 }
-        }).pipe(map(response => {
+        const course$ = existing ? of(existing) : this.courseService.addElnKhoaHoc(
+            this.buildCourseFromSubject(bo, subject)
+        ).pipe(map(response => {
             const id = Number(typeof response === 'number' ? response : response?.id ?? response?.data?.id ?? response?.data);
             if (!Number.isInteger(id) || id < 1) throw new Error('API courses không trả về ID hợp lệ.');
             this.pendingCourseIds.set(key, id);

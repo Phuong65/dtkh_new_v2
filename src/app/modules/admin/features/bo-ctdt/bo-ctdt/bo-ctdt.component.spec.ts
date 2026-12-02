@@ -32,7 +32,20 @@ class EditorStub {
 
 describe('Phiên cấu hình Bộ CTĐT', () => {
     const bo: BoCtdt = { id: 7, name: 'Bộ CNTT', code: 'CNTT', year: 2026, category_ids: [2] };
-    const subject = { id: 10, name: 'Lập trình', code: 'LT', sotinchi: 3, sotinchi_th: 1, desc: '' } as Subject;
+    const subject = {
+        id: 10,
+        name: 'Lập trình',
+        code: 'LT',
+        sotinchi: 3,
+        sotinchi_th: 1,
+        desc: 'Mô tả môn học',
+        params: { exam_format: 'TRACNGHIEM', tongsogio: 45, custom_key: 'giữ lại' },
+        av: 2,
+        muctieu: '<p>Mục tiêu chung</p>',
+        yeucau_sinhvien: '<p>Yêu cầu sinh viên</p>',
+        tailieu_chinh: [{ ordering: 1, type: 'link', title: 'Tài liệu chính', link: 'https://main.test' }],
+        tailieu_thamkhao: [{ ordering: 1, type: 'link', title: 'Tài liệu tham khảo', link: 'https://reference.test' }]
+    } as Subject;
     let fixture: ComponentFixture<BoCtdtComponent>;
     let component: BoCtdtComponent;
     let root: HTMLElement;
@@ -245,6 +258,56 @@ describe('Phiên cấu hình Bộ CTĐT', () => {
         component.submitConfigurationInfo();
         section('subjects'); component.toggleSubject(subject); component.saveSubjects();
         expect(courseService.addElnKhoaHoc).toHaveBeenCalledWith(jasmine.objectContaining({ maso: 'NEW_LT' }));
+    });
+
+    it('tạo course nhận toàn bộ field trực tiếp của subject, giữ params và tài liệu', () => {
+        open(); section('subjects'); component.toggleSubject(subject); component.saveSubjects();
+        expect(courseService.addElnKhoaHoc).toHaveBeenCalledTimes(1);
+        expect(courseService.addElnKhoaHoc).toHaveBeenCalledWith({
+            bo_ctdt_id: 7,
+            subject_id: 10,
+            title: 'Lập trình',
+            maso: 'CNTT_LT',
+            slug: 'lap-trinh',
+            desc: 'Mô tả môn học',
+            status: 1,
+            params: { exam_format: 'TRACNGHIEM', tongsogio: 45, custom_key: 'giữ lại', sotinchi: 3, sotinchi_th: 1 },
+            av: 2,
+            muctieu: '<p>Mục tiêu chung</p>',
+            yeucau_sinhvien: '<p>Yêu cầu sinh viên</p>',
+            tailieu_chinh: subject.tailieu_chinh,
+            tailieu_thamkhao: subject.tailieu_thamkhao
+        });
+        const payload = courseService.addElnKhoaHoc.calls.mostRecent().args[0];
+        expect(payload.params).not.toBe(subject.params);
+        expect(payload.tailieu_chinh).not.toBe(subject.tailieu_chinh);
+        expect(payload.tailieu_chinh[0]).not.toBe(subject.tailieu_chinh[0]);
+        expect(payload.tailieu_thamkhao).not.toBe(subject.tailieu_thamkhao);
+        expect(relationService.create).toHaveBeenCalledTimes(1);
+        expect(relationService.create).toHaveBeenCalledWith({ ctdt_bo_id: 7, subject_id: 10, course_id: 20 });
+    });
+
+    it('subject thiếu field tùy chọn tạo course với null và mảng tài liệu rỗng', () => {
+        const minimal = { id: 11, name: 'Toán', code: 'TOAN', sotinchi: 0, sotinchi_th: 0, desc: '' } as Subject;
+        subjectService.get.and.returnValue(of({ data: [minimal], totalRecords: 1 } as any));
+        open(); section('subjects'); component.toggleSubject(minimal); component.saveSubjects();
+        expect(courseService.addElnKhoaHoc).toHaveBeenCalledWith(jasmine.objectContaining({
+            params: { sotinchi: 0, sotinchi_th: 0 },
+            av: null,
+            muctieu: null,
+            yeucau_sinhvien: null,
+            tailieu_chinh: [],
+            tailieu_thamkhao: []
+        }));
+    });
+
+    it('tín chỉ top-level của subject ghi đè tín chỉ cũ trong params', () => {
+        const configured = { ...subject, sotinchi: 0, sotinchi_th: 0, params: { sotinchi: 5, sotinchi_th: 2, tongsogio: 60 } } as Subject;
+        subjectService.get.and.returnValue(of({ data: [configured], totalRecords: 1 } as any));
+        open(); section('subjects'); component.toggleSubject(configured); component.saveSubjects();
+        const payload = courseService.addElnKhoaHoc.calls.mostRecent().args[0];
+        expect(payload.params).toEqual({ sotinchi: 0, sotinchi_th: 0, tongsogio: 60 });
+        expect(configured.params).toEqual({ sotinchi: 5, sotinchi_th: 2, tongsogio: 60 });
     });
 
     it('lỗi tạo quan hệ giữ lựa chọn và retry không tạo course trùng', () => {
