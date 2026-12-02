@@ -39,59 +39,54 @@
                 <div class="info-course-content">
                     @if (selectedCourse.params && selectedCourse.params.cdr) {
                     <section class="cdr-percent-info cdr-sidebar__card" aria-label="Tổng quan phân bổ CĐR">
-                        <h3 class="cdr-sidebar__card-title">Tổng quan CĐR môn học</h3>
-                        <div class="info-course-item cdr-sidebar__kpi">
-                            <div class="cdr-sidebar__kpi-icon" aria-hidden="true">
+                        <div class="cdr-sidebar__overview">
+                            <span class="cdr-sidebar__overview-icon" aria-hidden="true">
                                 <i class="ti ti-clipboard-list"></i>
+                            </span>
+                            <div class="cdr-sidebar__overview-content">
+                                <span class="cdr-sidebar__overview-label">Số lượng câu hỏi</span>
+                                <strong class="cdr-sidebar__overview-value">{{selectedCourse.total_question ?? 0}}</strong>
                             </div>
-                            <div class="cdr-sidebar__kpi-content">
-                                <span class="cdr-sidebar__kpi-label">Tổng số câu hỏi</span>
-                                <div class="cdr-sidebar__kpi-value">
-                                    <strong>{{selectedCourse.total_question}}</strong>
-                                    <small>câu hỏi</small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="cdr-sidebar__section-header">
-                            <span>PHÂN BỔ THEO CHUẨN ĐẦU RA</span>
                         </div>
 
                         <div class="cdr-sidebar__cdr-list">
-                            @for (item of chuandaura; track item) {
-                            <div [ngClass]="item.disabled?'disabled-none':''"
-                                class="info-course-item cdr-sidebar__cdr-item {{selectedCourse['class_require'] && selectedCourse['class_require'][item.id] === true?'require-cdr-backgroud-color is-required-warning':''}}">
+                            @for (item of chuandaura; track item.id) {
+                            @if (!item.disabled) {
+                            <div [class.is-required-warning]="selectedCourse['class_require'] && selectedCourse['class_require'][item.id] === true"
+                                class="cdr-sidebar__cdr-item">
                                 <div class="cdr-sidebar__cdr-item-top">
-                                    <span class="cdr-sidebar__cdr-tag">{{item.label}}</span>
-                                    @if (selectedCourse.cdr_percent && selectedCourse.cdr_question) {
+                                    <span class="cdr-sidebar__cdr-tag">
+                                        <span class="cdr-sidebar__cdr-dot" aria-hidden="true"></span>
+                                        <span class="cdr-sidebar__cdr-label">{{item.label}}</span>
+                                        @if (selectedCourse['class_require'] && selectedCourse['class_require'][item.id] === true) {
+                                        <i class="ti ti-alert-circle" role="img" aria-label="Chưa đạt yêu cầu phân bổ"></i>
+                                        }
+                                    </span>
                                     <div class="cdr-sidebar__cdr-numbers">
-                                        <span class="cdr-sidebar__cdr-count">
-                                            <strong>{{selectedCourse.cdr_question[item.id]}}</strong> câu
-                                        </span>
-                                        <span class="cdr-sidebar__cdr-pill">
-                                            {{selectedCourse.cdr_percent[item.id]}}%
-                                        </span>
+                                        <span class="cdr-sidebar__cdr-count"><strong>{{selectedCourse.cdr_question?.[item.id] ?? 0}}</strong> câu</span>
+                                        <span class="cdr-sidebar__cdr-pill">{{selectedCourse.cdr_percent?.[item.id] ?? 0}}%</span>
                                     </div>
-                                    }
                                 </div>
-                                @if (selectedCourse.cdr_percent) {
-                                <div class="cdr-sidebar__progress-bar" aria-hidden="true">
-                                    <div class="cdr-sidebar__progress-fill" [style.width.%]="selectedCourse.cdr_percent[item.id] || 0"></div>
+                                <div class="cdr-sidebar__progress-bar" role="progressbar"
+                                    [attr.aria-valuenow]="selectedCourse.cdr_percent?.[item.id] ?? 0"
+                                    aria-valuemin="0" aria-valuemax="100"
+                                    [attr.aria-label]="'Tỷ lệ ' + item.label">
+                                    <div class="cdr-sidebar__progress-fill" [style.width.%]="selectedCourse.cdr_percent?.[item.id] ?? 0"></div>
                                 </div>
-                                }
                             </div>
+                            }
                             }
                         </div>
                     </section>
                     } @else {
                     <div class="cdr-percent-info cdr-sidebar__alert-card" role="alert">
-                        <div class="cdr-sidebar__alert-icon" aria-hidden="true">
-                            <i class="ti ti-alert-triangle"></i>
-                        </div>
-                        <div class="cdr-sidebar__alert-body">
+                        <div class="cdr-sidebar__alert-heading">
+                            <div class="cdr-sidebar__alert-icon" aria-hidden="true">
+                                <i class="ti ti-alert-triangle"></i>
+                            </div>
                             <strong>Chưa xác định CĐR</strong>
-                            <p>Môn học chưa có thông tin CĐR. Vui lòng cập nhật CĐR hoặc liên hệ <strong>Phòng Đào tạo</strong> để được hỗ trợ.</p>
                         </div>
+                        <p class="cdr-sidebar__alert-message">Môn học chưa có thông tin CĐR. Vui lòng cập nhật CĐR hoặc liên hệ <strong>Phòng Đào tạo</strong> để được hỗ trợ.</p>
                     </div>
                     }
 
@@ -99,14 +94,14 @@
                     <section class="cdr-condition-bottom cdr-sidebar__card cdr-sidebar__card--condition" aria-label="Điều kiện phân bổ câu hỏi">
                         <div class="cdr-sidebar__card-header-line">
                             <span class="cdr-sidebar__condition-badge-icon" aria-hidden="true"><i class="ti ti-target"></i></span>
-                            <h3 class="cdr-sidebar__card-title mb-0">Điều kiện phân bổ câu hỏi</h3>
+                            <h3 class="cdr-sidebar__card-title mb-0">Điều kiện phân bổ</h3>
                         </div>
                         <div class="cdr-sidebar__condition-target-box">
                             <span class="cdr-sidebar__condition-target-label">Đang chọn CĐR:</span>
                             <strong class="cdr-sidebar__condition-target-name">{{selectedCdr['kyhieu']+' - '+selectedCdr['cdr_name']}}</strong>
                         </div>
                         <div class="cdr-sidebar__section-header">
-                            <span>ĐIỀU KIỆN TỈ LỆ BẮT BUỘC</span>
+                            <span>Điều kiện tỷ lệ bắt buộc</span>
                         </div>
                         <div class="cdr-sidebar__condition-list">
                             @for (item of khuyennghi; track item) {
@@ -151,7 +146,7 @@
                             [disabled]="saving() || !list_cdr_cauhoi?.length"
                             ngbTooltip="Phân bổ thêm số lượng câu hỏi" container="body" placement="left"
                             (click)="openAutoCdr()"
-                            class="btn ictu-button-primary-light cdr-toolbar__allocate"
+                            class="btn ictu-badge-btn--purple-reverse cdr-toolbar__allocate"
                             aria-label="Phân bổ thêm số lượng câu hỏi">
                             <i class="ti ti-server" aria-hidden="true"></i>
                         </button>

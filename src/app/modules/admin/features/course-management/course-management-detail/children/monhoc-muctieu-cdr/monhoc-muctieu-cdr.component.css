@@ -238,7 +238,26 @@
 }
 
 .cdr-grid-table .ictu-admin-icon-button i { font-size: 14px !important; }
-.cdr-table-card__actions { display: inline-flex; align-items: center; gap: 6px; }
+.cdr-table-card__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cdr-table-card__actions .ictu-admin-icon-button {
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 4px !important;
+}
+
+.cdr-table-card__actions .ictu-admin-icon-button i {
+    width: 16px;
+    height: 16px;
+    font-size: 16px !important;
+    line-height: 16px;
+}
 .cdr-workspace--settings { display: flex; flex-direction: column; overflow: hidden; }
 .cdr-workspace--settings .cdr-settings-panel { flex: 1 1 auto; min-height: 0; }
 .cdr-workspace--settings app-monhoc-cauhinh { display: block; height: 100%; min-height: 0; }

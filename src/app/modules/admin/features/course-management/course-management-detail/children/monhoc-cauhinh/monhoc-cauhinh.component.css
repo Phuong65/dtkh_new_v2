@@ -158,6 +158,21 @@
     overflow: auto;
 }
 
+.config-actions .ictu-admin-icon-button {
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 4px !important;
+}
+
+.config-actions .ictu-admin-icon-button i {
+    width: 16px;
+    height: 16px;
+    font-size: 16px !important;
+    line-height: 16px;
+}
+
 :host(.config-settings-only) .config-settings {
     margin-top: 0;
 }

@@ -407,17 +407,27 @@
 .cauhoi-15p-form-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--essay-line); border-radius: 5px; background: var(--essay-surface); }
 .cauhoi-15p-form-table { width: 100%; min-width: 720px; border-collapse: collapse; }
 .cauhoi-15p-form-table th,
-.cauhoi-15p-form-table td { padding: 10px; border-bottom: 1px solid #edf2f7; vertical-align: middle; text-align: left; }
+.cauhoi-15p-form-table td { padding: 10px; border-bottom: 1px solid #edf2f7; vertical-align: top; text-align: left; }
 .cauhoi-15p-form-table th { background: var(--essay-background); color: #475569; font-size: 12px; font-weight: 650; }
 .cauhoi-15p-form-table tbody tr:last-child td { border-bottom: 0; }
 .cauhoi-15p-form-table tr.is-error td { background: #fff7f7; }
-.cauhoi-15p-form-table td.ictu-form__row { line-height: 1.5; }
-.cauhoi-15p-form-table .ictu-form__input-field { width: 100%; min-width: 0; }
+.cauhoi-15p-form-table td.ictu-form__row {
+    line-height: 1.5;
+    vertical-align: top;
+}
+
+.cauhoi-15p-form-table td.ictu-form__row .ictu-form__input-field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
 .cauhoi-15p-form-table select.ictu-form__input-field { padding-right: 32px; }
 .cauhoi-15p-form-table th:first-child,
-.cauhoi-15p-form-table td:first-child:not([colspan]) { width: 54px; text-align: center; }
+.cauhoi-15p-form-table td:first-child:not([colspan]) { width: 54px; vertical-align: top; text-align: center; }
 .cauhoi-15p-form-table th:last-child,
-.cauhoi-15p-form-table td:last-child:not([colspan]) { width: 56px; text-align: center; }
+.cauhoi-15p-form-table td:last-child:not([colspan]) { width: 56px; vertical-align: top; text-align: center; }
+.cauhoi-15p-form-table td:last-child .ictu-admin-icon-button { margin-top: 0; }
 .cauhoi-15p-form-table__error-row td { padding: 0 10px 10px; background: #fff7f7; }
 .cauhoi-15p-row-index { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: #475569; background: var(--essay-soft); font-size: 12px; font-weight: 600; }
 .cauhoi-15p-inline-error { display: flex; align-items: center; gap: 5px; color: #b91c1c; font-size: 12px; text-align: left; }
