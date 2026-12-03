@@ -30,7 +30,7 @@
     <div class="kiemtra-kynang-layout-bottom">
         <div #list_test class="action-own-class-data-layout-bottom-table action-own-class-data-layout-bottom-list">
             <p-contextMenu #cm styleClass="contextMenu-kynang" appendTo="body" [model]="contextMenu"></p-contextMenu>
-            <mat-selection-list #tests [multiple]="false">
+            <mat-selection-list #tests [multiple]="false" hideSingleSelectionIndicator>
                 @for (test of list_class_plan_activities; track test; let i = $index) {
                 <mat-list-option
                     [selected]="selected_class_plan_activity && selected_class_plan_activity.id === test.id ? true : false"

@@ -14,6 +14,40 @@
     overflow: auto;
 }
 
+:host ::ng-deep .kiemtra-kynang-layout-bottom .mat-mdc-list-option {
+    height: 81px;
+    padding: 0 32px;
+}
+
+:host ::ng-deep .kiemtra-kynang-layout-bottom .mdc-list-item__content,
+:host ::ng-deep .kiemtra-kynang-layout-bottom .mat-mdc-list-item-unscoped-content {
+    width: 100%;
+    overflow: visible;
+}
+
+.kiemtra-kynang-layout-bottom .avatar-mat-list-icon-own-class {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex: none;
+    box-sizing: border-box;
+}
+
+.mat-list-option-own-class-action button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+
+:host ::ng-deep .kiemtra-kynang-layout-bottom .mat-mdc-list-option.mdc-list-item--selected {
+    background-color: #2196f32b;
+}
+
 .mat-list-option-own-class-title {
     min-width: 500px;
     flex: auto;

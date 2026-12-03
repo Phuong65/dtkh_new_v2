@@ -2,3 +2,26 @@
     height: 100%;
     width: 100%;
 }
+
+/* Keep the migrated tabs and both attendance panes full-height. */
+:host ::ng-deep .tab-diem-danh-view.p-tabs {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+:host ::ng-deep .tab-diem-danh-view .p-tablist-tab-list {
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+:host ::ng-deep .tab-diem-danh-view .p-tabpanels,
+:host ::ng-deep .tab-diem-danh-view .p-tabpanel {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+}
+
+:host ::ng-deep .tab-diem-danh-view .p-tabpanels {
+    padding: 0;
+}

@@ -1,25 +1,27 @@
 .class-details {
     display: flex;
     flex-direction: row;
+    min-width: 0;
     transition: all 0.3s;
 }
 
 .class-details-left {
+    flex: 0 0 250px;
     width: 250px;
     height: 100%;
     border-right: 1px solid #c8c8c8;
     position: relative;
-    transition: all 0.3s;
-    box-shadow: 4px 0 12px rgb(60 64 67 / 15%);
+    transition: margin-left 0.3s;
+    box-shadow: 0 4px 4px rgb(60 64 67 / 30%), 0 8px 12px 6px rgb(60 64 67 / 15%);
     background-color: #f2f2f2;
     font-weight: 600;
     z-index: 2;
 }
 
 .class-details-right {
-    width: calc(100% - 250px);
+    flex: 1 1 auto;
+    min-width: 0;
     height: 100%;
-    transition: all 0.3s;
     overflow: hidden;
     position: relative;
 }
@@ -28,13 +30,14 @@
 .button-close-left-body {
     min-width: 0;
     position: absolute;
-    right: -15px;
+    right: -14px;
     top: calc(50% - 40px);
-    width: 15px;
+    width: 14px;
     height: 80px;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-left: 5px;
     padding: 0;
     border: none;
     background-color: transparent !important;
@@ -51,13 +54,26 @@
     line-height: 1;
 }
 
-.button-close-left-body.btn.btn-success::before {
+.button-close-left-body.btn.btn-success::before,
+.button-close-left-body.btn.btn-success::after {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
     content: '';
-    background: #28a745;
-    clip-path: polygon(0 0, 100% 18%, 100% 82%, 0 100%);
+    border-left: 15px solid #28a745;
     z-index: -1;
+}
+
+.button-close-left-body.btn.btn-success::before {
+    top: 0;
+    bottom: 50%;
+    border-top: 15px solid transparent;
+}
+
+.button-close-left-body.btn.btn-success::after {
+    top: 50%;
+    bottom: 0;
+    border-bottom: 15px solid transparent;
 }
 
 /* end */

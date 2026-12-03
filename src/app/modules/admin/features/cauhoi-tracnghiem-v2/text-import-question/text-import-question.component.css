@@ -29,6 +29,27 @@
     min-height: 0;
 }
 
+/* Empty state of the test tab, centered within the available panel. */
+.preview-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--gray-600);
+}
+
+.preview-placeholder span,
+.preview-placeholder .pi {
+    font-size: 13px;
+}
+
 /* Empty state trong preview-panel */
 .preview-empty {
     display: flex;
@@ -900,7 +921,85 @@
     }
 }
 
-/* ===== TABVIEW OVERRIDE ===== */
+/* ===== TABS OVERRIDE (PrimeNG 21) ===== */
+
+:host ::ng-deep .test-tabview.p-tabs {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    /* Match the original TabView typography without changing the app theme. */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-size: 14px;
+    line-height: 1.25;
+    color: #495057;
+}
+
+:host ::ng-deep .test-tabview .p-tablist {
+    flex: 0 0 40px;
+    height: 40px;
+    padding: 0 16px;
+    background: #fff;
+    border-bottom: 2px solid #dee2e6;
+}
+
+:host ::ng-deep .test-tabview .p-tablist-tab-list {
+    justify-content: center;
+    height: 40px;
+    background: transparent;
+}
+
+:host ::ng-deep .test-tabview .p-tab {
+    flex: 0 0 auto;
+    /* Override the global 48px tab rule only inside this panel. */
+    height: 40px;
+    min-height: 40px !important;
+    padding: 12px 20px !important;
+    line-height: 1 !important;
+    margin: 0 0 -2px;
+    border: 0;
+    color: #6c757d;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+:host ::ng-deep .test-tabview .p-tab[aria-selected="true"] {
+    color: #3b82f6;
+    border-bottom: 2px solid #3b82f6;
+}
+
+:host ::ng-deep .test-tabview .test-preview-empty,
+:host ::ng-deep .test-tabview .test-preview-empty span {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+:host ::ng-deep .test-tabview .p-tablist-active-bar {
+    display: none;
+}
+
+:host ::ng-deep .test-tabview .p-tabpanels {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.25;
+}
+
+:host ::ng-deep .test-tabview .p-tabpanel {
+    display: block;
+    height: 100%;
+    overflow: auto;
+    font-size: 14px;
+    line-height: 1.25;
+}
+
+/* ===== TABVIEW OVERRIDE (legacy PrimeNG selectors retained for compatibility) ===== */
 
 :host ::ng-deep .test-tabview {
     height: calc(100% - 72.39px) !important;

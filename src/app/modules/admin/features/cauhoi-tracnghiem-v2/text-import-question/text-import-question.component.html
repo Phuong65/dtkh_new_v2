@@ -25,13 +25,13 @@
   <!-- TAB VIEW: 2 tabs -->
   <p-tabs styleClass="create-question-tabs" class="h-100 test-tabview" [(value)]="activeTab">
     <p-tablist>
-      <p-tab value="0">Soạn câu hỏi</p-tab>
-      <p-tab value="1">Kiểm thử</p-tab>
+      <p-tab [value]="0">Soạn câu hỏi</p-tab>
+      <p-tab [value]="1">Kiểm thử</p-tab>
     </p-tablist>
     <p-tabpanels>
 
     <!-- TAB 1: Soạn câu hỏi (split layout hiện tại) -->
-    <p-tabpanel value="0">
+    <p-tabpanel [value]="0">
       <div class="split-layout">
         <!-- EDITOR PANEL (trái) -->
         <div class="editor-panel" #editorPanel>
@@ -358,7 +358,7 @@
     </p-tabpanel>
 
     <!-- TAB 2: KIỂM THỬ — dùng TextImportTestPreviewComponent riêng biệt -->
-    <p-tabpanel value="1">
+    <p-tabpanel [value]="1">
       @if (testResponseArray.length > 0) {
         <app-text-import-test-preview
           [responseArray]="testResponseArray"

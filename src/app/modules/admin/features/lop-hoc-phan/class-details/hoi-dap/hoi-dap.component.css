@@ -1,7 +1,20 @@
+/* PrimeNG 21 splitter panels no longer stretch their children as flex items. */
+:host ::ng-deep .p-splitterpanel {
+    min-height: 0;
+    min-width: 0;
+}
+
 .size-left{
     display: flex;
     flex-direction: column;
     width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.size-left-top,
+.size-left-bottom {
+    flex-shrink: 0;
 }
 
 

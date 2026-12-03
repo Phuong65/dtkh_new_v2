@@ -222,7 +222,8 @@ button {
     height: 100%;
 }
 
-.scroll-table-layout-set .table-scroll-able .p-datatable-wrapper {
+.scroll-table-layout-set .table-scroll-able .p-datatable-wrapper,
+.scroll-table-layout-set .table-scroll-able .p-datatable-table-container {
     height: calc(100% - 51px);
     overflow-y: auto;
     overflow-x: auto;
@@ -588,7 +589,8 @@ td .ovic-tooltip__content {
     display: none;
 }
 
-.scroll-table-layout-set .table-none-header.table-scroll-able .p-datatable-wrapper {
+.scroll-table-layout-set .table-none-header.table-scroll-able .p-datatable-wrapper,
+.scroll-table-layout-set .table-none-header.table-scroll-able .p-datatable-table-container {
     height: 100%;
 }
 
@@ -783,11 +785,13 @@ td .ovic-tooltip__content {
 }
 
 .table-able-dropdown-p-table,
-.table-able-dropdown-p-table .p-datatable-wrapper {
+.table-able-dropdown-p-table .p-datatable-wrapper,
+.table-able-dropdown-p-table .p-datatable-table-container {
     height: 100%;
 }
 
-.table-able-dropdown-p-table .p-datatable-wrapper {
+.table-able-dropdown-p-table .p-datatable-wrapper,
+.table-able-dropdown-p-table .p-datatable-table-container {
     position: relative;
     overflow: auto;
 }
@@ -1399,7 +1403,8 @@ body .eleaning-group-radio__type-one-base .ovic-radios__elm .ov-btn-radio .ovic-
     padding: 5px !important;
 }
 
-.table-scroll-able.table-has-caption .p-datatable-wrapper {
+.table-scroll-able.table-has-caption .p-datatable-wrapper,
+.table-scroll-able.table-has-caption .p-datatable-table-container {
     height: calc(100% - 42px);
 }
 
@@ -1591,7 +1596,8 @@ p-table .subtitle-birthday-student {
     min-width: 100px;
 }
 
-.import-body-right .table-scroll-able.table-has-caption .p-datatable-wrapper {
+.import-body-right .table-scroll-able.table-has-caption .p-datatable-wrapper,
+.import-body-right .table-scroll-able.table-has-caption .p-datatable-table-container {
     height: calc(100% - 90px) !important;
 }
 
@@ -2234,6 +2240,22 @@ p-calendar {
     box-shadow: none;
 }
 
+/* This dialog already draws its frame in .step-sync-plans. */
+.report-create-plan-dialog.violation-dialog {
+    border: 0;
+    background: transparent;
+}
+
+.report-create-plan-dialog.violation-dialog .p-dialog-content,
+.report-create-plan-dialog.room-test-dialog .p-dialog-content {
+    padding: 0;
+}
+
+.report-create-plan-dialog.room-test-dialog {
+    border: 0;
+    background: transparent;
+}
+
 .p-datepicker-calendar-container th {
     text-align: center;
 }
@@ -2573,15 +2595,18 @@ p-calendar {
     padding: 0px;
 }
 
-.type-2-layout-thuongxuyen .table-scroll-able.table-has-caption .p-datatable-wrapper {
+.type-2-layout-thuongxuyen .table-scroll-able.table-has-caption .p-datatable-wrapper,
+.type-2-layout-thuongxuyen .table-scroll-able.table-has-caption .p-datatable-table-container {
     height: calc(100% - 61px);
 }
 
-.table-scroll-able.table-has-caption.table-has-paginator .p-datatable-wrapper {
+.table-scroll-able.table-has-caption.table-has-paginator .p-datatable-wrapper,
+.table-scroll-able.table-has-caption.table-has-paginator .p-datatable-table-container {
     height: calc(100% - 88px);
 }
 
-.small-width-phongthi .table-scroll-able.table-has-caption .p-datatable-wrapper {
+.small-width-phongthi .table-scroll-able.table-has-caption .p-datatable-wrapper,
+.small-width-phongthi .table-scroll-able.table-has-caption .p-datatable-table-container {
     height: calc(100% - 70px);
 }
 
