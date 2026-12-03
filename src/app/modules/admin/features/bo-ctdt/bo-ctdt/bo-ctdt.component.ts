@@ -486,6 +486,49 @@ export class BoCtdtComponent implements OnInit, OnDestroy {
         this.loadSubjectPicker(1, this.selectedSubjectIds());
     }
 
+    clearSubjectSearch(): void {
+        if (this.subjectSaving() || (!this.subjectSearch() && !this.appliedSubjectSearch)) return;
+        this.subjectSearch.set('');
+        this.appliedSubjectSearch = '';
+        this.loadSubjectPicker(1, this.selectedSubjectIds());
+    }
+
+    currentPageSubjectsSelected(): boolean {
+        const currentSubjects = this.subjects();
+        return currentSubjects.length > 0 && currentSubjects.every(subject => this.isSubjectSelected(subject.id));
+    }
+
+    currentPageSelectionCount(): number {
+        return this.subjects().filter(subject => this.isSubjectSelected(subject.id)).length;
+    }
+
+    get selectedSubjectCount(): number {
+        return this.selectedSubjectIds().size;
+    }
+
+    get selectedSubjectCredits(): number {
+        return [...this.selectedSubjectIds()].reduce((total, id) => {
+            const subject = this.selectedSubjectData.get(id);
+            return total + Number(subject?.sotinchi || subject?.params?.sotinchi || 0);
+        }, 0);
+    }
+
+    toggleCurrentPageSubjects(): void {
+        if (this.subjectSaving() || this.subjectLoading() || !this.subjectRelationsReady() || !this.canSelectSubjects) return;
+        const selected = new Set(this.selectedSubjectIds());
+        const selectAll = !this.currentPageSubjectsSelected();
+        this.subjects().forEach(subject => {
+            const id = Number(subject.id);
+            if (selectAll) {
+                selected.add(id);
+                this.selectedSubjectData.set(id, subject);
+            } else {
+                selected.delete(id);
+            }
+        });
+        this.selectedSubjectIds.set(selected);
+    }
+
     retrySubjectLoad(): void {
         this.loadSubjectPicker(this.requestedSubjectPage, this.subjectRelationsReady() ? null : this.selectedSubjectIds());
     }

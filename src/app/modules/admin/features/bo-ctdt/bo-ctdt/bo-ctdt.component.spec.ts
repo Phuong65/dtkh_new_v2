@@ -322,6 +322,24 @@ describe('Phiên cấu hình Bộ CTĐT', () => {
         expect(relationService.create.calls.mostRecent().args[0]).toEqual({ ctdt_bo_id: 7, subject_id: 10, course_id: 20 });
     });
 
+    it('chọn hoặc bỏ chọn toàn bộ môn trên trang hiện tại, không đổi trang khác', () => {
+        open(); section('subjects');
+        expect(component.currentPageSubjectsSelected()).toBeFalse();
+        component.toggleCurrentPageSubjects();
+        expect(component.currentPageSubjectsSelected()).toBeTrue();
+        expect(component.selectedSubjectIds()).toEqual(new Set([10]));
+        component.toggleCurrentPageSubjects();
+        expect(component.selectedSubjectIds()).toEqual(new Set<number>());
+    });
+
+    it('xóa tìm kiếm tải lại danh sách nhưng giữ các môn đã chọn', () => {
+        open(); section('subjects'); component.toggleSubject(subject);
+        component.subjectSearch.set('LT');
+        component.clearSubjectSearch();
+        expect(component.subjectSearch()).toBe('');
+        expect(component.selectedSubjectIds()).toEqual(new Set([10]));
+    });
+
     it('lưu thành công refresh baseline; lưu lần nữa không POST/DELETE lại', () => {
         open(); section('subjects'); component.toggleSubject(subject);
         relationService.getByBoCtdt.and.returnValue(of({ data: [{ id: 100, ctdt_bo_id: 7, subject_id: 10, course_id: 20 }] } as any));

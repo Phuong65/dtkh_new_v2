@@ -77,17 +77,35 @@
                 </form>
             </section>
             } @else if (configurationSection() === 'subjects') {
-            <section class="bo-ctdt-config__card bo-ctdt-config__subjects" aria-labelledby="bo-ctdt-subjects-title">
-                <header><h2 id="bo-ctdt-subjects-title">Môn học</h2></header>
+            <section class="bo-ctdt-config__card bo-ctdt-config__subjects" aria-label="Môn học">
                 @if (subjectLoading() || subjectSaving()) {
                 <app-loading-progress [heading]="subjectSaving() ? 'Đang lưu môn học...' : 'Đang tải môn học...'" backdropFilter="none"></app-loading-progress>
                 }
-                <div class="ictu-form bo-ctdt-list__subject-search">
-                    <div class="ictu-form__row">
-                        <label class="ictu-form__label" for="config-subject-search">Tìm môn học</label>
-                        <input id="config-subject-search" class="ictu-form__input-field" pInputText [value]="subjectSearch()"
-                            (input)="onSubjectSearch($event)" (keyup.enter)="searchSubjects()" [disabled]="configurationBusy()"
-                            placeholder="Tìm theo mã hoặc tên môn học">
+                <div class="bo-subject-picker__controls">
+                    <div class="bo-subject-picker__header-row">
+                        <div class="bo-subject-picker__search">
+                        <div class="bo-subject-picker__search-field">
+                            <i class="ti ti-search" aria-hidden="true"></i>
+                            <input id="config-subject-search" class="admin-wrap-table__head-actions__search" pInputText
+                                [value]="subjectSearch()" (input)="onSubjectSearch($event)" (keyup.enter)="searchSubjects()"
+                                [disabled]="configurationBusy()" placeholder="Nhập mã hoặc tên môn học" autocomplete="off"
+                                aria-label="Tìm môn học theo mã hoặc tên">
+                            @if (subjectSearch()) {
+                            <button type="button" class="bo-subject-picker__clear" (click)="clearSubjectSearch()"
+                                [disabled]="configurationBusy()" aria-label="Xóa tìm kiếm môn học">
+                                <i class="ti ti-x" aria-hidden="true"></i>
+                            </button>
+                            }
+                        </div>
+                        <button type="button" mat-flat-button class="btn ictu-badge-btn--primary-reverse bo-subject-picker__search-button"
+                            (click)="searchSubjects()" [disabled]="configurationBusy() || subjectLoading()">
+                            <i class="ti ti-search" aria-hidden="true"></i><span>Tìm kiếm</span>
+                        </button>
+                        </div>
+                        <div class="bo-subject-picker__summary" role="status" aria-live="polite">
+                            <span class="bo-subject-picker__summary-badge"><i class="ti ti-books" aria-hidden="true"></i>Đã chọn <strong>{{ selectedSubjectCount }}</strong> môn</span>
+                            <span class="bo-subject-picker__summary-badge"><i class="ti ti-certificate" aria-hidden="true"></i>Tổng <strong>{{ selectedSubjectCredits }}</strong> tín chỉ</span>
+                        </div>
                     </div>
                 </div>
                 @if (subjectError()) {
@@ -101,13 +119,28 @@
                         [attr.aria-pressed]="isSubjectSelected(subject.id)" (click)="toggleSubject(subject)"
                         [disabled]="!canSelectSubjects || configurationBusy() || subjectLoading() || !subjectRelationsReady()">
                         <span class="bo-ctdt-list__subject-check" aria-hidden="true">@if (isSubjectSelected(subject.id)) { <i class="ti ti-check"></i> }</span>
-                        <span class="bo-ctdt-list__subject-copy"><strong>{{ subject.name }} ({{ subject.code }})</strong><small>{{ subject.sotinchi || 0 }} tín chỉ</small></span>
+                        <span class="bo-ctdt-list__subject-copy">
+                            <span class="bo-subject-picker__subject-name" [title]="subject.name">{{ subject.name }}</span>
+                            <span class="bo-subject-picker__subject-code" [title]="subject.code">{{ subject.code }}</span>
+                        </span>
+                        <span class="bo-subject-picker__credits">{{ subject.sotinchi || 0 }} tín chỉ</span>
                     </button>
                     } @empty {
-                        @if (!subjectLoading()) { <p class="bo-ctdt-list__empty">Không có môn học phù hợp.</p> }
+                        @if (!subjectLoading()) {
+                        <div class="bo-subject-picker__empty" role="status">
+                            <i class="ti ti-search-off" aria-hidden="true"></i>
+                            <strong>Không tìm thấy môn học</strong>
+                            <span>Thử mã hoặc tên môn học khác.</span>
+                        </div>
+                        }
                     }
                 </div>
                 <ictu-paginator [control]="subjectPaginator" (onChangePage)="loadSubjectPicker($event)"></ictu-paginator>
+                }
+                @if (subjectsDirty && subjectRelationsReady()) {
+                <p class="bo-subject-picker__unsaved" role="status"><i class="ti ti-info-circle" aria-hidden="true"></i>
+                    Danh sách đã thay đổi. Nhấn <strong>Lưu</strong> phía trên để áp dụng.
+                </p>
                 }
                 @if (subjectSaveError()) { <div class="bo-ctdt-list__save-error" role="alert">{{ subjectSaveError() }}</div> }
             </section>
