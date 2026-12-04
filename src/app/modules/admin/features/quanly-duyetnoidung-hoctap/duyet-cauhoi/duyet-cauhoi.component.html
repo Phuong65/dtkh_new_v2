@@ -22,7 +22,8 @@
           </div>
           <div *ngIf="kd_uyvien" style="margin-left: 20px;">
             <p-checkbox [binary]="true" (onChange)="checkValue($event,'_chuanhanxet')" name="_chuanhanxet"
-            label="Lọc câu hỏi bạn chưa nhận xét"></p-checkbox>
+            inputId="hoctap-cauhoi-chuanhanxet"></p-checkbox>
+            <label for="hoctap-cauhoi-chuanhanxet" class="ml-2 mb-0">Lọc câu hỏi bạn chưa nhận xét</label>
           </div> -->
         </div>
         <div class="d-flex" style="gap:10px;">
@@ -257,7 +258,8 @@
         <div class="row form-row form-row-flex-row">
           <div class="col-12">
             <p-checkbox [binary]="true" (onChange)="checkValue($event,'_chuanhanxet')" name="_chuanhanxet"
-            label="Lọc câu hỏi bạn chưa nhận xét"></p-checkbox>
+            inputId="hoctap-cauhoi-chuanhanxet"></p-checkbox>
+            <label for="hoctap-cauhoi-chuanhanxet" class="ml-2 mb-0">Lọc câu hỏi bạn chưa nhận xét</label>
           </div>
         </div>
       }

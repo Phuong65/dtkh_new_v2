@@ -1,1 +1,206 @@
-﻿<div class="p-3">home-giangvien.component works!</div>
+<div class="home-container">
+    <div class="head position-relative">
+        <div class="head-left position-relative " style="align-items: flex-start;">
+            <div class="head-left_title">
+                <div class="left"><i class="pi pi-chart-line"></i> <span>HỌC KỲ HIỆN TẠI</span></div>
+                <div class="right">
+                    <div class="ovic-vertical__inputs" style="line-height: 1.5;">
+                        <div class="row form-row form-row-flex-row">
+                            <div class="col-8">
+                                <ovic-dropdown [showClear]="false"
+                                               [defaultValue]="objectFilter?objectFilter['namhoc']: null"
+                                               (onChange)="onChangeFilter($event, 'namhoc')" placeholder="- Năm học -"
+                                               [options]="listNamhoc"
+                                               optionId="value" optionLabel="label" [filter]="true">
+                                </ovic-dropdown>
+                            </div>
+                            <div class="col-4">
+                                <ovic-dropdown [showClear]="false"
+                                               [defaultValue]="objectFilter?objectFilter['hocky']: null"
+                                               (onChange)="onChangeFilter($event, 'hocky' )" [options]="listHocky"
+                                               placeholder="- Học kỳ -"
+                                               optionId="value" optionLabel="label" [filter]="true">
+                                </ovic-dropdown>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div (click)="btnSelectTableView('monphutrach')" [ngClass]="table_type == 'monphutrach' ? 'active':''" class="head-left_item">
+                <div class="head-left_item-title">
+                    <div class="text">
+                        <span>Số môn phụ trách</span>
+                        <span></span>
+                    </div>
+                    <div class="icon">
+                        <i class="pi pi-sitemap"></i>
+                    </div>
+                </div>
+                <div class="head-left_item-count">
+                    {{countCourse}}
+                </div>
+            </div>
+            <div (click)="btnSelectTableView('lophocphan')" [ngClass]="table_type == 'lophocphan' ? 'active':''" class="head-left_item ">
+                <div class="head-left_item-title">
+                    <div class="text">
+                        <span>Số Lớp học phần </span>
+                        <span></span>
+                    </div>
+                    <div class="icon">
+                        <i class="pi pi-book"></i>
+                    </div>
+                </div>
+                <div class="head-left_item-count">
+                    {{countClass}}
+
+                </div>
+            </div>
+            <div (click)="btnSelectTableView('tongsotiet')" [ngClass]="table_type == 'tongsotiet' ? 'active':''" class="head-left_item ">
+                <div class="head-left_item-title">
+                    <div class="text">
+                        <span>Tổng số tiết</span>
+                        <span></span>
+                    </div>
+                    <div class="icon">
+                        <i class="pi pi-stopwatch"></i>
+                    </div>
+                </div>
+                <div class="head-left_item-count">
+                    {{countTongsotiet }}
+                </div>
+            </div>
+
+            <div (click)="btnSelectTableView('sinhvien')" [ngClass]="table_type == 'sinhvien' ? 'active':''" class="head-left_item ">
+                <div class="head-left_item-title">
+                    <div class="text">
+                        <span>Số sinh viên đang Theo học</span>
+                        <span></span>
+                    </div>
+                    <div class="icon">
+                        <i class="pi pi-users"></i>
+                    </div>
+                </div>
+                <div class="head-left_item-count">
+                    {{countStudent}}
+                </div>
+            </div>
+<!--            <div (click)="btnSelectTableView('sinhvienvang')" [ngClass]="table_type == 'sinhvienvang' ? 'active':''" class="head-left_item ">-->
+<!--                <div class="head-left_item-title">-->
+<!--                    <div class="text">-->
+<!--                        <span>Số sinh viên vắng hôm nay</span>-->
+<!--                        <span></span>-->
+<!--                    </div>-->
+<!--                    <div class="icon">-->
+<!--                        <i class="pi pi-stopwatch"></i>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="head-left_item-count">-->
+<!--                    {{countdiemdanhnghi }}-->
+<!--                </div>-->
+<!--            </div>-->
+
+
+            <div (click)="btnSelectTableView('sinhvienchamtiendo')" [ngClass]="table_type == 'sinhvienchamtiendo' ? 'active':''" class="head-left_item ">
+                <div class="head-left_item-title">
+                    <div class="text">
+                        <span>Số sinh viên chậm tiến độ</span>
+                        <span></span>
+                    </div>
+                    <div class="icon">
+                        <i class="pi pi-calendar-minus"></i>
+                    </div>
+                </div>
+                <div class="head-left_item-count">
+                    {{ countChamtiendo }}
+                </div>
+            </div>
+            <div (click)="btnSelectTableView('nghiquasobuoi')" [ngClass]="table_type == 'nghiquasobuoi' ? 'active':''" class="head-left_item ">
+                <div class="head-left_item-title">
+                    <div class="text">
+                        <span>Số sinh viên Nghỉ quá số buổi quy định</span>
+                        <span></span>
+                    </div>
+                    <div class="icon">
+                        <i class="pi pi-clock"></i>
+                    </div>
+                </div>
+                <div class="head-left_item-count">
+                    {{ countNghiquasobuoi }}
+                </div>
+            </div>
+
+
+        </div>
+        <div class="head-right position-absolute" style="padding:10px;right: 0;">
+
+            <ng-container *ngIf="listArticlePosts.length > 0 else notList">
+
+                <div class="head-left_title">
+                    <div class="left"><i class="pi pi-bell"></i> <span>THÔNG BÁO</span></div>
+                    <div class="">
+
+                    </div>
+                </div>
+                <div style="flex: 1 1 auto; height: 1%;">
+                    <div class="news-list" >
+                        <div class="news-item" *ngFor="let item of listArticlePosts">
+                            <div class="news-time"><i>{{item['__created_at']}}</i></div>
+                            <div class="news-title">{{item.title}}</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </ng-container>
+
+            <ng-template #notList>
+                <div class="d-flex justify-content-center align-items-center" style="font-size: 16px;flex: 1 1 auto;height: 1%;width: 100%;">
+                    Chưa có thông báo!
+                </div>
+            </ng-template>
+<!--            <div class="content " >-->
+<!--                <p class="mb-1">Thầy/Cô scan mã QR-CODE tương ứng với thiết bị</p>-->
+<!--                <p>để tải app về thiết bị di động...!</p>-->
+
+<!--            </div>-->
+<!--            <div class="d-flex justify-content-around w-100">-->
+<!--                <div class="left-img">-->
+<!--                    <img class="image-logo-home" src="./assets/images/image-of-home/qr-ios.png"/>-->
+<!--                </div>-->
+<!--                <div class="right-img">-->
+<!--                    <img class="image-logo-home" src="./assets/images/image-of-home/qr-android.png"/>-->
+<!--                </div>-->
+<!--            </div>-->
+        </div>
+    </div>
+    <div class="home-body">
+        <ng-container [ngSwitch]="table_type">
+            <ng-container *ngSwitchCase="'monphutrach'">
+                <app-home-giang-vien-mon [objectParam]=" objectParam"></app-home-giang-vien-mon>
+            </ng-container>
+            <ng-container *ngSwitchCase="'lophocphan'">
+                <app-home-giang-vien-lop [objectParam]=" objectParam"></app-home-giang-vien-lop>
+            </ng-container>
+            <ng-container *ngSwitchCase="'sinhvien'">
+                <app-home-giang-vien-sinhvien [objectParam]=" objectParam"></app-home-giang-vien-sinhvien>
+            </ng-container>
+            <ng-container *ngSwitchCase="'sinhvienvang'">
+                <app-home-giang-vien-sinhvien-vang [objectParam]=" objectParam"></app-home-giang-vien-sinhvien-vang>
+            </ng-container>
+            <ng-container *ngSwitchCase="'sinhvienchamtiendo'">
+                <app-home-giang-vien-sinhvien-chamtiendo [objectParam]=" objectParam" ></app-home-giang-vien-sinhvien-chamtiendo>
+            </ng-container>
+            <ng-container *ngSwitchCase="'nghiquasobuoi'">
+                <app-home-giang-vien-nghiquasobuoi [objectParam]=" objectParam"></app-home-giang-vien-nghiquasobuoi>
+            </ng-container>
+            <ng-container *ngSwitchCase="'tongsotiet'">
+                <app-home-giangvien-sotiethoc [objectParam]=" objectParam"></app-home-giangvien-sotiethoc>
+            </ng-container>
+            <ng-container *ngSwitchCase="'loading'">
+                <div class="home-body_loading">
+                    Vui lòng chọn số liệu thống kê bên trên để xem chi tiết!
+                </div>
+            </ng-container>
+        </ng-container>
+    </div>
+</div>

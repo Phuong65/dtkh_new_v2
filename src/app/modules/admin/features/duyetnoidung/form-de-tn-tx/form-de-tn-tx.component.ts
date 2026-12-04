@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, output } from '@angular/core';
+import { Component, OnInit, inject, input, output, ChangeDetectorRef } from '@angular/core';
 
 
 import { OvicQueryCondition } from '@core/models/dto';
@@ -31,6 +31,7 @@ import { TableModule } from 'primeng/table';
     styleUrls: ['./form-de-tn-tx.component.css']
 })
 export class FormDeTnTxComponent implements OnInit {
+    private readonly cdr = inject(ChangeDetectorRef);
     private coursePlanActivitiesService = inject(CoursePlanActivitiesService);
     private notificationService = inject(NotificationService);
     private courseFormTxService = inject(CourseFormTxService);
@@ -236,6 +237,7 @@ export class FormDeTnTxComponent implements OnInit {
                 })
 
                 this.list_test_tx = this.helperService.sort(test_tx, 'ordering');
+                this.cdr.markForCheck();
 
                 if (this.list_test_tx && this.list_test_tx.length) {
                     this.show_test_tx = true;
@@ -527,6 +529,7 @@ export class FormDeTnTxComponent implements OnInit {
 
 
                 this.list_test_tx = this.helperService.sort(test_tx, 'ordering');
+                this.cdr.markForCheck();
 
                 if (this.list_test_tx && this.list_test_tx.length) {
                     this.show_test_tx = true;
@@ -789,6 +792,7 @@ export class FormDeTnTxComponent implements OnInit {
                 })
 
                 this.list_test_tx = this.helperService.sort(test_tx, 'ordering');
+                this.cdr.markForCheck();
 
                 if (this.list_test_tx && this.list_test_tx.length) {
                     this.show_test_tx = true;

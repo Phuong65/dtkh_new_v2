@@ -223,44 +223,64 @@ grouping-question {
     box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
 }
 
-/* Đảm bảo dropdown rộng 100% và cao bằng input chuẩn Bootstrap */
+/* PrimeNG 21 controls: match the original 38px form controls. */
+:host ::ng-deep .question-content .custom-dropdown.p-select,
 :host ::ng-deep .question-content .custom-dropdown.p-dropdown {
+    display: flex;
     width: 100%;
+    min-height: 38px;
+    height: 38px;
     border: 1px solid #ced4da;
-    border-radius: 0.25rem;
-    height: calc(1.5 em + 0.75 rem + 2 px);
-    /* Chiều cao chuẩn form-control */
+    border-radius: 4px;
 }
 
+:host ::ng-deep .question-content .custom-dropdown .p-select-label,
+:host ::ng-deep .question-content .custom-dropdown .p-dropdown-label {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+:host ::ng-deep .question-content .custom-dropdown.p-select:not(.p-disabled):focus-within,
 :host ::ng-deep .question-content .custom-dropdown.p-dropdown:not(.p-disabled).p-focus {
     border-color: #80bdff;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
 /* Style cho SelectButton */
-:host ::ng-deep .question-content .custom-selectbutton .p-button {
-    background: #ffffff;
-    border: 1px solid #ced4da;
-    color: #495057;
-    transition: all 0.2s;
-    box-shadow: none;
-    padding: 7px 15px;
-    border-radius: 0px;
+:host ::ng-deep .question-content p-selectbutton,
+:host ::ng-deep .question-content .custom-selectbutton,
+:host ::ng-deep .question-content .custom-selectbutton.p-selectbutton {
+    display: flex;
+    width: 100%;
 }
 
+:host ::ng-deep .question-content p-selectbutton > .p-togglebutton,
+:host ::ng-deep .question-content .custom-selectbutton .p-togglebutton,
+:host ::ng-deep .question-content .custom-selectbutton .p-button {
+    flex: 1 1 50%;
+    min-height: 38px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #ced4da;
+    border-radius: 0;
+    background: #fff;
+    color: #495057;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+:host ::ng-deep .question-content p-selectbutton > .p-togglebutton-checked,
+:host ::ng-deep .question-content .custom-selectbutton .p-togglebutton-checked,
 :host ::ng-deep .question-content .custom-selectbutton .p-button.p-highlight {
     background: #007bff;
-    /* Primary color */
     border-color: #007bff;
-    color: #ffffff;
-}
-
-:host ::ng-deep .question-content .custom-selectbutton .p-button:hover {
-    background: #f8f9fa;
-}
-
-:host ::ng-deep .question-content .custom-selectbutton .p-button.p-highlight:hover {
-    background: #0069d9;
+    color: #fff;
 }
 
 /* Khoảng cách nhãn */
@@ -284,6 +304,54 @@ label {
     margin-bottom: 25px;
     margin-right: 0px;
     margin-left: 0px;
+}
+
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.config-fields-right {
+    grid-column: span 2;
+    min-width: 0;
+}
+
+.config-grid-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.config-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.config-field > div,
+.config-field > p-select,
+.config-field > p-selectbutton {
+    width: 100%;
+}
+
+.config-field label {
+    display: block;
+    min-height: 20px;
+    margin-bottom: 6px;
+    line-height: 20px;
+}
+
+@media (max-width: 992px) {
+    .config-grid,
+    .config-grid-inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .config-fields-right {
+        grid-column: span 1;
+    }
 }
 
 .create-edit-question-section {

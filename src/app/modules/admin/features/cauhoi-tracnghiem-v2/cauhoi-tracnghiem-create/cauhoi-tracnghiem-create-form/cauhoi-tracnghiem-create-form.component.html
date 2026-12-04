@@ -1,9 +1,10 @@
 <div class="create-edit-question-section ovic-is-loading--size-normal d-flex flex-column h-100"
   [class.ovic-is-loading]="loading">
   <div class="question-content">
-    <div class="row config-row">
+    <div class="config-row">
+      <div class="config-grid">
       @if (formMode !== 'update') {
-        <div class="col-md-4">
+        <div class="config-field">
           <div>
             <label class="font-weight-bold">Loại câu hỏi <span class="text-danger">*</span></label>
             <p-select appendTo="body" scrollHeight="400px"
@@ -16,11 +17,11 @@
         </div>
       }
 
-      <div [ngClass]="formMode === 'update' ? 'col-md-12' : 'col-md-8'">
+      <div class="config-fields-right">
         <form [formGroup]="form">
-          <div class="row">
+          <div class="config-grid-inner">
             @if (testFormat === 'tienganh') {
-              <div class="col-sm-6">
+              <div class="config-field">
                 <div>
                   <label class="font-weight-bold">Part <span class="text-danger">*</span></label>
                   <p-select scrollHeight="400px" appendTo="body"
@@ -33,7 +34,7 @@
             }
 
             @if (selectedCdr && selectedCdr.week === 100) {
-              <div class="col-sm-6">
+              <div class="config-field">
                 <div>
                   <label class="font-weight-bold">Chọn CDR
                     <span class="text-danger">*</span>
@@ -48,7 +49,7 @@
             }
 
             @if (selectedCdr && selectedCdr.week !== 100) {
-              <div class="col-sm-6">
+              <div class="config-field">
                 <div>
                   <label class="font-weight-bold">Quyền truy cập
                     <span class="text-danger">*</span>
@@ -61,6 +62,7 @@
             }
           </div>
         </form>
+      </div>
       </div>
     </div>
     @if (f['question_type'].value) {

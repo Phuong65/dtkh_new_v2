@@ -3644,9 +3644,16 @@ body .p-multiselect-overlay *:not(i):not(svg):not(path):not(mat-icon):not(.pi):n
     margin-bottom: 4px;
 }
 
-.menu-ctdt .p-tabmenu .p-tabmenu-nav .p-tabmenuitem.p-highlight .p-menuitem-link,
-.menu-ctdt .p-tabmenu .p-tabmenu-nav .p-tabmenuitem.p-highlight .p-menuitem-text {
+.menu-ctdt .p-tabmenu .p-tabmenu-nav .p-tabmenuitem > .p-menuitem-link {
     color: #6C757D;
+}
+
+/* PrimeNG 21 adds the active class to the link as well as its parent item. */
+.menu-ctdt .p-tabmenu .p-tabmenu-nav .p-tabmenuitem.p-highlight > .p-menuitem-link,
+.menu-ctdt .p-tabmenu .p-tabmenu-nav .p-menuitem-link.p-menuitem-link-active,
+.menu-ctdt .p-tabmenu .p-tabmenu-nav .p-tabmenuitem.p-highlight .p-menuitem-text,
+.menu-ctdt .p-tabmenu .p-tabmenu-nav .p-menuitem-link.p-menuitem-link-active .p-menuitem-text {
+    color: #3B82F6;
     font-weight: 600;
 }
 

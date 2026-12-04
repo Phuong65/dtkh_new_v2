@@ -1,0 +1,183 @@
+<div class="forum-main-layout">
+  <!-- CỘT TRÁI (Sidebar: Bộ lọc phạm vi & Top cống hiến) -->
+  <aside class="left-sidebar">
+    <!-- Nút điều phối nhanh của CBQL -->
+    <button class="admin-action-btn" (click)="openClassification(questions[0])">
+      <span style="font-size: 16px;">⚙</span> Quản lý điều phối
+    </button>
+
+    <!-- Panel: Phạm vi câu hỏi -->
+    <div class="sidebar-panel">
+      <div class="panel-heading">Phạm vi câu hỏi</div>
+      <ul class="menu-list">
+        <li>
+          <div class="menu-item" [class.active]="activeScope === 'ALL'" (click)="setScopeFilter('ALL')">
+            <div class="menu-item-left">
+              <span>💬</span>
+              <span>Tất cả thảo luận</span>
+            </div>
+            <span class="menu-badge">{{totalQuestions}}</span>
+          </div>
+        </li>
+        <li>
+          <div class="menu-item" [class.active]="activeScope === 'CLASS'" (click)="setScopeFilter('CLASS')">
+            <div class="menu-item-left">
+              <span>📗</span>
+              <span>Theo Lớp học phần</span>
+            </div>
+            <span class="menu-badge">{{classScopeCount}}</span>
+          </div>
+        </li>
+        <li>
+          <div class="menu-item" [class.active]="activeScope === 'COURSE'" (click)="setScopeFilter('COURSE')">
+            <div class="menu-item-left">
+              <span>📖</span>
+              <span>Theo Môn học</span>
+            </div>
+            <span class="menu-badge">{{courseScopeCount}}</span>
+          </div>
+        </li>
+        <li>
+          <div class="menu-item" [class.active]="activeScope === 'FIELD'" (click)="setScopeFilter('FIELD')">
+            <div class="menu-item-left">
+              <span>🌐</span>
+              <span>Lĩnh vực chung</span>
+            </div>
+            <span class="menu-badge">{{fieldScopeCount}}</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Panel: Top cống hiến -->
+    <div class="sidebar-panel">
+      <div class="panel-heading" style="display: flex; align-items: center; gap: 6px;">
+        <span>🏆</span>
+        <span>Top cống hiến</span>
+      </div>
+      <div class="rank-list" *ngIf="topContributors.length > 0">
+        <div class="rank-item" *ngFor="let rank of topContributors; let idx = index">
+          <div class="rank-info">
+            <span class="rank-num">{{idx + 1}}</span>
+            <span class="rank-name">{{rank.name}}</span>
+          </div>
+          <span class="rank-pts">{{rank.pts}} pts</span>
+        </div>
+      </div>
+      <div class="rank-list" *ngIf="topContributors.length === 0">
+        <div style="font-size: 11.5px; color: var(--text-muted); padding: 4px 0;">Chưa có dữ liệu cống hiến</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CỘT PHẢI (Danh sách thẻ câu hỏi) -->
+  <section class="forum-content">
+    <!-- KPI Thống kê 1 hàng gọn gàng -->
+    <div class="kpi-row">
+      <div class="kpi-stat">
+        <span class="kpi-stat-label">Tổng câu hỏi</span>
+        <span class="kpi-stat-value" style="color: var(--brand-primary);">{{totalQuestionsLabel}}</span>
+      </div>
+      <div class="kpi-stat kpi-stat-overdue">
+        <span class="kpi-stat-label">Quá hạn &gt;24h</span>
+        <span class="kpi-stat-value" style="color: var(--danger);">{{overdueQuestionsLabel}}</span>
+      </div>
+      <div class="kpi-stat">
+        <span class="kpi-stat-label">Đang thảo luận</span>
+        <span class="kpi-stat-value" style="color: var(--warning);">{{answeredQuestionsLabel}}</span>
+      </div>
+      <div class="kpi-stat">
+        <span class="kpi-stat-label">Đã giải quyết</span>
+        <span class="kpi-stat-value" style="color: var(--success);">{{resolvedQuestionsLabel}}</span>
+      </div>
+    </div>
+
+    <!-- Thanh tìm kiếm & Pills Lọc trạng thái -->
+    <div class="filter-card">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Tìm kiếm câu hỏi, từ khóa..."
+          [ngModel]="search"
+          (ngModelChange)="onSearch($event)"
+        >
+      </div>
+
+      <div class="pill-group">
+        <button class="pill-btn" [class.active]="activeStatus === 'ALL'" (click)="setStatusFilter('ALL')">Tất cả</button>
+        <button class="pill-btn" [class.active]="activeStatus === 'OPEN'" (click)="setStatusFilter('OPEN')">Chưa đáp</button>
+        <button class="pill-btn" [class.active]="activeStatus === 'RESOLVED'" (click)="setStatusFilter('RESOLVED')">Đã giải quyết</button>
+      </div>
+    </div>
+
+    <!-- Bảng danh sách câu hỏi -->
+    <div class="questions-table">
+      <div class="table-header">
+        <div class="table-header-col">TIÊU ĐỀ CÂU HỎI</div>
+        <div class="table-header-col answers">TRẢ LỜI</div>
+        <div class="table-header-col last">LẦN CUỐI TRẢ LỜI</div>
+      </div>
+
+      <div class="questions-list" *ngIf="!loading && questions.length > 0">
+        <article class="question-row" *ngFor="let q of questions">
+          <div class="question-row-content">
+            <!-- Cột 1: Trạng thái & Tiêu đề -->
+            <div class="question-main">
+              <div
+                class="question-status-icon"
+                [ngClass]="q.statusIconClass"
+                [title]="q.isOverdue ? 'Chưa trả lời, quá hạn 24h' : (q.status === 'RESOLVED' ? 'Đã giải quyết' : 'Mới tạo / Đang mở')"
+              >
+                {{q.statusIcon}}
+              </div>
+              <div class="question-info">
+                <a class="question-title" (click)="openDetail(q)">
+                  {{q.title}}
+                </a>
+                <div class="question-meta">
+                  <span>Đăng bởi: <strong>{{q.studentName}}</strong></span>
+                  <span style="color: var(--border-strong);">|</span>
+                  <span>Ngày tạo: <strong>{{q.createdDateLabel}}</strong></span>
+                  <span style="color: var(--border-strong);" *ngIf="q.courseTitle">|</span>
+                  <span *ngIf="q.courseTitle">Môn: <strong>{{q.courseTitle}}</strong></span>
+                  <span class="meta-tag" [ngClass]="q.scopeClass">{{q.scopeLabel}}</span>
+                  <span class="meta-tag edited" *ngIf="q.is_classified_edited === 1">✏ Đã biên tập</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cột 2: Trả lời -->
+            <div class="question-answers">
+              <div class="answers-count" [class.zero]="q.answers_count === 0">{{q.answers_count || 0}}</div>
+            </div>
+
+            <!-- Cột 3: Lần cuối trả lời -->
+            <div class="question-last-activity">
+              <div class="last-time">{{q.lastTimeLabel}}</div>
+              <div class="last-responder">Bởi: <strong>{{q.lastResponderName}}</strong></div>
+              <div class="question-actions">
+                <button class="btn-action-sm primary" *ngIf="q.answers_count === 0" (click)="openDetail(q)">Trả lời hỗ trợ</button>
+                <button class="btn-action-sm" *ngIf="q.answers_count > 0" (click)="openDetail(q)">Chi tiết</button>
+                <button class="btn-action-sm" (click)="openClassification(q)">Phân loại lại</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-row" *ngIf="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 6px; font-size: 12px;">Đang tải danh sách câu hỏi...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!loading && questions.length === 0">
+        <p style="font-size: 13px; font-weight: 600;">Không tìm thấy câu hỏi nào phù hợp</p>
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Thử thay đổi bộ lọc phạm vi, trạng thái hoặc từ khóa tìm kiếm</p>
+      </div>
+    </div>
+  </section>
+</div>

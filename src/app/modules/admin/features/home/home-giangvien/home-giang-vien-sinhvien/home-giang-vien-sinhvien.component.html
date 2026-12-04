@@ -1,1 +1,72 @@
-﻿<div class="p-3">home-giang-vien-sinhvien.component works!</div>
+<div class="giangvien_container">
+    <div class="giangvien-head">
+        <div class="left">
+            <div class="title">
+                Danh sách sinh viên lớp {{classes_select ? classes_select.name :  ''}}
+            </div>
+        </div>
+        <div class="right">
+            <div class="ovic-vertical__inputs" style="line-height: 1.5;">
+                <div class="row form-row form-row-flex-row">
+
+                    <div class="col">
+                        <ovic-dropdown [showClear]="false"
+                                       [defaultValue]="classes_id_select ? classes_id_select : null "
+                                       (onChange)="btchageClass($event)" [options]="listClass"
+                                       placeholder="- Lớp học -"
+                                       optionId="id" optionLabel="name" [filter]="true">
+                        </ovic-dropdown>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="giangvien-body">
+        <div class="giangvien-table">
+            <table class="w-100">
+                <tr>
+                    <th class="text-center ovic-w-50px">STT</th>
+                    <th class="text-center ovic-w-250px">Mã sinh viên</th>
+                    <th class="text-center ">Họ tên </th>
+                    <th class="text-center">Ngày sinh</th>
+                </tr>
+                <ng-container *ngIf="isLoading">
+
+                    <tr>
+                        <td class="px-0" colspan="10">
+                            <div >
+                                <span class="skeleton-loading" style="height: 25px;"></span>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-container>
+                <ng-container *ngIf="!isLoading">
+
+                    <ng-container *ngIf="listData.length>0 else notData" >
+                        <tr *ngFor="let item of listData">
+                            <td class="text-center" >{{item['_index']}}</td>
+                            <td class="text-center" >{{item['_studentCode']}}</td>
+                            <td class="" >{{item['_fullName']}}</td>
+                            <td class="text-center" >{{item['_birthday']}}</td>
+
+<!--                            <td class="text-center" >{{item.maso}}</td>-->
+<!--                            <td>{{item.title}}</td>-->
+                        </tr>
+
+                    </ng-container>
+                    <ng-template #notData>
+                        <tr>
+                            <td colspan="3"> Chưa có dữ liệu</td>
+                        </tr>
+                    </ng-template>
+                </ng-container>
+
+            </table>
+        </div>
+        <div class="giangvien-foot">
+            <p-paginator  (onPageChange)="changePage_student($event)" [first]="first" [rows]="rows"  [rowsPerPageOptions]="[20,50,100]"
+                          [totalRecords]="recordsFiltered"></p-paginator>
+        </div>
+    </div>
+
+</div>

@@ -1,1 +1,107 @@
-﻿<div class="p-3">import-cauhoi-tn-sidebar.component works!</div>
+<div class="import-cauhoi-siderbar">
+    <input type="file" #inputImport style="visibility: hidden; display: contents;" (change)="changeInputImport($event)"
+        accept=".docx" />
+    <div class="import-cauhoi-siderbar-top">
+        <button (click)="downLoadExfile()" class="btn btn-success">
+            <i class="fa fa-download"></i>
+            Tải file mẫu
+        </button>
+        <button (click)="onClickInputImport()" class="btn btn-success">
+            <i class="fa fa-upload"></i>
+            Chọn file .docx
+        </button>
+        <button (click)="saveQuestion()" class="btn btn-primary">
+            <i class="fa fa-floppy-o"></i>
+            Lưu lại
+        </button>
+    </div>
+    <div class="import-cauhoi-siderbar-bottom">
+        <div *ngIf="list_question_import && list_question_import.length">
+            <div *ngFor="let parent of list_question_import, index as i" class="import-cauhoi-siderbar-content">
+                <div
+                    class="list-questions__contents__block list-questions__contents__block--head d-flex align-items-center flex-wrap">
+                    <small class="list-questions__contents__block__code">
+                        <span *ngIf="parent.week < 100">Bài {{ parent.week }}</span>
+                        <span *ngIf="parent.week === 100">Thi kết thúc học phần</span>
+                    </small>
+                    <span class="list-questions__contents__block__q-info__separator">|</span>
+                    <small class="list-questions__contents__block__code">
+                        <span *ngIf="parent.reference_id">{{ parent.reference_id | showlabel : plan_child : 'id' :
+                            'kyhieu' }}</span>
+                        <span *ngIf="!parent.reference_id" class="red">Không tìm thấy</span>
+                    </small>
+                    <span *ngIf="(courseSelected.av === 1 || courseSelected.av === 4)"
+                        class="list-questions__contents__block__q-info__separator">|</span>
+                    <small *ngIf="(courseSelected.av === 1 || courseSelected.av === 4)" class="list-questions__contents__block__code">#{{
+                        parent.code }}</small>
+                    <div class="list-questions__contents__block__q-info ml-auto d-inline-flex align-items-center">
+                        <ng-container
+                            *ngIf="['group-input','group-radio','checkbox','radio'].includes(parent.question_type)">
+                            <p style="cursor: pointer;"
+                                (click)="parent.config['invertedAnswer'] = !parent.config['invertedAnswer']"
+                                class="list-questions__contents__block__q-info__inverted-answer">
+                                <i class="pi" [ngClass]="parent.config['invertedAnswer'] ? 'pi-check':'pi-times'"></i>
+                                Đảo vị trí của phương án trả lời
+                            </p>
+                            <span class="list-questions__contents__block__q-info__separator">|</span>
+                        </ng-container>
+                        <span [matMenuTriggerFor]="menuCdr" style="width: 80px; cursor: pointer;"
+                            class="list-questions__contents__block__q-info__cdr"
+                            [ngClass]="'list-questions__contents__block__q-info__cdr--'+parent.cdr">
+                            {{ parent.cdr | showlabel : chuandaura : 'id' : 'label' }}
+                        </span>
+                        <mat-menu #menuCdr="matMenu">
+                            <button (click)="parent.cdr = cdr.id" [disabled]="cdr.disabled"
+                                *ngFor="let cdr of chuandaura" mat-menu-item>
+                                <span>{{cdr.label}}</span>
+                            </button>
+                        </mat-menu>
+                        <span class="list-questions__contents__block__q-info__separator">|</span>
+                        <span [ngClass]="parent.private ? 'list-questions__contents__block__q-info__cdr--2':''"
+                            style="cursor: pointer; width: 60px;" (click)="changePrivate(parent)"
+                            class="list-questions__contents__block__q-info__cdr">
+                            {{parent.private?"Private":"Public"}}
+                        </span>
+                    </div>
+                </div>
+                <div style="border:none; padding: 1cm;"
+                    class="layout-container-question-content ck ck-content ck-editor__editable ck-rounded-corners ck-editor__editable_inline ck-blurred">
+                    <div class="question-direction">
+                        <div *ngIf="parent.question_direction" [appLoadMediaOnText]="parent.id" style="border:none"
+                            [innerHTML]="parent.question_direction | safeHtml">
+                        </div>
+                    </div>
+                    <div *ngIf="!parent.children || parent.children.length === 0" class="question-answer">
+                        <container-element [ngSwitch]="parent.question_type">
+                            <div class="layout-radio-answer" *ngSwitchCase="'radio'">
+                                <ovic-groups-radio-v2 (onChange)="changeRadio($event,parent)" [abc_type]="true"
+                                    [group_name]="'parent_'+i.toString()" [options]="parent.answer_option" optionId="id"
+                                    optionLabel="value" [columns]="parent.config?.cols"
+                                    [defaultValue]="(parent.answer_correct | stringToArrayPipe : '|')[0]">
+                                </ovic-groups-radio-v2>
+                            </div>
+                            <div *ngSwitchCase="'checkbox'">
+                                <ovic-groups-checkbox-v2 [unSelect]="true" (onchange)="changeCheckBox($event,parent)"
+                                    [abc_type]="true" [group_name]="'parent_'+i.toString()"
+                                    [options]="parent.answer_option" optionId="id" optionLabel="value"
+                                    [columns]="parent.config?.cols"
+                                    [defaultValue]="(parent.answer_correct | stringToArrayPipe : '|')[0].toString() | stringToArrayPipe : ','">
+                                </ovic-groups-checkbox-v2>
+                            </div>
+                        </container-element>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-dialog styleClass="dialog-waiting" appendTo="body" [showHeader]="false" [closable]="false" [(visible)]="displayModal"
+    [modal]="true" [style]="{width: '50vw'}" [baseZIndex]="1099" [draggable]="false" [resizable]="false">
+    <div class="popup-waiting-loading">
+        <label style="width: 100%;">{{waitting_title}}</label>
+        <div class="tn-import-student-progressbar">
+            <mat-progress-bar mode="determinate" [value]="progressValue"></mat-progress-bar>
+        </div>
+    </div>
+</p-dialog>

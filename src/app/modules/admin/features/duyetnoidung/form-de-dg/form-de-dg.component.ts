@@ -5,7 +5,7 @@ import { CourseFormCommentService } from './../../../../shared/services/course-f
 import { HelperService } from '@core/services/helper.service';
 import { CoursePlanActivitiesService } from '@shared/services/course-plan-activities.service';
 import { NotificationService } from '@core/services/notification.service';
-import { Component, OnInit, inject, input, output } from '@angular/core';
+import { Component, OnInit, inject, input, output, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElnKhoaHoc } from '@modules/shared/models/elng-khoa-hoc';
 import { HoidongThamdinhMonhocThanhvien } from '@modules/shared/models/hoidong-thamdinh-monhoc-thanhvien';
@@ -36,6 +36,7 @@ import { DuyetFormDeComponent } from "../duyet-form-de/duyet-form-de.component";
     styleUrls: ['./form-de-dg.component.css']
 })
 export class FormDeDgComponent implements OnInit {
+    private readonly cdr = inject(ChangeDetectorRef);
     private auth = inject(AuthService);
     private notificationService = inject(NotificationService);
     private coursePlanActivitiesService = inject(CoursePlanActivitiesService);
@@ -252,6 +253,7 @@ export class FormDeDgComponent implements OnInit {
                 })
 
                 this.list_test_dg = parent;
+                this.cdr.markForCheck();
             },
 
             error: () => {
@@ -502,6 +504,7 @@ export class FormDeDgComponent implements OnInit {
                 });
 
                 this.list_test_dg = parent;
+                this.cdr.markForCheck();
             },
 
             error: () => {

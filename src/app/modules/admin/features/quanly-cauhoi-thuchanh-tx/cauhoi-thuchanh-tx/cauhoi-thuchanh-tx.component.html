@@ -1,0 +1,171 @@
+<div class="layout_component_container" [ngClass]="closeLeft?'close-left-body':''">
+    <div class="layout_component_container-course" style="position: relative;">
+        <button style="margin-left: 5px; padding: 0px; min-width: 0px; z-index: 50;" (click)="closeLeftBody()"
+            class="btn btn-success button-close-left-body">
+            <i style="margin: 0px;vertical-align: middle; font-size: 13px;"
+                [ngClass]="closeLeft?'pi pi-angle-double-right':'pi pi-angle-double-left'"></i>
+        </button>
+        <div class="search-layout">
+            <div class="search-layout-top" style="display: flex; align-items: center;">
+                <input (keyup.enter)="onSearchByTitle()" [(ngModel)]="searchCourse" type="text" class="ovic-input-field"
+                    placeholder="Nhập tên rồi nhấn enter" type="text" style="width: 100%;">
+            </div>
+            <div style="margin-top: 5px;" *ngIf="routerAdmin || routerDaotao || routerKhaothi">
+                <p-select (onChange)="onChangeFilterChuyenmon($event.value)" placeholder="--- chọn khoa ---"
+                    [options]="list_donvi_chuyenmon" optionValue="id" optionLabel="title" [filter]="true"
+                    [ngModel]="categoryFilter" [showClear]="true" filterBy="title">
+                </p-select>
+            </div>
+        </div>
+        <div class="list-course-layout">
+            <mat-selection-list (selectionChange)="onSelectCourse($event)" [multiple]="false" class="selection-list-mat"
+                #courses>
+                <mat-list-option [selected]="courseSelected && courseSelected.id === course.id ? true: false"
+                    *ngFor="let course of dmKhoahoc " [value]="course">
+                    <div mat-line style="font-weight: 600;">{{course.title + ' (' + course.maso + ')'}}</div>
+                    <div mat-line>{{course['creator_name'] + course['info_']}}</div>
+                </mat-list-option>
+            </mat-selection-list>
+        </div>
+        <div class="page-layout-set">
+            <p-paginator #paginator (onPageChange)="changePage($event)" [rows]="limitCourse"
+                [totalRecords]="totalCourse"></p-paginator>
+        </div>
+    </div>
+    <div class="layout_component_container-noidung mat-tab-chuandaura">
+        <div class="tx-form-page">
+            <nav class="tx-form-tabs" aria-label="Quản lý đề thực hành thường xuyên">
+                <button type="button" class="tx-form-tab" [class.active]="activeTab === 'FORM_DE'"
+                    [attr.aria-current]="activeTab === 'FORM_DE' ? 'page' : null" (click)="changeTab('FORM_DE')">
+                    <i class="fa fa-list-alt" aria-hidden="true"></i> Form đề
+                </button>
+                <button type="button" class="tx-form-tab" [class.active]="activeTab === 'CAU_HOI'"
+                    [attr.aria-current]="activeTab === 'CAU_HOI' ? 'page' : null" (click)="changeTab('CAU_HOI')">
+                    <i class="fa fa-question-circle-o" aria-hidden="true"></i> Câu hỏi
+                </button>
+                <button type="button" class="tx-form-tab" [class.active]="activeTab === 'SINH_DE'"
+                    [attr.aria-current]="activeTab === 'SINH_DE' ? 'page' : null" (click)="changeTab('SINH_DE')">
+                    <i class="fa fa-file-text-o" aria-hidden="true"></i> Sinh Đề Thi
+                </button>
+            </nav>
+
+            <section class="tx-form-content" *ngIf="activeTab === 'FORM_DE'; else txPreview" aria-label="Danh sách form đề">
+                <div class="tx-form-header">
+                    <div>
+                        <h2><i class="fa fa-list-alt" aria-hidden="true"></i> Cấu Trúc Form Đề Thi Hiện Có</h2>
+                        <p>Quản lý số câu hỏi và thời gian làm bài cho từng form đề.</p>
+                    </div>
+                    <button type="button" class="btn btn-success" (click)="openAddForm()"
+                        [disabled]="!courseSelected || isSubmittingForm || isDeletingForm">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Tạo Form Mới
+                    </button>
+                </div>
+
+                <div *ngIf="courseSelected" class="tx-form-course">
+                    <i class="fa fa-book" aria-hidden="true"></i>
+                    <span>{{courseSelected.title}} ({{courseSelected.maso}})</span>
+                </div>
+
+                <div *ngIf="!courseSelected" class="tx-form-empty" role="status">
+                    <i class="fa fa-book tx-form-empty-icon" aria-hidden="true"></i>
+                    <h3>Chưa chọn môn học</h3>
+                    <p>Chọn một môn học ở danh sách bên trái để xem và quản lý form đề.</p>
+                </div>
+                <div *ngIf="courseSelected && loading_form" class="tx-form-loading" role="status">
+                    <i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Đang tải form đề...
+                </div>
+                <div *ngIf="courseSelected && !loading_form && !list_form.length" class="tx-form-empty" role="status">
+                    <i class="fa fa-folder-open-o tx-form-empty-icon" aria-hidden="true"></i>
+                    <h3>Chưa có form đề</h3>
+                    <p>Chọn “Tạo Form Mới” để thêm cấu trúc form đề cho môn học này.</p>
+                </div>
+
+                <div *ngIf="courseSelected && !loading_form && list_form.length" class="tx-form-grid">
+                    <article class="tx-form-card" *ngFor="let form of list_form">
+                        <div class="tx-form-card-top">
+                            <span class="tx-form-badge"><i class="fa fa-file-text-o" aria-hidden="true"></i> Form đề</span>
+                            <div class="tx-form-card-actions">
+                                <button type="button" class="btn btn-outline-primary" (click)="openEditForm(form)"
+                                    [disabled]="isSubmittingForm || isDeletingForm" [attr.aria-label]="'Sửa ' + form.title">
+                                    <i class="fa fa-pencil" aria-hidden="true"></i> Sửa
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" (click)="deleteForm(form)"
+                                    [disabled]="isDeletingForm || isSubmittingForm" [attr.aria-label]="'Xóa ' + form.title">
+                                    <i class="fa fa-trash-o" aria-hidden="true"></i> Xóa
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="tx-form-card-title">{{form.title}}</h3>
+                        <div class="tx-form-card-metrics">
+                            <span><i class="fa fa-list-ol" aria-hidden="true"></i> {{form.limit_question}} câu hỏi</span>
+                            <span><i class="fa fa-clock-o" aria-hidden="true"></i> {{form.time}} phút</span>
+                        </div>
+                        <div class="tx-form-card-footer">
+                            <button type="button" class="btn btn-outline-success" disabled
+                                title="Chức năng chọn form sinh đề chưa triển khai">
+                                <i class="fa fa-check-square-o" aria-hidden="true"></i> Chọn Form Sinh Đề
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <ng-template #txPreview>
+                <section class="tx-form-content tx-form-empty" role="status">
+                    <i class="fa fa-wrench tx-form-empty-icon" aria-hidden="true"></i>
+                    <h3>{{activeTab === 'CAU_HOI' ? 'Câu hỏi' : 'Sinh Đề Thi'}}</h3>
+                    <p>Chức năng đang được phát triển. Hiện chưa có dữ liệu để hiển thị.</p>
+                </section>
+            </ng-template>
+        </div>
+    </div>
+</div>
+
+<ng-template #templateAddForm>
+    <div class="ovic-over-right-section">
+        <div class="ovic-over-right-section__head">
+            <h3 class="ovic-over-right-section__header">{{formTitle}}</h3>
+            <button class="btn ovic-over-right-section__close-button" (click)="closeForm()"></button>
+        </div>
+        <div class="ovic-over-right-section__body" style="height: calc(100vh - 51px - 57px - 18px);">
+            <div class="ovic-vertical__inputs" style="line-height: 1.5;">
+                <form [formGroup]="formData" class="formKhoaHoc">
+                    <div class="row form-row form-row-flex-row">
+                        <div class="col-12 flex-div">
+                            <label for="tx-form-title">Tên form đề:<span class="ovic-mark">*</span></label>
+                            <input type="text" id="tx-form-title" class="ovic-input-field" formControlName="title"
+                                maxlength="255" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="row form-row form-row-flex-row">
+                        <div class="col-6 flex-div">
+                            <label for="tx-form-time">Thời gian làm bài (phút):<span class="ovic-mark">*</span></label>
+                            <input type="number" id="tx-form-time" class="ovic-input-field" formControlName="time"
+                                min="1" step="1">
+                        </div>
+                        <div class="col-6 flex-div">
+                            <label for="tx-form-limit">Số câu hỏi:<span class="ovic-mark">*</span></label>
+                            <input type="number" id="tx-form-limit" class="ovic-input-field"
+                                formControlName="limit_question" min="1" step="1">
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="ovic-dynamic-right-section__foot">
+            <p class="ovic-form-notes ovic-over-right-section__foot-ovic-input-line">
+                <i class="pi pi-info-circle"></i>các trường có đánh dấu ( <span class="ovic-mark">*</span> ) là bắt
+                buộc phải nhập
+            </p>
+            <p class="ovic-over-right-section__foot-wrap-buttons">
+                <button (click)="saveForm()" class="btn ovic-over-right-section__foot-btn btn-primary"
+                    [disabled]="!courseSelected || isSubmittingForm">
+                    <i class="fa" [ngClass]="isSubmittingForm ? 'fa-spinner fa-spin' : 'fa-floppy-o'"></i>
+                    {{isSubmittingForm ? 'Đang lưu...' : 'Lưu lại'}}
+                </button>
+            </p>
+        </div>
+    </div>
+</ng-template>

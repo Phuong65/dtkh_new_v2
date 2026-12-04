@@ -1,5 +1,79 @@
-.acttive-class {
-    color: #007bff;
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.schedule-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.schedule-heading, .week-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.schedule-heading {
+    margin-bottom: 1rem;
+}
+
+.schedule-heading h1, .week-heading h2 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.schedule-heading h1 {
+    font-size: 1.5rem;
+}
+
+.schedule-heading p {
+    margin: 0.25rem 0 0;
+}
+
+.schedule-heading p, .week-heading span, .empty-week {
+    color: var(--p-text-muted-color, #475569);
+}
+
+.week-card {
+    margin-bottom: 1rem;
+    background: var(--p-content-background, #fff);
+    border: 1px solid var(--p-content-border-color, #dbe2ea);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.week-heading {
+    padding: 0.75rem 1rem;
+}
+
+.week-heading h2 {
+    font-size: 1rem;
+}
+
+th, td {
+    padding: 0.625rem 0.75rem;
+}
+
+th:not(:nth-child(4), :nth-child(6)) {
+    text-align: center;
+    white-space: nowrap;
+}
+
+td {
+    vertical-align: middle;
+}
+
+.schedule-message, .empty-week {
+    padding: 1rem;
+    text-align: center;
+}
+
+.week-card a {
+    color: var(--p-primary-color, #075abd);
     text-decoration: underline;
-    cursor: pointer;
+    text-underline-offset: 0.16em;
 }

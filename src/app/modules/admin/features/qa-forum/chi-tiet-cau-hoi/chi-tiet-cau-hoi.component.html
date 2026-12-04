@@ -1,0 +1,161 @@
+<div class="detail-toolbar" style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+  <button class="btn-neutral" (click)="backToForum()">← Quay lại diễn đàn câu hỏi</button>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
+    <button class="btn-action-sm" (click)="onNavigateToFeedback.emit()">⚑ Xem phản hồi</button>
+    <button class="btn-action-sm" *ngIf="question?.status !== 'CLOSED'" (click)="closeDiscussion()">🔒 Đóng thảo luận</button>
+    <button class="btn-action-sm" *ngIf="question?.status === 'CLOSED'" (click)="reopenDiscussion()">↻ Mở lại thảo luận</button>
+  </div>
+</div>
+
+<div class="loading-row" *ngIf="loading">
+  <div class="spinner"></div>
+  <p style="margin-top: 6px; font-size: 12px;">Đang tải chi tiết câu hỏi...</p>
+</div>
+
+<div class="empty-state" *ngIf="!loading && !question">
+  <p style="font-size: 13px; font-weight: 600;">Chưa chọn câu hỏi</p>
+  <p style="font-size: 11.5px; color: #64748b; margin-top: 4px;">Quay lại danh sách để chọn một câu hỏi cần xem.</p>
+</div>
+
+<div class="layout-7-3" *ngIf="!loading && question">
+  <!-- CỘT TRÁI (70%): Nội dung câu hỏi + Luồng thảo luận + Form trả lời -->
+  <div class="discussion-col">
+    <!-- Khung câu hỏi gốc compact -->
+    <article class="question-box">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+        <div class="tags-group" style="display: flex; flex-wrap: wrap; gap: 5px;">
+          <span class="badge-tag" [class.badge-resolved]="question.status === 'RESOLVED'" [class.badge-scope]="question.status !== 'RESOLVED'">{{question.status}}</span>
+          <span class="badge-tag badge-scope">{{question.scopeLabel}}</span>
+          <span class="badge-tag badge-edited" *ngIf="question.is_classified_edited === 1">✏ Đã biên tập</span>
+        </div>
+        <span class="card-date">{{question.createdDateLabel}}</span>
+      </div>
+
+      <h2 style="font-size: 16px; font-weight: 700; color: #4f46e5; margin-bottom: 8px; line-height: 1.35;">{{question.title}}</h2>
+
+      <div class="question-content" style="font-size: 13px; line-height: 1.55; margin-bottom: 10px; color: #1e293b;" [innerHTML]="question.content"></div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: #64748b; border-top: 1px solid #e5eaf2; padding-top: 8px;">
+        <span>Người hỏi: <strong>{{question.studentName}}</strong></span>
+        <span *ngIf="question.course?.title">Môn: {{question.course.title}}</span>
+      </div>
+
+      <div class="attachment-list" *ngIf="question.attachments?.length">
+        <a class="attachment-chip" *ngFor="let attachment of question.attachments" [href]="attachment.url" target="_blank" rel="noopener">📎 {{attachment.title || attachment.name}}</a>
+      </div>
+    </article>
+
+    <!-- Solution Box Compact -->
+    <section class="solution-box" *ngIf="solutionAnswers.length">
+      <div class="solution-header">
+        <span class="solution-badge">★ CÂU TRẢ LỜI CHUẨN (BEST SOLUTION)</span>
+        <span style="font-size: 11px; color: #64748b;">{{solutionAnswers.length}} câu trả lời</span>
+      </div>
+      <ng-container *ngFor="let answer of solutionAnswers; trackBy: trackAnswer">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <div class="user-avatar-bubble">{{answer.initials}}</div>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px;">
+            <span style="font-weight: 700; color: #1e293b;">{{answer.user?.display_name || answer.user?.name || ('User #' + answer.user_id)}}</span>
+            <span class="badge-tag badge-scope">{{answer.roleLabel}}</span>
+            <span style="font-size: 11px; color: #64748b;">• {{answer.createdDateLabel}}</span>
+          </div>
+        </div>
+        <div style="font-size: 12.5px; line-height: 1.55; color: #1e293b;" [innerHTML]="answer.content"></div>
+        <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(16, 185, 129, 0.3); display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+          <div style="display: flex; gap: 10px; font-weight: 600;">
+            <span style="color: #10b981;">👍 {{answer.satisfied_count || 0}} Hài lòng</span>
+            <span style="color: #64748b;">👎 {{answer.unsatisfied_count || 0}}</span>
+          </div>
+          <button class="btn-action-sm" (click)="unsetSolution(answer)">Hủy Solution</button>
+        </div>
+      </ng-container>
+    </section>
+
+    <!-- Luồng thảo luận con compact -->
+    <section style="display: flex; flex-direction: column; gap: 8px;">
+      <div style="font-size: 13px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+        <span>💬 Các câu trả lời khác ({{answers.length}})</span>
+      </div>
+
+      <ng-container *ngFor="let answer of answers; trackBy: trackAnswer">
+        <ng-container *ngTemplateOutlet="answerTemplate; context: { $implicit: answer, depth: 0 }"></ng-container>
+      </ng-container>
+    </section>
+
+    <!-- Form CBQL trả lời hỗ trợ compact -->
+    <section class="admin-reply-box" *ngIf="canReply">
+      <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+        <span>{{replyTo ? 'Trả lời cho ' + (replyTo.user?.display_name || 'người tham gia') : 'Gửi phản hồi / Hướng dẫn hỗ trợ'}}</span>
+        <span class="badge-tag" style="background: #eef2ff; color: #4f46e5;">Vai trò: CAN_BO</span>
+      </div>
+      <textarea class="textarea-styled" placeholder="Nhập nội dung giải đáp, căn dặn quy chế hoặc hướng dẫn học viên..." [(ngModel)]="answerContent"></textarea>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <button class="btn-neutral" style="font-size: 11.5px; padding: 4px 8px !important;" (click)="attachFiles()">📎 Đính kèm <span *ngIf="attachments.length">({{attachments.length}})</span></button>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button class="btn-action-sm" *ngIf="replyTo" (click)="cancelReply()">Hủy phản hồi</button>
+          <button class="btn-brand" [disabled]="submitting || !answerContent.trim()" (click)="sendAnswer()">Gửi câu trả lời</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CỘT PHẢI (30%): Sidebar thông tin điều phối compact -->
+  <aside>
+    <div class="side-card">
+      <div class="side-title">Thông tin phân loại</div>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+        <div style="display: flex; justify-content: space-between; gap: 8px;"><span style="color: #64748b;">Phạm vi:</span><strong>{{question.scope_type}}</strong></div>
+        <div style="display: flex; justify-content: space-between; gap: 8px;"><span style="color: #64748b;">Lớp HP:</span><strong>{{question.class?.name || question.class?.TenHP || question.class_id || '--'}}</strong></div>
+        <div style="display: flex; justify-content: space-between; gap: 8px;"><span style="color: #64748b;">Môn học:</span><strong>{{question.course?.title || question.course_id || '--'}}</strong></div>
+        <div style="display: flex; justify-content: space-between; gap: 8px;"><span style="color: #64748b;">Lĩnh vực:</span><strong>{{question.field?.name || question.field_id || '--'}}</strong></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;"><span style="color: #64748b;">Cờ biên tập:</span><span class="badge-tag badge-edited">Flag = {{question.is_classified_edited || 0}}</span></div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-title">Người hỏi</div>
+      <div style="font-weight: 700; font-size: 13px;">{{question.studentName}}</div>
+      <div style="font-size: 11px; color: #64748b; font-family: 'JetBrains Mono', monospace; margin-bottom: 4px;">{{question.studentEmail}}</div>
+      <div style="font-size: 11.5px; color: #64748b;">MSSV: <strong style="color: #1e293b;">{{question.studentMssv}}</strong></div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-title">Thống kê tương tác</div>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+        <div style="display: flex; justify-content: space-between;"><span style="color: #64748b;">Tổng câu trả lời:</span><strong>{{answers.length}}</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #64748b;">Trạng thái:</span><strong>{{question.status}}</strong></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<ng-template #answerTemplate let-answer let-depth="depth">
+  <div class="answer-card" [class.child]="depth > 0" [class.highlighted]="answer.id === answerId">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px;">
+        <div class="user-avatar-bubble" [class.student]="answer.user_role === 'SINH_VIEN'" [class.child-avatar]="depth > 0">{{answer.initials}}</div>
+        <span style="font-weight: 700; color: #1e293b;">{{answer.user?.display_name || answer.user?.name || ('User #' + answer.user_id)}}</span>
+        <span class="badge-tag" [class.badge-scope]="answer.user_role !== 'CAN_BO'" [class.badge-edited]="answer.user_role === 'CAN_BO'">{{answer.roleLabel}}</span>
+        <span style="font-size: 11px; color: #64748b;">• {{answer.createdDateLabel}}</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button class="btn-action-sm primary" *ngIf="answer.is_solution !== 1" (click)="setAsSolution(answer)">✓ Đánh dấu đúng</button>
+        <button class="btn-action-sm danger" (click)="deleteAnswer(answer)">Xóa</button>
+      </div>
+    </div>
+
+    <p style="font-size: 12.5px; line-height: 1.5; color: #1e293b; margin: 0;" [innerHTML]="answer.content"></p>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; padding-top: 4px;">
+      <div style="display: flex; gap: 10px;">
+        <span style="color: #10b981; font-weight: 600;">👍 {{answer.satisfied_count || 0}} Hài lòng</span>
+        <span style="color: #64748b;">👎 {{answer.unsatisfied_count || 0}}</span>
+      </div>
+      <button class="btn-action-sm" style="font-size: 10.5px; padding: 2px 6px !important;" (click)="selectReply(answer)">Phản hồi</button>
+    </div>
+  </div>
+
+  <ng-container *ngFor="let child of answer.children; trackBy: trackAnswer">
+    <ng-container *ngTemplateOutlet="answerTemplate; context: { $implicit: child, depth: depth + 1 }"></ng-container>
+  </ng-container>
+</ng-template>

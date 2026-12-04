@@ -1,1 +1,55 @@
-﻿<div class="p-3">lich-giang-day.component works!</div>
+﻿<section class="schedule-page" aria-labelledby="schedule-title">
+    <div class="schedule-heading">
+        <div>
+            <h1 id="schedule-title">Lịch giảng dạy</h1>
+            <p>Lịch giảng dạy của bạn trong tuần này và tuần tiếp theo</p>
+        </div>
+        <p-button label="Tải lại" icon="pi pi-refresh" [outlined]="true"
+                  [disabled]="isLoading()" (onClick)="loadSchedule()" />
+    </div>
+
+    <p *ngIf="isLoading()" class="schedule-message" role="status">Đang tải lịch giảng dạy...</p>
+    <div *ngIf="!isLoading() && hasLoaded() && !weeks().length" class="schedule-message" role="alert">
+        Không thể tải lịch giảng dạy. Vui lòng thử lại.
+    </div>
+
+    <ng-container *ngIf="!isLoading()">
+        <section *ngFor="let week of weeks(); let index = index" class="week-card"
+                 [attr.aria-labelledby]="'week-title-' + index">
+            <div class="week-heading">
+                <h2 [id]="'week-title-' + index">{{ index === 0 ? 'Tuần này' : 'Tuần tiếp theo' }}</h2>
+                <span>{{ week.title }}</span>
+            </div>
+            <p-table [value]="week.rows" [tableStyle]="{ 'min-width': '760px' }" styleClass="p-datatable-striped p-datatable-gridlines">
+                <ng-template #header>
+                    <tr>
+                        <th scope="col">Thứ</th>
+                        <th scope="col">Ngày</th>
+                        <th scope="col">Tiết</th>
+                        <th scope="col">Lớp học phần</th>
+                        <th scope="col">Số TC</th>
+                        <th scope="col">Địa điểm</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-row>
+                    <tr>
+                        <td *ngIf="row.showDay" [attr.rowspan]="row.rowspan">{{ row.dayLabel }}</td>
+                        <td>{{ row.displayDate }}</td>
+                        <td>{{ row.tiet || '—' }}</td>
+                        <td>
+                            <a *ngIf="row.class_id; else noClassLink"
+                               [routerLink]="['/admin/giang-vien/lop-hoc-phan/class-details']"
+                               [queryParams]="{ code: row.class_id }">{{ row.class_name }}</a>
+                            <ng-template #noClassLink>{{ row.class_name || '—' }}</ng-template>
+                        </td>
+                        <td>{{ row.sotc ?? '—' }}</td>
+                        <td>{{ row.diadiem || '—' }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template #emptymessage>
+                    <tr><td colspan="6" class="empty-week">Không có lịch giảng dạy trong tuần này.</td></tr>
+                </ng-template>
+            </p-table>
+        </section>
+    </ng-container>
+</section>

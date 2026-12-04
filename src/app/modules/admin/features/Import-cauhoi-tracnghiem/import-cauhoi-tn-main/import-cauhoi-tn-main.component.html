@@ -1,1 +1,176 @@
-﻿<div class="p-3">import-cauhoi-tn-main.component works!</div>
+<div class="layout_component_container" [ngClass]="closeLeft?'close-left-body':''">
+    <div class="layout_component_container-course" style="position: relative;">
+        <button style="margin-left: 5px; padding: 0px; min-width: 0px; z-index: 50;" (click)="closeLeftBody()"
+            class="btn btn-success button-close-left-body">
+            <i style="margin: 0px;vertical-align: middle; font-size: 13px;"
+                [ngClass]="closeLeft?'pi pi-angle-double-right':'pi pi-angle-double-left'"></i>
+        </button>
+        <div class="search-layout">
+            <div class="search-layout-top" style="display: flex; align-items: center;">
+                <input (keyup)="onSearchByTitle($event)" [(ngModel)]="searchCourse" type="text" class="ovic-input-field"
+                    placeholder="Nhập tên rồi nhấn enter" type="text" style="width: 100%;">
+            </div>
+            <div style="margin-top: 5px;" *ngIf="routerAdmin || routerDaotao || routerKhaothi">
+                <ovic-dropdown (onChange)="onChangeFilterChuyenmon($event)" placeholder="--- chọn khoa ---"
+                    [options]="list_donvi_chuyenmon" optionId="id" optionLabel="title" [filter]="true"
+                    [defaultValue]="categoryFilter" filterBy="title">
+                </ovic-dropdown>
+            </div>
+        </div>
+        <div class="list-course-layout">
+            <mat-selection-list (selectionChange)="onSelectCourse($event)" [multiple]="false" class="selection-list-mat"
+                #courses>
+                <mat-list-option [selected]="courseSelected && courseSelected.id === course.id ? true: false"
+                    *ngFor="let course of dmKhoahoc " [value]="course">
+                    <div mat-line style="font-weight: 600;">{{course.title + ' (' + course.maso + ')'}}</div>
+                    <div mat-line>{{course['creator_name'] + course['info_']}}</div>
+                </mat-list-option>
+            </mat-selection-list>
+        </div>
+        <div class="page-layout-set">
+            <p-paginator #paginator (onPageChange)="changePage($event)" [rows]="limitCourse"
+                [totalRecords]="totalCourse"></p-paginator>
+        </div>
+    </div>
+    <div class="layout_component_container-noidung">
+        <div class="layout_component_container-noidung--top">
+            <span class="name-course-right" style="flex:1; margin-right: 100px;">
+                {{courseSelected?courseSelected.title:null}}
+            </span>
+            <!-- <p-overlayPanel #op appendTo="body">
+                <ng-template pTemplate>
+                    <ng-container [ngTemplateOutlet]="templateFilterShift">
+                    </ng-container>
+                </ng-template>
+            </p-overlayPanel>
+            <button (click)="op.toggle($event)" style="line-height: 1;" class="btn btn-success btn-icon">
+                <i class="fa fa-filter"></i>
+            </button> -->
+            <div style="width: 200px;">
+                <ovic-dropdown [defaultValue]="objectFillter['week']" (onChangeGetValue)="startFilter($event,'week')"
+                    placeholder="-- Chọn bài --" [options]="list_week" optionLabel="label" optionId="week">
+                </ovic-dropdown>
+            </div>
+
+            <button (click)="openImportQuestion()" style="margin-left: 5px; line-height: 1;" class="btn btn-primary">
+                <i class="fa fa-upload"></i>
+                Import câu hỏi
+            </button>
+        </div>
+        <div class="layout_component_container-noidung--bottom">
+            <div *ngIf="list_question && list_question.length">
+                <div *ngFor="let parent of list_question" class="layout-container-question">
+                    <div
+                        class="list-questions__contents__block list-questions__contents__block--head d-flex align-items-center flex-wrap">
+                        <small class="list-questions__contents__block__code">#{{ parent.id }}</small>
+                        <span class="question-status" [ngSwitch]="parent['status']">
+                            <span *ngSwitchCase="0" class="action-icon status-is-deactive">
+                                (Chờ duyệt)
+                            </span>
+                            <span *ngSwitchCase="1" class="action-icon status-is-active">
+                                (Đạt)
+                            </span>
+                            <span *ngSwitchCase="-1" class="action-icon status-is-redo">
+                                (Chưa đạt)
+                            </span>
+                            <span *ngSwitchCase="-2" class="action-icon status-is-require">
+                                (Yêu cầu duyệt)
+                            </span>
+                        </span>
+                        <span *ngIf="(courseSelected.av === 1 || courseSelected.av === 4)"
+                            class="list-questions__contents__block__q-info__separator">|</span>
+                        <small *ngIf="(courseSelected.av === 1 || courseSelected.av === 4)" class="list-questions__contents__block__code">#{{
+                            parent.code }}</small>
+                        <div class="list-questions__contents__block__q-info ml-auto d-inline-flex align-items-center">
+                            <ng-container
+                                *ngIf="['group-input','group-radio','checkbox','radio'].includes(parent.question_type)">
+                                <p class="list-questions__contents__block__q-info__inverted-answer">
+                                    <i class="pi"
+                                        [ngClass]="parent.config['invertedAnswer'] ? 'pi-check':'pi-times'"></i>
+                                    Đảo vị trí của phương án trả lời
+                                </p>
+                                <span class="list-questions__contents__block__q-info__separator">|</span>
+                            </ng-container>
+                            <span style="width: 80px;" class="list-questions__contents__block__q-info__cdr"
+                                [ngClass]="'list-questions__contents__block__q-info__cdr--'+parent.cdr">
+                                {{ parent.cdr | showlabel : chuandaura : 'id' : 'label' }}</span>
+                            <span class="list-questions__contents__block__q-info__separator">|</span>
+                            <span [ngClass]="parent.private ? 'list-questions__contents__block__q-info__cdr--2':''"
+                                class="list-questions__contents__block__q-info__cdr">
+                                {{parent.private?"Private":"Public"}}
+                            </span>
+                            <span *ngIf="parent.status === 0"
+                                class="list-questions__contents__block__q-info__separator">|</span>
+                            <button (click)="deleteCourseQuestion(parent)" *ngIf="parent.status === 0"
+                                style="margin: 0px;" ngbTooltip="Xóa câu hỏi" placement="top" container="body" pButton
+                                pRipple type="button" icon="pi pi-trash"
+                                class="p-button-rounded p-button-danger p-button-text">
+                            </button>
+                        </div>
+                    </div>
+                    <div style="border:none; padding: 1cm;"
+                        class="layout-container-question-content ck ck-content ck-editor__editable ck-rounded-corners ck-editor__editable_inline ck-blurred">
+                        <div class="question-direction">
+                            <div *ngIf="parent.question_direction" [appLoadMediaOnText]="parent.id" style="border:none"
+                                [innerHTML]="parent.question_direction | safeHtml">
+                            </div>
+                        </div>
+                        <div *ngIf="!parent.children || parent.children.length === 0" class="question-answer">
+                            <container-element [ngSwitch]="parent.question_type">
+                                <div class="layout-radio-answer" *ngSwitchCase="'radio'">
+                                    <ovic-groups-radio-v2 [disabled]="true" [abc_type]="true"
+                                        [group_name]="'parent_'+parent.id.toString()" [options]="parent.answer_option"
+                                        optionId="id" optionLabel="value" [columns]="parent.config?.cols"
+                                        [defaultValue]="(parent.answer_correct | stringToArrayPipe : '|')[0]">
+                                    </ovic-groups-radio-v2>
+                                </div>
+                                <div *ngSwitchCase="'checkbox'">
+                                    <ovic-groups-checkbox-v2 [disabled]="true" [abc_type]="true"
+                                        [group_name]="'parent_'+parent.id.toString()" [options]="parent.answer_option"
+                                        optionId="id" optionLabel="value" [columns]="parent.config?.cols"
+                                        [defaultValue]="(parent.answer_correct | stringToArrayPipe : '|')[0].toString() | stringToArrayPipe : ','">
+                                    </ovic-groups-checkbox-v2>
+                                </div>
+                            </container-element>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="page-layout-set">
+            <p-paginator #paginator_q (onPageChange)="changePageQuestion($event)" [rows]="limit_question"
+                [totalRecords]="total_question"></p-paginator>
+        </div>
+    </div>
+</div>
+
+<ng-template #templateFilterShift>
+    <div class="layout-filter-shift" style="width: 500px;">
+        <div class="ovic-vertical__inputs" style="line-height: 1.5;">
+            <div class="row form-row form-row-flex-row">
+                <div class="col-12">
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #templateImportCauhoi>
+    <div class="ovic-over-right-section right-slide-class">
+        <div class="ovic-over-right-section__head" style="display: flex; align-items: center;">
+            <h3 class="ovic-over-right-section__header">
+                {{courseSelected?courseSelected.title:""}}
+            </h3>
+            <button class="btn ovic-over-right-section__close-button btn-recss-close-right-button"
+                (click)="closeSideMenu()">
+            </button>
+        </div>
+        <div style="line-height: 1.25; padding: 0px; height: calc(100vh - 57px);"
+            class="ovic-over-right-section__body footer-no-hint">
+            <app-import-cauhoi-tn-sidebar [plan_activity]="list_course_cdr"
+                [courseSelected]="courseSelected"></app-import-cauhoi-tn-sidebar>
+        </div>
+    </div>
+</ng-template>

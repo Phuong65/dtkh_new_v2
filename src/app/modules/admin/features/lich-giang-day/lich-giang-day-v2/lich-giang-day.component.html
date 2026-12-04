@@ -1,1 +1,110 @@
-﻿<div class="p-3">lich-giang-day.component works!</div>
+<div class="layout_component_container">
+    <div class="table-reBorder calendar-layout">
+        <div class="calendar-toolbar">
+            <div class="filter-header calendar-filter-own-classes" *ngIf="canFilterOwnClasses">
+                <p-checkbox inputId="filterOwnClasses" name="filterOwnClasses" [binary]="true"
+                    [(ngModel)]="filterOwnClasses" (onChange)="onChangeFilterOwnClasses()"
+                    [disabled]="!filtersReady || isDeleting"></p-checkbox>
+                <label for="filterOwnClasses">Lọc theo lớp của bạn</label>
+            </div>
+            <div class="filter-header calendar-filter-month">
+                <p-datepicker (onSelect)="onChangeMonth($event)" (onClear)="onChangeMonth(null)" [(ngModel)]="date_select"
+                    view="month" dateFormat="mm/yy" [readonlyInput]="true" [showClear]="true"
+                    [disabled]="!filtersReady || isDeleting" [style]="{'width':'100%'}" placeholder="Chọn tháng/năm"
+                    inputId="monthpicker">
+                </p-datepicker>
+            </div>
+            <div class="filter-header calendar-filter-semester">
+                <p-select styleClass="filter-dropdown-calendar-class" panelStyleClass="calendar-class-dropdown-panel"
+                    [showClear]="true" appendTo="body" [style]="{'width':'100%'}" inputId="semesterpicker"
+                    [disabled]="!filtersReady || isDeleting" placeholder="Chọn Học kỳ – Năm học" [filter]="true"
+                    filterBy="label" (onChange)="onChangeHockyNamhoc()" [options]="list_hocky_namhoc"
+                    [(ngModel)]="selectedHockyNamhoc" optionLabel="label" optionValue="value">
+                </p-select>
+            </div>
+            <div class="filter-header calendar-filter-khoa">
+                <p-select styleClass="filter-dropdown-calendar-class" panelStyleClass="calendar-class-dropdown-panel"
+                    [showClear]="true" appendTo="body" [style]="{'width':'100%'}" inputId="khoapicker"
+                    [disabled]="!filtersReady || isDeleting" placeholder="Chọn khóa học" [filter]="true"
+                    filterBy="label" (onChange)="onChangeKhoa()" [options]="list_khoa" [(ngModel)]="selectedKhoa"
+                    optionLabel="label" optionValue="value">
+                </p-select>
+            </div>
+            <div class="filter-header calendar-filter-class">
+                <p-select styleClass="filter-dropdown-calendar-class" panelStyleClass="calendar-class-dropdown-panel"
+                    [showClear]="true" appendTo="body" [style]="{'width':'100%'}" inputId="classpicker"
+                    [disabled]="!filtersReady || isDeleting" placeholder="Chọn lớp học" [filter]="true"
+                    filterBy="show_name" (onChange)="onChangeClass()" [options]="list_class" [(ngModel)]="selectClassId"
+                    optionLabel="show_name" optionValue="id">
+                </p-select>
+            </div>
+
+            <button type="button" (click)="onDeleteByDateSelect()" *ngIf="isManager"
+                [disabled]="!filtersReady || calendarLoading || isDeleting" class="btn btn-danger">
+                <i class="fa fa-trash"></i>
+                Xóa lịch
+            </button>
+        </div>
+        <div class="calendar-table-container" *ngIf="list_calendar && list_calendar.length; else noData">
+            <div style="min-width: 1024px; width: 100%;">
+                <table>
+                    <tr>
+                        <th *ngIf="isManager" style="text-align: center; width: 3rem;">
+                            <p-checkbox (onChange)="onChangeAllSelect()" name="all_checkbox" [binary]="true"
+                                [(ngModel)]="checkAll"></p-checkbox>
+                        </th>
+                        <th style="text-align: center;width: 120px;">Ngày</th>
+                        <th style="text-align: center;width: 80px;">Thứ</th>
+                        <th style="text-align: center;width: 120px;">Tiết</th>
+                        <!-- <th style="text-align: center;width: 120px;">Thời gian</th> -->
+                        <th style="text-align: left;">Lớp học</th>
+                        <th style="text-align: left;">Môn học</th>
+                        <!-- <th style="text-align: center;width: 120px;">Trạng thái</th> -->
+                    </tr>
+                    <tr *ngFor="let date of list_calendar" [ngClass]="date.groupIndex === 2? 'bg-white' : 'bg-gray'">
+                        <td *ngIf="isManager" style="text-align: center; width: 3rem;">
+                            <p-checkbox name="groupDate" [value]="date" [(ngModel)]="selectedDates"></p-checkbox>
+                        </td>
+                        <td *ngIf="date['rowspan']" [rowSpan]="date['rowspan'] ? date['rowspan']: 0"
+                            style="text-align: center;width: 120px;">
+                            {{date.ngay | date : 'dd/MM/yyyy'}}</td>
+                        <td *ngIf="date['rowspan']" [rowSpan]="date['rowspan'] ? date['rowspan']: 0"
+                            style="text-align: center;width: 80px;">
+                            {{date['new_thu']}}</td>
+                        <td style="text-align: center;width: 120px;">{{date.tiet}}</td>
+                        <!-- <td style="text-align: center;width: 120px;">{{date['new_time_start']}}</td> -->
+                        <td style="text-align: left;">
+                            <span *ngIf="date.class_id" [ngClass]="date.class_id?'acttive-class':''">
+                                <a
+                                    [href]="'admin/giang-vien/lop-hoc-phan/class-details?code=' + date.class_id">{{date.class_name}}</a>
+                            </span>
+                            <span *ngIf="!date.class_id">
+                                {{date.class_name}}
+                            </span>
+                        </td>
+                        <td style="text-align: left;">
+                            {{date['course_name']}}
+                        </td>
+                        <!-- <td style="text-align: center;">
+                            <span class="tag-status tag-success" *ngIf="date.status === 1">
+                                Đã dạy
+                            </span>
+                            <span class="tag-status tag-secondary" *ngIf="date.status === 0">
+                                Chưa dạy
+                            </span>
+                        </td> -->
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <ng-template #noData>
+            <div *ngIf="!isInitializing && !calendarLoading" class="calendar-empty-state" role="status"
+                aria-live="polite">
+                <i class="fa fa-calendar-times-o" aria-hidden="true"></i>
+                <strong>{{ emptyStateMessage }}</strong>
+                <span *ngIf="filtersReady">Điều chỉnh bộ lọc phía trên để xem lịch giảng dạy.</span>
+            </div>
+        </ng-template>
+    </div>
+    <!-- -->
+</div>

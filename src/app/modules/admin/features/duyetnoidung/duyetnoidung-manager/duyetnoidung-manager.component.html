@@ -8,8 +8,9 @@
         @if (isKhaothi || isManager || isDaotao || isLanhdaokhoa) {
           <div class="check-box-by-hoidong">
             <p-checkbox (onChange)="loadHoidong()" [(ngModel)]="filterHoidong.hoidongShow" [binary]="true"
-              label="Hiển thị theo hội đồng của bạn">
+              inputId="filter-hoidong-show">
             </p-checkbox>
+            <label for="filter-hoidong-show">Hiển thị theo hội đồng của bạn</label>
           </div>
         }
         <p-popover #op appendTo="body">

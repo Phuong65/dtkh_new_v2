@@ -7,12 +7,14 @@
                     style="font-weight: 500; justify-content: end; align-items: center; padding: 5px; display: flex;">
                     <div>
                         <p-checkbox [binary]="true" (onChange)="checkValue($event,'_chuaduyet')" name="_chuaduyet"
-                            label="Lọc chưa duyệt"></p-checkbox>
+                            inputId="captruong-thuongxuyen-chuaduyet"></p-checkbox>
+                        <label for="captruong-thuongxuyen-chuaduyet" class="ml-2 mb-0">Lọc chưa duyệt</label>
                     </div>
                     @if (kd_uyvien) {
                         <div style="margin-left: 20px;">
                             <p-checkbox [binary]="true" (onChange)="checkValue($event,'_chuanhanxet')" name="_chuanhanxet"
-                                label="Lọc câu hỏi bạn chưa nhận xét"></p-checkbox>
+                                inputId="captruong-thuongxuyen-chuanhanxet"></p-checkbox>
+                            <label for="captruong-thuongxuyen-chuanhanxet" class="ml-2 mb-0">Lọc câu hỏi bạn chưa nhận xét</label>
                         </div>
                     }
                 </div>

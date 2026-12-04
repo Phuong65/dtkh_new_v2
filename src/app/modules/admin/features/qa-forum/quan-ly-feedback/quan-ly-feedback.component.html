@@ -1,0 +1,80 @@
+<div class="filter-card" style="margin-bottom: 12px;">
+  <div>
+    <h2 style="font-size: 14.5px; font-weight: 700; margin: 0;">Danh sách phản hồi không hài lòng (Negative Feedbacks)</h2>
+    <p style="font-size: 11.5px; color: #64748b; margin: 3px 0 0;">
+      Theo dõi người học đánh giá <code style="font-family: 'JetBrains Mono', monospace;">is_satisfied = 0</code> kèm lý do để CBQL can thiệp kịp thời.
+    </p>
+  </div>
+  <button class="btn-action-sm" (click)="backToForum()">← Diễn đàn câu hỏi</button>
+</div>
+
+<div class="kpi-row" style="margin-bottom: 12px;">
+  <div class="kpi-stat" style="border-left: 3px solid #ef4444;">
+    <span class="kpi-stat-label">Phản hồi không hài lòng</span>
+    <span class="kpi-stat-value" style="color: #ef4444;">{{totalNegativeFeedbacks < 10 ? '0' + totalNegativeFeedbacks : totalNegativeFeedbacks}}</span>
+  </div>
+  <div class="kpi-stat" style="border-left: 3px solid #f59e0b;">
+    <span class="kpi-stat-label">Chưa can thiệp</span>
+    <span class="kpi-stat-value" style="color: #f59e0b;">{{totalNegativeFeedbacks < 10 ? '0' + totalNegativeFeedbacks : totalNegativeFeedbacks}}</span>
+  </div>
+  <div class="kpi-stat" style="border-left: 3px solid #10b981;">
+    <span class="kpi-stat-label">Đã xử lý</span>
+    <span class="kpi-stat-value" style="color: #10b981;">—</span>
+  </div>
+  <div class="kpi-stat">
+    <span class="kpi-stat-label">Tỷ lệ hài lòng</span>
+    <span class="kpi-stat-value" style="color: #4f46e5;">{{totalSatisfactionRate}}%</span>
+  </div>
+</div>
+
+<div class="feedback-table" *ngIf="!loading && feedbacks.length">
+  <div class="feedback-table-header">
+    <div class="feedback-table-col">Câu hỏi & Nội dung bị đánh giá</div>
+    <div class="feedback-table-col">Lý do</div>
+    <div class="feedback-table-col align-right">Người đánh giá</div>
+    <div class="feedback-table-col align-right">Thao tác</div>
+  </div>
+
+  <div class="feedback-list">
+    <article class="feedback-row" *ngFor="let feedback of feedbacks">
+      <div class="feedback-row-content">
+        <div class="feedback-question">
+          <div class="feedback-question-top">
+            <span class="feedback-status">KHÔNG HÀI LÒNG</span>
+            <span class="feedback-date">{{feedback.createdAtLabel}}</span>
+          </div>
+          <a class="feedback-question-title" (click)="navigateToQuestion(feedback)">
+            {{feedback.questionTitle}}
+          </a>
+          <span class="feedback-answer">"{{feedback.answerContent}}"</span>
+        </div>
+
+        <div class="feedback-reason" [class.empty]="!feedback.reason">
+          <strong>{{feedback.reasonLabel}}</strong>
+          <span>{{feedback.reasonText}}</span>
+        </div>
+
+        <div class="feedback-reviewer">
+          <div class="feedback-reviewer-line">{{feedback.reviewerName}}</div>
+          <span class="feedback-reviewer-id">{{feedback.reviewerId}}</span>
+        </div>
+
+        <div class="feedback-actions">
+          <button class="btn-action-sm" (click)="navigateToQuestion(feedback)">Đến câu hỏi ↗</button>
+          <button class="btn-action-sm danger" (click)="deleteReportedAnswer(feedback)">Xóa câu trả lời</button>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div class="loading-row" *ngIf="loading">
+  <div class="spinner"></div>
+  <p style="margin-top: 6px; font-size: 12px;">Đang tải danh sách phản hồi...</p>
+</div>
+
+<div class="feedback-empty" *ngIf="!loading && !feedbacks.length">
+  <div style="font-size: 32px; margin-bottom: 8px;">✓</div>
+  <div style="font-size: 13px; font-weight: 600;">Chưa có phản hồi không hài lòng</div>
+  <div style="font-size: 11.5px; margin-top: 4px;">Các phản hồi cần can thiệp sẽ hiển thị tại đây.</div>
+</div>

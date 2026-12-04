@@ -13,7 +13,7 @@ const routes: Routes = [
     },
     {
         path: 'lich-giang-day',
-        loadComponent: () => import('@modules/admin/features/lich-giang-day/lich-giang-day/lich-giang-day.component').then(c => c.LichGiangDayComponent),
+        loadComponent: () => import('@modules/admin/features/lich-giang-day/lich-giang-day-v2/lich-giang-day.component').then(c => c.LichGiangDayComponent),
     },
     {
         path: 'lop-hoc-phan',
@@ -84,6 +84,10 @@ const routes: Routes = [
         loadComponent: () => import('@modules/admin/features/cauhoi-thuchanh/cauhoi-ketthuc-hocphan/cauhoi-ketthuc-hocphan.component').then(c => c.CauhoiKetthucHocphanComponent),
     },
     {
+        path: 'cauhoi-thuchanh-tx',
+        loadComponent: () => import('@modules/admin/features/quanly-cauhoi-thuchanh-tx/cauhoi-thuchanh-tx/cauhoi-thuchanh-tx.component').then(c => c.CauhoiThuchanhTxComponent),
+    },
+    {
         path: 'cauhoi-thuchanh-kthp',
         loadChildren: () => import('@modules/admin/features/cauhoi-thuchanh-kthp/cauhoi-thuchanh-kthp.module').then(m => m.CauhoiThuchanhKTHPModule)
     },
@@ -102,6 +106,10 @@ const routes: Routes = [
     {
         path: 'thong-tin-tai-khoan',
         loadComponent: () => import('@modules/admin/features/he-thong/thong-tin-tai-khoan/thong-tin-tai-khoan.component').then(c => c.ThongTinTaiKhoanComponent),
+    },
+    {
+        path: 'sinhvien-hoidap',
+        loadComponent: () => import('@modules/admin/features/qa-forum/sinhvien-hoidap/sinhvien-hoidap.component').then(c => c.SinhvienHoidapComponent),
     },
     {
         path: 'trogiup-kythuat',

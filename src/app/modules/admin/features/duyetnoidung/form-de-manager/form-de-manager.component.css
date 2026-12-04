@@ -35,6 +35,29 @@
   height: 100%;
 }
 
+/* PrimeNG 21 uses p-tabs; preserve the old tab-panel height and scrolling. */
+:host ::ng-deep .form-layout-manager .p-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+:host ::ng-deep .form-layout-manager .p-tablist {
+  flex: 0 0 auto;
+}
+
+:host ::ng-deep .form-layout-manager .p-tabpanels,
+:host ::ng-deep .form-layout-manager .p-tabpanel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+:host ::ng-deep .form-layout-manager .p-tabpanels {
+  padding: 0;
+  overflow: auto;
+}
+
 /* ===== Phase 2: Tab Header ===== */
 .header-panel {
   display: flex;

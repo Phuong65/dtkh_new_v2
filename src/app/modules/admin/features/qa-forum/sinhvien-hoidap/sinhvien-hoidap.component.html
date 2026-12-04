@@ -1,0 +1,116 @@
+<!-- Top Header Navigation -->
+<header class="app-header">
+    <div class="brand-box">
+        <div class="brand-logo">QA</div>
+        <div>
+            <h1 class="brand-name">Diễn đàn Hỏi - Đáp (QA Forum)</h1>
+            <p class="brand-desc">Không gian Quản trị & Giám sát thảo luận học tập</p>
+        </div>
+    </div>
+
+    <nav class="top-tabs" role="tablist">
+        <button class="top-tab-btn" [class.active]="activeView === 'forum'" (click)="setView('forum')"
+            id="btn-tab-forum">
+            <span>1. Diễn đàn câu hỏi</span>
+            <span class="top-badge" *ngIf="overdueCount > 0"
+                style="background: var(--danger-subtle); color: var(--danger);">{{overdueCount}} quá hạn</span>
+        </button>
+        <button class="top-tab-btn" [class.active]="activeView === 'detail'" (click)="setView('detail')"
+            id="btn-tab-detail">
+            <span>2. Chi tiết & Thảo luận (7:3)</span>
+        </button>
+        <button class="top-tab-btn" [class.active]="activeView === 'feedback'" (click)="setView('feedback')"
+            id="btn-tab-feedback">
+            <span>3. Giám sát phản hồi</span>
+            <span class="top-badge" *ngIf="pendingFeedbackCount > 0"
+                style="background: var(--warning-subtle); color: var(--warning);">{{pendingFeedbackCount}} mới</span>
+        </button>
+    </nav>
+</header>
+
+<!-- VIEW 1: Diễn đàn câu hỏi -->
+<main *ngIf="activeView === 'forum'" id="view-forum">
+    <ng-container *ngIf="!isLoadingPermissions; else loadingPerm">
+        <app-quan-ly-cau-hoi [overdueCount]="overdueCount" [pendingFeedbackCount]="pendingFeedbackCount"
+            [extraConditions]="extraConditions" (onViewDetail)="openQuestion($event.questionId, $event.answerId)"
+            (onViewFeedback)="setView('feedback')" (onStatsChanged)="updateStats($event)"
+            (onOpenClassification)="openClassificationDrawer($event)"></app-quan-ly-cau-hoi>
+    </ng-container>
+    <ng-template #loadingPerm>
+        <div class="loading-permissions">
+            <div class="spinner"></div>
+            <p>Đang tải quyền truy cập...</p>
+        </div>
+    </ng-template>
+</main>
+
+<!-- VIEW 2: Chi tiết câu hỏi & Thảo luận -->
+<main *ngIf="activeView === 'detail'" id="view-detail">
+    <app-chi-tiet-cau-hoi [questionId]="selectedQuestionId" [answerId]="selectedAnswerId"
+        (onBackToForum)="setView('forum')" (onNavigateToFeedback)="setView('feedback')"></app-chi-tiet-cau-hoi>
+</main>
+
+<!-- VIEW 3: Giám sát phản hồi -->
+<main *ngIf="activeView === 'feedback'" id="view-feedback">
+    <app-quan-ly-feedback [pendingFeedbackCount]="pendingFeedbackCount" (onCountChanged)="pendingFeedbackCount = $event"
+        (onBackToForum)="setView('forum')"
+        (onNavigateToDetail)="openQuestion($event.questionId, $event.answerId)"></app-quan-ly-feedback>
+</main>
+
+<!-- Slide-out Drawer Panel (Global) -->
+<div class="drawer-backdrop" id="drawerBackdrop" (click)="closeDrawer()"></div>
+<aside class="drawer" id="drawerPanel">
+    <div class="drawer-head">
+        <div>
+            <h3 id="drawerTitle" style="font-size: 16px; font-weight: 700;">Điều chỉnh phân loại câu hỏi</h3>
+            <p style="font-size: 12px; color: var(--text-muted);" id="drawerSubtitle">Mã: #QA-1081</p>
+        </div>
+        <button class="btn-neutral" style="padding: 4px 8px;" (click)="closeDrawer()">✕</button>
+    </div>
+
+    <div class="drawer-body">
+        <div
+            style="background: var(--warning-subtle); border: 1px solid var(--warning-border); padding: 12px; border-radius: var(--radius-sm); font-size: 12px; color: #b45309;">
+            ⚠️ <strong>Lưu ý:</strong> Khi CBQL sửa đổi phân loại, hệ thống tự động gắn nhãn <code>Đã biên tập</code>
+            (<code style="font-family: var(--font-mono);">is_classified_edited = 1</code>).
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Tiêu đề câu hỏi</label>
+            <input type="text" id="drawerQuestionTitle" class="form-text" readonly style="background: var(--bg-subtle);"
+                [value]="drawerQuestionTitle">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">1. Phạm vi câu hỏi (Scope Type) *</label>
+            <p-select [options]="scopeOptions" [(ngModel)]="drawerScopeType" optionLabel="label" optionValue="value"
+                styleClass="w-100 qa-dropdown" placeholder="Chọn phạm vi..."></p-select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">2. Lĩnh vực môn học (Field) *</label>
+            <p-select [options]="drawerFields" [(ngModel)]="drawerFieldId" optionLabel="name" optionValue="id"
+                [filter]="true" filterBy="name" styleClass="w-100 qa-dropdown" placeholder="-- Chọn lĩnh vực --"
+                [showClear]="true"></p-select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">3. Môn học liên quan (Course)</label>
+            <p-select [options]="drawerCourses" [(ngModel)]="drawerCourseId" optionLabel="title" optionValue="id"
+                [filter]="true" filterBy="title" styleClass="w-100 qa-dropdown" placeholder="-- Chọn môn học --"
+                [showClear]="true"></p-select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">4. Lớp học phần (Class)</label>
+            <p-select [options]="drawerClasses" [(ngModel)]="drawerClassId" optionLabel="displayName" optionValue="id"
+                [filter]="true" filterBy="displayName" styleClass="w-100 qa-dropdown"
+                placeholder="-- Chọn lớp học phần --" [showClear]="true"></p-select>
+        </div>
+    </div>
+
+    <div class="drawer-foot">
+        <button class="btn-neutral" (click)="closeDrawer()">Hủy bỏ</button>
+        <button class="btn-brand" (click)="saveClassification()">Lưu phân loại (Set Flag = 1)</button>
+    </div>
+</aside>
