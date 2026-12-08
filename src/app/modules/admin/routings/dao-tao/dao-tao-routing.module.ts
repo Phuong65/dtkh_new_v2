@@ -141,6 +141,22 @@ const routes: Routes = [
         path: 'dongbo-dulieu-sinhvien',
         loadComponent: () => import('@modules/admin/features/dongbo-dulieu/import-sinhvien-main/import-sinhvien-main.component').then(c => c.ImportSinhvienMainComponent),
     },
+    {
+        path: 'canbo-kiemthu-tn',
+        loadComponent: () => import('@modules/admin/features/quanly-monhoc/canbo-kiemthu/canbo-kiemthu.component').then(c => c.CanboKiemthuComponent),
+    },
+    {
+        path: 'linh-vuc',
+        loadComponent: () => import('@modules/admin/features/qa-forum/quan-ly-linh-vuc/quan-ly-linh-vuc.component').then(c => c.QuanLyLinhVucComponent),
+    },
+    {
+        path: 'sinhvien-hoidap',
+        loadComponent: () => import('@modules/admin/features/qa-forum/sinhvien-hoidap/sinhvien-hoidap.component').then(c => c.SinhvienHoidapComponent),
+    },
+    {
+        path: 'hoc-phi',
+        loadComponent: () => import('@modules/admin/features/cthssv/quan-ly-hoc-phi/quan-ly-hoc-phi.component').then(c => c.QuanLyHocPhiComponent),
+    },
 ];
 
 @NgModule({

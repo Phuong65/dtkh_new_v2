@@ -1,0 +1,114 @@
+<div class="student-table-header">
+    <h3>Danh sách sinh viên</h3>
+    <div class="student-table-actions">
+        <span class="student-search">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input pInputText type="search" [(ngModel)]="tuKhoa" (keyup.enter)="timKiem()"
+                placeholder="Tìm theo tên sinh viên" aria-label="Tìm theo tên sinh viên">
+        </span>
+        <button pButton type="button" icon="pi pi-upload" label="Import Excel" class="p-button-sm p-button-success"
+            (click)="importExcel.emit()" [disabled]="dangTai || dangXoa"></button>
+        <button pButton type="button" icon="pi pi-refresh" label="Tải lại" class="p-button-sm p-button-outlined"
+            (click)="taiDanhSach()" [disabled]="dangTai || dangXoa"></button>
+    </div>
+</div>
+<p *ngIf="loi" class="text-danger" role="alert">{{ loi }}</p>
+<!-- <p class="text-secondary small">Học phí tính theo môn và hệ số đã lưu của CTĐT. Chưa xác định không có nghĩa là miễn học phí.</p> -->
+<p-table [value]="danhSach" [loading]="dangTai" responsiveLayout="scroll"
+    styleClass="p-datatable-striped table-border table-reBorder table-scroll-able table-able-dropdown-p-table">
+    <ng-template pTemplate="header">
+        <tr>
+            <th class="text-center">STT</th>
+            <th class="text-center">Mã sinh viên</th>
+            <th class="text-center">Họ tên</th>
+            <th class="text-center">Số môn đăng ký</th>
+            <th class="text-center">Tổng tín chỉ</th>
+            <th class="text-center">Tổng tiền đăng ký (VNĐ)</th>
+            <th class="text-center ovic-w-80px">Thao tác</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row let-i="rowIndex">
+        <tr>
+            <td class="text-center">{{ (trang - 1) * soHoSoMoiTrang + i + 1 }}</td>
+            <td class="text-center">{{ row.sinhVien.student_code }}</td>
+            <td>{{ row.sinhVien.full_name }}<small class="text-danger d-block" *ngIf="row.loi">{{ row.loi }}</small>
+            </td>
+            <td class="text-center">{{ row.loi ? 'Chưa xác định' : row.soMon }}</td>
+            <td class="text-center">{{ row.tongTinChi === null ? 'Chưa xác định' : (row.tongTinChi | number:'1.0-2') }}</td>
+            <td class="text-right">{{ row.tongTien === null ? 'Chưa xác định' : (row.tongTien | number:'1.0-0') }}</td>
+            <td class="text-center">
+                <button pButton type="button" icon="pi pi-eye"
+                    class="p-button-sm p-button-rounded p-button-text" pTooltip="Xem chi tiết môn học và học phí"
+                    tooltipPosition="left" aria-label="Xem chi tiết" (click)="moChiTiet(row)"
+                    [disabled]="dangTai || dangXoa"></button>
+                    
+                    </td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        <tr>
+            <td colspan="7" class="text-center p-4"><i class="pi pi-users" aria-hidden="true"></i><strong
+                    class="d-block">Chưa có danh sách sinh viên</strong><span>Chọn CTĐT có khóa và tên ngành hợp lệ hoặc
+                    tải lại.</span></td>
+        </tr>
+    </ng-template>
+</p-table>
+<div class="student-table-footer">
+    <span>Tổng số: <strong>{{ tongSinhVien }}</strong> sinh viên</span>
+    <p-paginator [rows]="soHoSoMoiTrang" [first]="(trang - 1) * soHoSoMoiTrang" [totalRecords]="tongSinhVien"
+        (onPageChange)="doiTrang($event)" [pageLinkSize]="3"></p-paginator>
+</div>
+
+<ng-template #templateChiTietSinhVien>
+    <div class="ovic-over-right-section student-tuition-sidebar">
+        <div class="ovic-over-right-section__head">
+            <h3 class="ovic-over-right-section__header">{{sinhVienChiTiet ? sinhVienChiTiet.sinhVien.full_name + ' > ' : ''  }} Chi tiết môn học & học phí</h3>
+            <button type="button" class="btn ovic-over-right-section__close-button" aria-label="Đóng"
+                (click)="dongChiTiet()" [disabled]="dangXoa"></button>
+        </div>
+        <div class="ovic-over-right-section__body student-detail-body">
+    <ng-container *ngIf="sinhVienChiTiet as student">
+        <!-- <div class="student-detail-head">
+            <span class="student-detail-avatar" aria-hidden="true">{{ (student.sinhVien.full_name || '?') | slice:0:1
+                }}</span>
+            <div>
+                <h3>Môn học đã đăng ký</h3>
+                <p>{{ student.sinhVien.full_name }} <span>{{ student.sinhVien.student_code }}</span></p>
+            </div>
+        </div> -->
+        <p *ngIf="dangTai || dangXoa" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Đang cập
+            nhật dữ liệu...</p>
+        <p *ngIf="loi" class="text-danger" role="alert">{{ loi }}</p>
+        <p *ngIf="student.loi" class="text-danger">{{ student.loi }}</p>
+        <div class="student-tuition-summary" aria-label="Tổng hợp môn học và học phí">
+            <div class="student-tuition-summary__item"><span>Tổng số môn học</span><strong>{{ student.soMon }}</strong></div>
+            <div class="student-tuition-summary__item"><span>Tổng số tín chỉ</span><strong>{{ student.tongTinChi === null ? 'Chưa xác định' : (student.tongTinChi | number:'1.0-2') }}</strong></div>
+            <div class="student-tuition-summary__item"><span>Tổng số tiền</span><strong>{{ student.tongTien === null ? 'Chưa xác định' : ((student.tongTien | number:'1.0-0') + ' VND') }}</strong></div>
+        </div>
+        <p-table [value]="student.monHocTheoHocKy" responsiveLayout="scroll" styleClass="p-datatable-striped table-border table-reBorder table-scroll-able table-able-dropdown-p-table semester-course-table">
+            <ng-template pTemplate="header">
+                <tr><th>Mã môn</th><th class="text-center">Môn học / lớp học phần</th><th class="text-center">Tín chỉ</th><th class="text-center">N_TCHP</th><th class="text-center">Học phí (VNĐ)</th><th class="text-center ovic-w-80px">Thao tác</th></tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-group>
+                <tr class="semester-header-row"><td colspan="6"><strong>{{ group.hocKy === null ? 'Chưa xác định học kỳ' : ('Học kỳ ' + group.hocKy) }}</strong><span>{{ group.monHoc.length }} môn</span></td></tr>
+                <tr *ngFor="let row of group.monHoc">
+                    <td>{{ row.dangKy.ma_hp }}</td>
+                    <td>{{ row.dangKy.ten_hp }}<small class="d-block">{{ row.dangKy.ten_lop_hp }}</small><small *ngIf="row.loi" class="text-danger d-block">{{ row.loi }}</small></td>
+                    <td class="text-center">{{ row.monHoc && laTinChiHopLe(row.monHoc.sotinchi) ? (row.monHoc.sotinchi | number:'1.0-2') : 'Chưa xác định' }}</td>
+                    <td class="text-center">{{ row.tinhPhi ? (row.tinhPhi.n_tchp | number:'1.0-2') : 'Chưa xác định' }}</td>
+                    <td class="text-right">{{ row.tinhPhi ? (row.tinhPhi.thanh_tien | number:'1.0-0') + ' VND' : 'Chưa xác định' }}</td>
+                    <td class="text-center"><button pButton type="button" icon="pi pi-trash" class="p-button-danger p-button-sm p-button-rounded p-button-text" pTooltip="Xóa đăng ký môn học" tooltipPosition="left" aria-label="Xóa môn học" (click)="yeuCauXoa(row)" [disabled]="dangTai || dangXoa || !row.dangKy.id"></button></td>
+                </tr>
+                <tr class="semester-total-row"><td colspan="2"><strong>Tổng học kỳ</strong></td>
+                    <td class="text-center"><strong>{{ group.tongTinChi === null ? 'Chưa xác định' : (group.tongTinChi | number:'1.0-2') }}</strong></td>
+                    
+                    <td colspan="3" class="text-right"><strong>{{ group.tongTien === null ? 'Chưa xác định' : ((group.tongTien | number:'1.0-0') + ' VND') }}</strong></td>
+                    
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage"><tr><td colspan="6" class="p-4 text-center">Sinh viên chưa đăng ký môn học.</td></tr></ng-template>
+        </p-table>
+    </ng-container>
+        </div>
+    </div>
+</ng-template>

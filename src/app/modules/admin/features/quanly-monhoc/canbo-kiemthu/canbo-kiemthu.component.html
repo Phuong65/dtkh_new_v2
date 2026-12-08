@@ -1,0 +1,314 @@
+<div class="layout_component_container canbo-kiemthu-container">
+    <!-- CỘT TRÁI: DANH SÁCH MÔN HỌC -->
+    <aside class="course-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">
+                <i class="fa fa-book"></i>
+                <span>Danh sách môn học</span>
+                <span class="course-counter">{{courseTotalRecords}}</span>
+            </div>
+            <div class="search-box">
+                <input type="text" class="form-control" [(ngModel)]="searchCourseKeyword"
+                    (ngModelChange)="onSearchCourseChange()" placeholder="Tìm tên hoặc mã môn..." />
+            </div>
+            <p-select *ngIf="isManager" [options]="listCourseKhoa" optionLabel="title" optionValue="id"
+                [(ngModel)]="courseFilterKhoaId" (ngModelChange)="onCourseFilterKhoaChange()"
+                [showClear]="true" [filter]="true" filterBy="title" placeholder="Tất cả khoa / đơn vị..."
+                appendTo="body" styleClass="course-filter-dropdown">
+            </p-select>
+            <p-progressBar *ngIf="isLoadingCourses" mode="indeterminate" [showValue]="false"
+                styleClass="course-loading-progress">
+            </p-progressBar>
+        </div>
+
+        <div class="course-list-scroll">
+            <div *ngIf="isLoadingCourses" class="loading-state">
+                <i class="fa fa-spinner fa-spin"></i> Đang tải môn học...
+            </div>
+
+            <div *ngIf="!isLoadingCourses && filteredCourses.length === 0" class="sidebar-empty">
+                <i class="fa fa-folder-open-o"></i>
+                <span>Không tìm thấy môn học</span>
+            </div>
+
+            <div *ngFor="let course of filteredCourses" class="course-card"
+                [class.active]="selectedCourseId === course.id" (click)="onSelectCourse(course)">
+                <div class="course-card-top">
+                    <span class="course-code-badge">{{course.maso}}</span>
+                    <span class="course-semester" *ngIf="course.params?.sotinchi">{{course.params?.sotinchi}} TC</span>
+                </div>
+                <div class="course-card-title" [pTooltip]="course.title" tooltipPosition="top">
+                    {{course.title}}
+                </div>
+                <div class="course-card-tester-count">
+                    <i class="fa fa-users"></i>
+                    {{courseTesterCountByCourseId[course.id] || 0}} giảng viên thi thử
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-paginator" *ngIf="courseTotalRecords > courseRowsPerPage">
+            <p-paginator [rows]="courseRowsPerPage" [totalRecords]="courseTotalRecords"
+                [first]="(coursePageIndex - 1) * courseRowsPerPage" (onPageChange)="onPageChangeCourse($event)"
+                [showCurrentPageReport]="false" [showPageLinks]="true" [pageLinkSize]="3"
+                [showJumpToPageDropdown]="false">
+            </p-paginator>
+        </div>
+    </aside>
+
+    <!-- CỘT PHẢI: CHI TIẾT CÁN BỘ KIỂM THỬ TRONG MÔN -->
+    <main class="tester-detail-panel">
+        <ng-container *ngIf="selectedCourse; else noCourseSelected">
+            <!-- HEADER MÔN ĐANG CHỌN -->
+            <section class="detail-header">
+                <div class="detail-header-info">
+                    <div class="detail-course-badges">
+                        <span class="detail-code-badge">{{selectedCourse.maso}}</span>
+                        <span class="detail-info-badge"><i class="fa fa-list-alt"></i> {{listPlans.length}} bài
+                            học</span>
+                        <span class="detail-info-badge"><i class="fa fa-users"></i> {{groupedTesters.length}} giảng viên
+                            test</span>
+                    </div>
+                    <h2 class="detail-course-title">{{selectedCourse.title}}</h2>
+                    <p-progressBar *ngIf="isLoadingTesters" mode="indeterminate" [showValue]="false"
+                        styleClass="course-loading-progress"></p-progressBar>
+                </div>
+
+                <div class="detail-header-actions">
+                    <button type="button" class="btn btn-primary" (click)="openImportDialog()" [disabled]="isSaving">
+                        <i class="fa fa-upload"></i>
+                        Import thi thử
+                    </button>
+                    <button type="button" class="btn btn-success" (click)="openAddDialog()" [disabled]="isSaving">
+                        <i class="fa fa-user-plus"></i>
+                        Phân công thi thử
+                    </button>
+                    <button type="button" class="btn btn-secondary" (click)="exportExcel()"
+                        [disabled]="isExporting || isLoadingTesters || groupedTesters.length === 0">
+                        <i class="fa fa-file-excel-o"></i>
+                        Xuất Excel
+                    </button>
+                </div>
+            </section>
+
+            <!-- THANH TÌM KIẾM GIẢNG VIÊN -->
+            <section class="detail-toolbar">
+                <div class="teacher-search-box">
+                    <input type="text" class="form-control" [(ngModel)]="searchTeacherKeyword"
+                        (ngModelChange)="onSearchTeacherChange()"
+                        placeholder="Tìm theo tên, mã giảng viên hoặc bài test..." />
+                </div>
+                <div class="progress-legend" aria-label="Chú thích trạng thái bài thi thử">
+                    <span class="progress-legend__item"><span class="progress-legend__dot progress-legend__dot--passed"></span>Đã đạt</span>
+                    <span class="progress-legend__item"><span class="progress-legend__dot progress-legend__dot--failed"></span>Chưa đạt</span>
+                    <span class="progress-legend__item"><span class="progress-legend__dot progress-legend__dot--empty"></span>Chưa sẵn sàng</span>
+                </div>
+            </section>
+
+            <!-- BẢNG GIẢNG VIÊN VÀ BÀI TEST -->
+            <section class="table-container">
+                <div *ngIf="isLoadingTesters" class="loading-state">
+                    <i class="fa fa-spinner fa-spin"></i> Đang tải dữ liệu thi thử...
+                </div>
+
+                <div *ngIf="!isLoadingTesters && testersLoadError" class="table-error-banner">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <span>{{testersLoadError}}</span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadCourseTesters()">
+                        <i class="fa fa-refresh"></i> Thử lại
+                    </button>
+                </div>
+
+                <p-table [value]="filteredGroupedTesters"
+                    styleClass="tbl-danhSachUser table-reBorder table-scroll-able">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th class="col-index">#</th>
+                            <th>Giảng viên thi thử</th>
+                            <th class="col-code">Mã GV</th>
+                            <th class="col-weeks">Bài thi thử</th>
+                            <th class="col-total">Số bài test</th>
+                            <th class="col-action">Thao tác</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+                        <tr>
+                            <td class="text-center font-weight-bold">{{rowIndex + 1}}</td>
+                            <td>
+                                <div class="teacher-cell">
+                                    <span class="teacher-avatar-icon"><i class="fa fa-user"></i></span>
+                                    <span class="teacher-name">{{item.teacherName}}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="teacher-code-pill">{{item.teacherCode || '—'}}</span>
+                            </td>
+                            <td>
+                                <div class="weeks-badges-container">
+                                    <ng-container *ngIf="item.lessonProgress.length; else legacyWeeks">
+                                        <span *ngFor="let progress of item.lessonProgress" class="week-chip"
+                                            [ngClass]="progress.chipClass" [pTooltip]="progress.tooltipText"
+                                            tooltipPosition="top">
+                                            <i *ngIf="progress.isPassed" class="fa fa-check-circle" aria-hidden="true"></i>
+                                            {{progress.displayLabel}}
+                                        </span>
+                                    </ng-container>
+                                    <ng-template #legacyWeeks>
+                                        <span *ngFor="let w of item.weeks" class="week-chip week-chip--loading">
+                                            Bài {{w}}
+                                        </span>
+                                    </ng-template>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="total-lessons-badge">{{item.totalLessons}} bài</span>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm"
+                                    (click)="onDeleteTeacherFromCourse(item)" [disabled]="isLoadingTesters"
+                                    pTooltip="Xóa toàn bộ phân công của giảng viên trong môn này"
+                                    tooltipPosition="left">
+                                    <i class="fa fa-trash"></i>
+                                    Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <i class="fa fa-users"></i>
+                                    <strong>Chưa có giảng viên thi thử cho môn học này</strong>
+                                    <span>Nhấn nút "Phân công thi thử" để gán giảng viên vào các bài học cần thi
+                                        thử.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </section>
+        </ng-container>
+
+        <ng-template #noCourseSelected>
+            <div class="no-selection-state">
+                <i class="fa fa-arrow-left"></i>
+                <h3>Chọn một môn học từ danh sách bên trái</h3>
+                <p>Thông tin giảng viên tham gia thi thử các bài học của môn sẽ hiển thị tại đây.</p>
+            </div>
+        </ng-template>
+    </main>
+</div>
+
+<!-- DIALOG PHÂN CÔNG KIỂM THỬ -->
+<p-dialog [(visible)]="displayAddModal" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{width: '720px', maxWidth: '95vw'}" appendTo="body" styleClass="canbo-dialog">
+    <ng-template pTemplate="header">
+        <div class="dialog-title">
+            <span class="dialog-title-icon"><i class="fa fa-user-plus"></i></span>
+            <div class="dialog-title-copy">
+                <strong>Phân công giảng viên thi thử</strong>
+                <span>Chọn người thi thử và các bài học cần phụ trách</span>
+            </div>
+        </div>
+    </ng-template>
+
+    <!-- Course banner -->
+    <div class="dialog-course-banner">
+        <span class="dialog-course-badge">{{selectedCourse?.maso}}</span>
+        <span class="dialog-course-name">{{selectedCourse?.title}}</span>
+        <span class="dialog-course-meta"><i class="fa fa-list-alt"></i> {{listPlans.length}} bài học</span>
+    </div>
+
+    <!-- Các lựa chọn hiển thị lần lượt từ trên xuống -->
+    <div class="dialog-fields-stack">
+        <div class="dialog-field">
+            <label for="modalFilterKhoa">Khoa / Đơn vị</label>
+            <p-select inputId="modalFilterKhoa" [options]="listModalKhoa" optionLabel="title" optionValue="id"
+                [(ngModel)]="modalFilterKhoaId" (ngModelChange)="onModalKhoaChange()" [filter]="true" filterBy="title"
+                [showClear]="true" placeholder="Tất cả khoa..." appendTo="body"
+                styleClass="full-control filter-dropdown">
+            </p-select>
+        </div>
+
+        <div class="dialog-field">
+            <label for="modalFilterBomon">Bộ môn / Ngành</label>
+            <p-select inputId="modalFilterBomon" [options]="listModalBomon" optionLabel="title" optionValue="id"
+                [(ngModel)]="modalFilterBomonId" (ngModelChange)="onModalBomonChange()" [filter]="true" filterBy="title"
+                [showClear]="true" [placeholder]="isLoadingModalBomon ? 'Đang tải bộ môn...' : 'Tất cả bộ môn...'"
+                [disabled]="!modalFilterKhoaId || isLoadingModalBomon" appendTo="body"
+                styleClass="full-control filter-dropdown">
+            </p-select>
+        </div>
+
+        <div class="dialog-field">
+            <label for="modalTeacher">Giảng viên thi thử <span class="required">*</span></label>
+            <p-multiSelect inputId="modalTeacher" [options]="modalFilteredTeachers" optionLabel="full_name"
+                optionValue="user_id" [(ngModel)]="modalSelectedUserIds" (ngModelChange)="applyModalTeacherFilter()"
+                [filter]="true" filterBy="full_name,student_code" placeholder="Chọn giảng viên..."
+                selectedItemsLabel="{0} giảng viên" appendTo="body" styleClass="full-control" [maxSelectedLabels]="2">
+                <ng-template let-teacher pTemplate="item">
+                    <div class="teacher-dropdown-item">
+                        <strong>{{teacher.full_name}}</strong>
+                        <span *ngIf="teacher.student_code">({{teacher.student_code}})</span>
+                        <small *ngIf="teacher.user?.email">{{teacher.user?.email}}</small>
+                    </div>
+                </ng-template>
+            </p-multiSelect>
+        </div>
+
+        <div class="dialog-field">
+            <label for="modalPlans">Bài thi thử <span class="required">*</span></label>
+            <p-multiSelect inputId="modalPlans" [options]="listPlans" optionLabel="title" optionValue="id"
+                [(ngModel)]="modalSelectedPlanIds" [filter]="true" filterBy="title,week" placeholder="Chọn bài học..."
+                selectedItemsLabel="{0} bài học" appendTo="body" styleClass="full-control" [maxSelectedLabels]="2">
+                <ng-template let-plan pTemplate="item">
+                    <div class="plan-dropdown-item">
+                        <span class="plan-week-pill">Bài {{plan.week}}</span>
+                        <span>{{plan.title}}</span>
+                    </div>
+                </ng-template>
+            </p-multiSelect>
+        </div>
+    </div>
+
+    <!-- Summary box -->
+    <div class="dialog-summary-box" *ngIf="modalSelectedUserIds.length > 0 && modalSelectedPlanIds.length > 0">
+        <span class="summary-chip chip-user"><i class="fa fa-user"></i> {{modalSelectedUserIds.length}} giảng
+            viên</span>
+        <span class="summary-multiply">×</span>
+        <span class="summary-chip chip-plan"><i class="fa fa-book"></i> {{modalSelectedPlanIds.length}} bài
+            học</span>
+        <span class="summary-equal">=</span>
+        <span class="summary-chip chip-total"><i class="fa fa-check-circle"></i> {{totalSelectedPairs}} lượt phân
+            công</span>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="dialog-footer-actions">
+            <button style="line-height: 1;" type="button" class="btn btn-light" (click)="displayAddModal = false"
+                [disabled]="isSaving">
+                Hủy
+            </button>
+            <button style="line-height: 1;" type="button" class="btn btn-primary" (click)="saveAddTesters()"
+                [disabled]="isSaving || modalSelectedUserIds.length === 0 || modalSelectedPlanIds.length === 0">
+                <i class="fa fa-save"></i>
+                {{isSaving ? 'Đang lưu...' : (totalSelectedPairs > 0 ? 'Lưu phân công (' + totalSelectedPairs + ')' :
+                'Lưu phân công')}}
+            </button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<ng-template #templateImporCbthi let-c="close" let-d="dismiss">
+    <div class="ovic-over-right-section right-slide-class">
+        <div class="ovic-over-right-section__head">
+            <h3 class="ovic-over-right-section__header">Import danh sách cán bộ thi</h3>
+            <button type="button" class="btn ovic-over-right-section__close-button btn-recss-close-right-button"
+                (click)="closeImportDialog()"></button>
+        </div>
+        <div class="ovic-over-right-section__body footer-no-hint no-footer canbo-import-body">
+            <app-import-canbothi></app-import-canbothi>
+        </div>
+    </div>
+</ng-template>

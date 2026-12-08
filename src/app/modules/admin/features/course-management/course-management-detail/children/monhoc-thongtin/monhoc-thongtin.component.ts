@@ -137,6 +137,7 @@ export class MonhocThongtinComponent implements OnInit {
 
     get canAssignTeacher(): boolean {
         return this.isLanhDaoKhoa
+            || this.auth.userHasRole(ROLES.manager)
             || this.auth.userHasRole(ROLES.troly_pdt)
             || this.auth.userHasRole(ROLES.chuyenvien_pdt)
             || this.auth.userHasRole(ROLES.daotao_new)

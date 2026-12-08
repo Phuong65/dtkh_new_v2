@@ -36,43 +36,54 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    background: #f8fafc;
 }
 
 .selection-list-mat {
     padding: 0;
-    background: #fff;
 }
 
+/* Restore the original three-line course summary without changing selection logic. */
 .course-item {
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 55px;
-    font-size: 14px;
-    padding: 10px 12px;
+    min-height: 88px;
+    padding: 0 16px;
     border: none;
-    border-bottom: 1px solid #e5e7eb;
-    background: #fff;
-    color: #2d3748;
+    border-bottom: 1px dashed #c8c8c8;
+    background: transparent;
+    color: rgba(0, 0, 0, 0.87);
     cursor: pointer;
     box-sizing: border-box;
-    line-height: 1.4;
+    font-family: Roboto, 'Helvetica Neue', sans-serif;
+    font-size: 14px;
+    line-height: 20px;
     text-align: left;
-    font-weight: 500;
-}
-
-.course-item:last-child {
-    border-bottom: none;
 }
 
 .course-item.active {
-    background: #f4f9ff;
-    color: #0b57c2;
+    background: #2196f32b;
 }
 
 .course-item:hover {
-    background: #f6fbff;
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.course-item:focus-visible {
+    outline: 2px solid #2196f3;
+    outline-offset: -2px;
+}
+
+.course-item__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    line-height: 20px;
+}
+
+.course-item__title {
+    font-weight: 600;
 }
 
 .search-layout {
@@ -129,6 +140,20 @@
 
 .close-left-body .layout_component_container-noidung {
     width: calc(100% - 100px);
+}
+
+.tqb-tbl-col-cdr-number__buttons {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 12px;
+}
+
+.tqb-col__btn {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    margin-left: 4px;
 }
 
 .kthp-question-tab-body {

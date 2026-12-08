@@ -1,0 +1,750 @@
+<div class="layout_component_container" [ngClass]="closeLeft ? 'close-left-body' : ''">
+    <button type="button" class="btn btn-success button-close-left-body" (click)="toggleLeftPanel()"
+        [pTooltip]="closeLeft ? 'Mở rộng danh sách' : 'Thu gọn danh sách'">
+        <i [ngClass]="closeLeft ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"></i>
+    </button>
+
+    <!-- CỘT TRÁI: DANH SÁCH CTĐT -->
+    <div class="layout_component_container-course">
+        <div class="search-layout">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold" style="font-size: 13px;">CHƯƠNG TRÌNH ĐÀO TẠO</span>
+                <div>
+                    <button pButton pRipple type="button" icon="pi pi-refresh"
+                        class="p-button-secondary p-button-sm mr-1" pTooltip="Tải lại danh sách"
+                        (click)="taiDanhSachCtdt()" [disabled]="dangTai || dangLuu "></button>
+                    <button pButton pRipple type="button" icon="pi pi-plus" class="p-button-success p-button-sm"
+                        pTooltip="Thêm CTĐT mới" (click)="moFormTaoCtdt()" [disabled]="dangTai || dangLuu "></button>
+                </div>
+            </div>
+            <input pInputText class="ovic-input-field w-100" [(ngModel)]="tuKhoaTim"
+                placeholder="Tìm mã hoặc tên CTĐT..." (keyup.enter)="locDanhSach()">
+            <p *ngIf="loiCtdt" class="text-danger mt-1 mb-0" style="font-size: 12px;">{{ loiCtdt }}</p>
+        </div>
+
+        <div class="list-course-layout">
+            <ng-container *ngIf="danhSachCtdtHienThi && danhSachCtdtHienThi.length > 0; else emptyCtdt">
+                <div class="ctdt-item" *ngFor="let item of danhSachCtdtHienThi"
+                    [ngClass]="selectedCtdt?.id === item.id ? 'active' : ''" (click)="chonCtdt(item)">
+                    <div class="ctdt-item-main">
+                        <div class="ctdt-item-header">
+                            <div class="ctdt-item-identity">
+                                <span class="ctdt-badge-khoa">{{ item.khoa || 'K?' }}</span>
+                                <strong class="ctdt-item-code">{{ item.code }}</strong>
+                            </div>
+                            <div class="ctdt-item-actions" (click)="$event.stopPropagation()">
+                                <button pButton pRipple type="button" icon="pi pi-pencil"
+                                    class="p-button-text p-button-secondary p-button-sm p-0" pTooltip="Sửa thông tin"
+                                    (click)="moFormSuaCtdt(item)"></button>
+                                <button pButton pRipple type="button" icon="pi pi-copy"
+                                    class="p-button-text p-button-sm p-0" pTooltip="Sao chép môn học"
+                                    (click)="btnOpenSaochep(item)"></button>
+                                <button pButton pRipple type="button" icon="pi pi-trash"
+                                    class="p-button-text p-button-danger p-button-sm p-0" pTooltip="Xóa CTĐT"
+                                    (click)="xoaCtdt(item)"></button>
+                            </div>
+                        </div>
+                        <div class="ctdt-item-title">{{ item.title }}</div>
+                        <small class="text-secondary d-block mt-1">
+                            {{ replaceNganh(item.nganh_id) }} • {{ item.he_daotao || 'Chưa gán hệ' }}
+                        </small>
+                        <div class="ctdt-item-year">Năm học: {{ item.nam_hoc }}</div>
+                    </div>
+                </div>
+            </ng-container>
+            <ng-template #emptyCtdt>
+                <div class="text-center text-secondary p-3 mt-4" style="font-size: 13px;">
+                    {{ dangTai ? 'Đang tải CTĐT...' : 'Chưa có CTĐT nào.' }}
+                </div>
+            </ng-template>
+        </div>
+
+        <div class="border-top p-1 bg-white">
+            <p-paginator [rows]="soLuongMoiTrang" [totalRecords]="tongSoBanGhi" (onPageChange)="doiTrang($event)"
+                [pageLinkSize]="3" styleClass="p-paginator-sm"></p-paginator>
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: CHI TIẾT & HỌC PHÍ -->
+    <div class="layout_component_container-noidung">
+        <ng-container *ngIf="selectedCtdt; else chuaChonCtdt">
+            <div class="view-class_top">
+                <div class="d-flex align-items-center flex-wrap" style="gap:4px;">
+                    <span class="ctdt-badge-khoa">{{ selectedCtdt.khoa }}</span>
+                    <strong style="font-size: 15px;">[{{ selectedCtdt.code }}] {{ selectedCtdt.title }}</strong>
+                    <!-- <span class="ctdt-badge-nganh">Ngành ID: {{ selectedCtdt.nganh_id }}</span>
+                    <span class="badge bg-light text-dark border">{{ selectedCtdt.he_daotao }}</span> -->
+                </div>
+                <div class="d-flex align-items-center" style="gap: 8px;">
+                    <!-- <div class="tong-tien-badge">TỔNG HỌC PHÍ: {{ tongHocPhiToanKhoa | number:'1.0-0' }} VNĐ</div> -->
+                    <button pButton pRipple type="button" icon="pi pi-file-excel" label="Xuất Excel"
+                        class="p-button-success p-button-sm" (click)="xuatExcelHocPhi()"
+                        [disabled]="dangTaiMonHoc || !danhSachMonHoc.length || dangXuatExcel"></button>
+                </div>
+            </div>
+
+            <div class="right-panel-body">
+                <p-tabs [value]="tabActive.toString()" (valueChange)="tabActive = +$event">
+                    <p-tablist>
+                        <p-tab value="0"><i class="pi pi-sliders-h" aria-hidden="true"></i>1. Đơn giá &amp; Hệ số TCHP</p-tab>
+                        <p-tab value="1"><i class="pi pi-book" aria-hidden="true"></i>2. Môn học &amp; Học phí</p-tab>
+                        <p-tab value="2"><i class="pi pi-users" aria-hidden="true"></i>3. Sinh viên &amp; Học phí</p-tab>
+                    </p-tablist>
+                    <p-tabpanels>
+                    <!-- TAB 1: CẤU HÌNH HỆ SỐ -->
+                    <p-tabpanel value="0">
+                        <div class="he-so-box">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <div class="he-so-section-title mb-0">Đơn giá chung & Hệ số trượt giá</div>
+                                    <small *ngIf="coThayDoiCauHinh" class="text-warning fw-semibold">(Có thay đổi chưa
+                                        lưu)</small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button pButton pRipple type="button" icon="pi pi-replay" label="Khôi phục mặc định"
+                                        class="p-button-outlined p-button-secondary p-button-sm"
+                                        (click)="khoiPhucHeSoMacDinh()"
+                                        [disabled]="!canCauHinh || dangLuuHeSo"></button>
+                                    <button pButton pRipple type="button" icon="pi pi-check" label="Lưu cấu hình"
+                                        class="p-button-primary p-button-sm" (click)="luuCauHinhHeSo()"
+                                        [disabled]="!canCauHinh || dangLuuHeSo"></button>
+                                </div>
+                            </div>
+                            <div class="ovic-vertical__inputs">
+                                <form [formGroup]="formHeSo">
+
+                                    <div class="row form-row form-row-flex-row">
+                                        <div class="col-4 col-md-4 flex-div">
+                                            <label>Đơn giá 1 TC(DONGIA):<span class="ovic-mark">*</span></label>
+                                            <p-inputNumber formControlName="dongia" mode="decimal" [min]="0"
+                                                styleClass="w-100"></p-inputNumber>
+                                        </div>
+                                        <div class="col-4 col-md-4 flex-div">
+                                            <label>Hệ số lớp học phần (H_LHP):<span class="ovic-mark">*</span></label>
+                                            <p-inputNumber formControlName="heso_lhp" [min]="0" [minFractionDigits]="1"
+                                                [maxFractionDigits]="3" styleClass="w-100"></p-inputNumber>
+                                        </div>
+                                        <div class="col-4 col-md-4 flex-div">
+                                            <label>Hệ số trượt giá (H_TRUOTGIA):<span class="ovic-mark">*</span></label>
+                                            <p-inputNumber formControlName="heso_truotgia" [min]="0"
+                                                [minFractionDigits]="1" [maxFractionDigits]="3"
+                                                styleClass="w-100"></p-inputNumber>
+                                        </div>
+                                    </div>
+
+                                </form>
+                            </div>
+
+                            <p *ngIf="loiCauHinh" class="text-danger mt-2 mb-0" style="font-size: 12px;">{{ loiCauHinh
+                                }}</p>
+                        </div>
+
+                        <div class="he-so-box">
+                            <div class="he-so-section-title">Bộ hệ số tín chỉ học phí (heso_tchp)</div>
+                            <p-table [value]="danhSachChiSo" responsiveLayout="scroll"
+                                styleClass="tbl-danhSachUser ovic-ui-table table-border">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th style="width: 50px;" class="text-center">STT</th>
+                                        <th style="width: 250px;">Mã hệ số</th>
+                                        <th>Tên nhóm học phần</th>
+                                        <th style="width: 180px;" class="text-center">Giá trị</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-item let-i="rowIndex">
+                                    <tr>
+                                        <td class="text-center">{{ i + 1 }}</td>
+                                        <td><code>{{ item.ma_heso }}</code></td>
+                                        <td><strong>{{ item.ten_heso }}</strong></td>
+                                        <td class="text-center">
+                                            <p-inputNumber [style]="{'text-align' : 'center'}"
+                                                [(ngModel)]="item.gia_tri" [min]="0" [minFractionDigits]="1"
+                                                [maxFractionDigits]="2"
+                                                (ngModelChange)="capNhatHeSo(item.ma_heso, $event)"></p-inputNumber>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- TAB 2: MÔN HỌC & TÍNH TIỀN -->
+                    <p-tabpanel value="1">
+                        <div class="table-wrapper">
+                            <div class="table-toolbar">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+
+
+                                    <a href="assets/files/hocphi/mau_Import_monhoc.xlsx"
+                                        download="mau_Import_monhoc.xlsx">
+                                        <button pRipple pButton class="p-button-outlined p-button-secondary p-button-sm"
+                                        label="Tải mẫu Excel" icon="pi pi-download">
+                                        </button>
+                                    </a>
+                                    <!-- <button pButton pRipple type="button" icon="pi pi-download" label="Tải mẫu Excel"
+                                        class="p-button-outlined p-button-secondary p-button-sm"
+                                        (click)="taiFileMauExcel()"></button> -->
+                                    <button pButton pRipple type="button" icon="pi pi-upload" label="Import Excel"
+                                        class="p-button-success p-button-sm" (click)="moDialogImport()"></button>
+                                    <button pButton pRipple type="button" icon="pi pi-plus" label="Thêm môn"
+                                        class="p-button-primary p-button-sm" (click)="moFormThemMon()"></button>
+                                    <button pButton pRipple type="button" icon="pi pi-trash"
+                                        [label]="'Xóa môn đã chọn (' + selectedMonHoc.length + ')'"
+                                        class="p-button-danger p-button-sm" (click)="xoaMonHocDaChon()"
+                                        *ngIf="selectedMonHoc.length > 0"
+                                        [disabled]="dangXoaHangLoat || dangTaiMonHoc"></button>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <!-- <div>
+                                        <button pButton pRiple icon="pi pi-lock" class="p-butotn-dange" (click)="btnLockData()"></button>
+                                    </div> -->
+                                    <span class="text-secondary" style="font-size: 13px;">
+                                        Tổng: <strong>{{ danhSachMonHoc.length }}</strong> môn |
+                                        <strong>{{ tongTinChiToanKhoa }}</strong> TC |
+                                        <strong>{{ tongNtchpToanKhoa }}</strong> N_TCHP
+                                    </span>
+                                </div>
+                            </div>
+
+                            <p *ngIf="loiTinhHocPhi" class="text-danger mb-2">{{ loiTinhHocPhi }}</p>
+                            <p-table [value]="danhSachMonHocHienThi" [(selection)]="selectedMonHoc" dataKey="id"
+                                [loading]="dangTaiMonHoc" responsiveLayout="scroll"
+                                styleClass="tbl-danhSachUser table-scroll-able ovic-ui-table table-border">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th style="width: 45px;" class="text-center">
+                                            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                                        </th>
+                                        <th style="width: 50px;" class="text-center">STT</th>
+                                        <th style="width: 100px;">Mã môn</th>
+                                        <th>Tên môn</th>
+                                        <th style="width: 70px;" class="text-center">Học kỳ</th>
+                                        <th style="width: 70px;" class="text-center">Tổng TC</th>
+                                        <th style="width: 70px;" class="text-center">TC TH</th>
+                                        <th>Đơn vị</th>
+                                       
+                                        <th style="width: 320px;">Loại môn</th>
+                                        <th style="width: 85px;" class="text-center">N_TCHP</th>
+                                        <th style="width: 140px;" class="text-end">Thành tiền (VNĐ)</th>
+                                        <th style="width: 90px;" class="text-center">Thao tác</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-mon let-i="rowIndex">
+                                    <tr class="nhom-mon-header"
+                                        *ngIf="i === 0 || (danhSachMonHocHienThi[i - 1].khoikienthuc ?? '') !== (mon.khoikienthuc ?? '')">
+                                        <td colspan="13">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge loai-mon-badge" style="font-size:14px;">
+                                                    {{ tenKhoiKienThuc(mon.khoikienthuc) }}
+                                                </span>
+                                                <span>Tổng số môn {{ tongMonTheoKhoi(mon.khoikienthuc) }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center">
+                                            <p-tableCheckbox [value]="mon"></p-tableCheckbox>
+                                        </td>
+                                        <td class="text-center">{{ soThuTuMonHoc[i] }}</td>
+                                        <td><strong>{{ mon.ma_mon }}</strong></td>
+                                        <td>{{ mon.ten_mon }}</td>
+                                        <td class="text-center">{{ mon.hocky }}</td>
+                                        <td class="text-center fw-bold">{{ mon.sotinchi }}</td>
+                                        <td class="text-center">{{ mon.sotinchi_thuchanh }}</td>
+                                        <td>{{ mon.donvi }}</td>
+                                        <!-- <td>{{ tenKhoiKienThuc(mon.khoikienthuc) }}</td> -->
+                                        <td>
+                                            <span class="badge loai-mon-badge" [attr.data-loai-mon]="mon.loai_mon">
+                                                {{ tenLoaiMon(mon.loai_mon) }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center fw-bold text-primary">{{ ketQuaCuaMon(mon)?.n_tchp ?? '-'
+                                            }}</td>
+                                        <td class="text-end fw-bold text-success">{{ (ketQuaCuaMon(mon)?.thanh_tien |
+                                            number:'1.0-0') ?? '-' }} đ</td>
+                                        <td class="text-center">
+                                            <button pButton pRipple type="button" icon="pi pi-pencil"
+                                                class="p-button-text p-button-secondary p-button-sm p-0 mr-1"
+                                                pTooltip="Sửa môn" (click)="moFormSuaMon(mon)"></button>
+                                            <button pButton pRipple type="button" icon="pi pi-trash"
+                                                class="p-button-text p-button-danger p-button-sm p-0" pTooltip="Xóa môn"
+                                                (click)="xoaMonHoc(mon)"></button>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td colspan="13" class="text-center p-3 text-secondary">Chưa có môn học nào.
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="footer" *ngIf="danhSachMonHoc.length > 0">
+                                    <tr class="fw-bold bg-light">
+                                        <td colspan="5" class="text-end">TỔNG CỘNG:</td>
+                                        <td class="text-center text-primary">{{ tongTinChiToanKhoa }} TC</td>
+                                        <td colspan="4"></td>
+                                        <td class="text-center text-primary">{{ tongNtchpToanKhoa }}</td>
+                                        <td class="text-end text-success fs-6">{{ tongHocPhiToanKhoa | number:'1.0-0' }}
+                                            VNĐ</td>
+                                        <td></td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </p-tabpanel>
+                    <p-tabpanel value="2">
+                        <div class="hp-sv-monhoc-body">
+                            <app-hocphi-sv-monhoc *ngIf="tabActive === 2" [ctdt]="selectedCtdt"
+                                [tenNganh]="tenNganhSinhVien" [refreshVersion]="studentTuitionRefresh"
+                                (importExcel)="btnGetSv()"></app-hocphi-sv-monhoc>
+                        </div>
+                    </p-tabpanel>
+
+                    </p-tabpanels>
+                </p-tabs>
+
+                    <!-- DIALOG IMPORT SINH VIÊN - MÔN HỌC -->
+                    <p-dialog [(visible)]="hienDialogSvMonhoc" appendTo="body" [modal]="true" [style]="{width: '1180px'}"
+                        [breakpoints]="{'960px': '94vw', '640px': '98vw'}" [draggable]="false" [resizable]="false"
+                        [closable]="!dangLuuSvMonhoc" [closeOnEscape]="!dangLuuSvMonhoc"
+                        styleClass="hp-sv-import-dialog" (onHide)="dongDialogSvMonhoc()" header="Import môn học theo sinh viên">
+                        <div class="hp-sv-import-toolbar">
+                            <input #fileInputSv type="file" accept=".xlsx,.xls" hidden (change)="onChonFileSvMonhoc($event)">
+                            <button pButton pRipple type="button" icon="pi pi-file-excel" label="Chọn Excel"
+                                class="p-button-outlined p-button-success p-button-sm" (click)="fileInputSv.click()"
+                                [disabled]="dangLuuSvMonhoc"></button>
+                            <!-- <button pButton pRipple type="button" icon="pi pi-download" label="Tải file mẫu"
+                                class="p-button-outlined p-button-secondary p-button-sm" (click)="taiFileMauSvMonhoc()"></button> -->
+                            <span class="text-secondary">{{ tenFileSvMonhoc || 'Chưa chọn tệp' }}</span>
+                        </div>
+                        <div class="alert alert-info py-2 mb-2 small">
+                            Bắt buộc: Mã SV, Mã học phần, Tên học phần, Lớp học phần. Dòng trùng Mã SV + Mã học phần + Lớp học phần được bỏ qua. Hệ thống tải sinh viên theo khóa đào tạo và tên ngành, 200 hồ sơ mỗi trang; sau đó đối chiếu Mã SV.
+                        </div>
+                        <div class="hp-sv-import-filter" *ngIf="danhSachSvMonhoc.length > 0">
+                            <label for="sheet-sv-monhoc">Lớp học phần / sheet</label>
+                            <p-select inputId="sheet-sv-monhoc" [options]="danhSachSheetSvMonhoc"
+                                [(ngModel)]="tenSheetSvMonhoc" [showClear]="true" placeholder="Tất cả sheet"
+                                appendTo="body"
+                                (onChange)="locSheetSvMonhoc()" (onClear)="locSheetSvMonhoc()" styleClass="w-100"></p-select>
+                        </div>
+                        <div *ngIf="dangTaiSvMonhoc || dangLuuSvMonhoc" class="text-primary small mb-2" role="status">
+                            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                            {{ dangTaiSvMonhoc ? 'Đang đọc file / đối chiếu sinh viên' : 'Đang import' }}...
+                            {{ tienDoSvMonhoc | number:'1.0-0' }}%
+                            <progress class="w-100" [value]="tienDoSvMonhoc" max="100" aria-label="Tiến độ import"></progress>
+                        </div>
+                        <div *ngIf="!danhSachSvMonhoc.length && !dangTaiSvMonhoc" class="text-center text-secondary p-4">
+                            <i class="pi pi-file-excel fs-2" aria-hidden="true"></i>
+                            <h4 class="mt-2">Chưa có dữ liệu xem trước</h4>
+                            <p>Chọn file Excel tối đa 10 MB. Dữ liệu chỉ được lưu sau khi xác nhận.</p>
+                        </div>
+                        <p *ngIf="loiSvMonhoc" class="text-danger small mb-2">{{ loiSvMonhoc }}</p>
+                        <p *ngIf="danhSachSvMonhoc.length > 0" class="text-secondary small mb-2">
+                            Xác nhận import sẽ lưu toàn bộ dòng hợp lệ trong file, kể cả sheet không hiển thị do đang lọc.
+                        </p>
+                        <div class="summary-bar mb-2" *ngIf="danhSachSvMonhoc.length > 0">
+                            <span>Tổng: <strong>{{ danhSachSvMonhoc.length }}</strong></span>
+                            <span>Đang xem: <strong>{{ tongSvMonhocDaLoc }}</strong></span>
+                            <span class="text-primary">Hợp lệ chờ import: <strong>{{ soDongSvMonhocHopLe }}</strong></span>
+                            <span class="text-success">Đã import: <strong>{{ soDongSvMonhocDaLuu }}</strong></span>
+                            <span class="text-danger">Thất bại: <strong>{{ soDongSvMonhocLoi }}</strong></span>
+                        </div>
+                        <div class="preview-table table-wrapper" *ngIf="danhSachSvMonhoc.length > 0">
+                            <p-table [value]="danhSachSvMonhocHienThi" responsiveLayout="scroll"
+                                styleClass="tbl-danhSachUser ovic-ui-table table-border">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th class="text-center">Dòng</th><th>Sheet</th><th>Mã SV</th><th>Họ tên</th>
+                                        <th>Mã HP</th><th>Tên học phần</th><th>Lớp học phần</th><th>Trạng thái</th><th>Lỗi</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-row>
+                                    <tr [ngClass]="{'table-danger': !row.hop_le, 'table-success': row.da_luu}">
+                                        <td class="text-center">{{ row.so_dong }}</td><td>{{ row.sheet_name }}</td>
+                                        <td>{{ row.masv }}</td><td>{{ row.ho_ten }}</td><td>{{ row.ma_hp }}</td>
+                                        <td>{{ row.ten_hp }}</td><td>{{ row.ten_lop_hp }}</td>
+                                        <td><span class="badge" [ngClass]="row.da_luu || row.hop_le ? 'bg-success' : 'bg-danger'">
+                                            {{ row.da_luu ? 'Đã lưu' : (row.hop_le ? 'Hợp lệ' : 'Lỗi') }}</span></td>
+                                        <td class="small">{{ row.danh_sach_loi.join('; ') || '-' }}</td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                        <p-paginator *ngIf="danhSachSvMonhoc.length > 0" [rows]="svMonhocPageSize"
+                            [totalRecords]="tongSvMonhocDaLoc" [first]="trangSvMonhoc * svMonhocPageSize"
+                            (onPageChange)="doiTrangSvMonhoc($event)" [pageLinkSize]="3"></p-paginator>
+                        <ng-template pTemplate="footer">
+                            <button pButton pRipple type="button" icon="pi pi-times" label="Đóng"
+                                class="p-button-secondary p-button-sm" (click)="dongDialogSvMonhoc()"
+                                [disabled]="dangLuuSvMonhoc"></button>
+                            <button pButton pRipple type="button" icon="pi pi-file-excel" label="Xuất dòng lỗi"
+                                class="p-button-outlined p-button-danger p-button-sm" (click)="xuatExcelSvMonhocThatBai()"
+                                [disabled]="dangLuuSvMonhoc || soDongSvMonhocLoi === 0"></button>
+                            <button pButton pRipple type="button" icon="pi pi-save" label="Xác nhận import"
+                                class="p-button-primary p-button-sm" (click)="xacNhanLuuSvMonhoc()"
+                                [disabled]="dangTaiSvMonhoc || dangLuuSvMonhoc || soDongSvMonhocHopLe === 0"></button>
+                        </ng-template>
+                    </p-dialog>
+            </div>
+        </ng-container>
+
+        <ng-template #chuaChonCtdt>
+            <div class="d-flex justify-content-center align-items-center h-100 text-secondary p-4">
+                <div class="text-center">
+                    <i class="pi pi-folder-open mb-2" style="font-size: 3rem; color: #a0aec0;"></i>
+                    <p class="fs-6">Vui lòng chọn CTĐT ở cột trái để bắt đầu.</p>
+                </div>
+            </div>
+        </ng-template>
+    </div>
+</div>
+
+<!-- TEMPLATE FORM CTĐT -->
+<ng-template #templateCtdt>
+    <div class="ovic-over-right-section">
+        <div class="ovic-over-right-section__head">
+            <h3 class="ovic-over-right-section__header">{{ ctdtDangSua ? 'Cập nhật CTĐT' : 'Thêm mới CTĐT' }}</h3>
+            <button class="btn ovic-over-right-section__close-button" (click)="closeForm()"></button>
+        </div>
+        <div class="ovic-over-right-section__body" style="height: calc(100vh - 126px);">
+            <div class="ovic-vertical__inputs">
+                <form [formGroup]="formCtdt" class="formUserProfile">
+                    <div class="row form-row form-row-flex-row">
+                        <div class="col-8 flex-div">
+                            <label>Tên CTĐT<span class="ovic-mark">*</span></label>
+                            <input type="text" class="ovic-input-field" formControlName="title"
+                                placeholder="Ví dụ: Công nghệ thông tin">
+                        </div>
+                        <div class="col-4 flex-div">
+                            <label>Mã CTĐT<span class="ovic-mark">*</span></label>
+                            <input type="text" class="ovic-input-field" formControlName="code"
+                                placeholder="Ví dụ: CNTT_K22">
+                        </div>
+                    </div>
+                    <div class="row form-row form-row-flex-row">
+                        <div class="col-6 flex-div">
+                            <label>Đơn vị quản lý<span class="ovic-mark">*</span></label>
+                            <p-select [options]="listDonvi" formControlName="donvi_id" optionLabel="title"
+                                optionValue="id" placeholder="Chọn..." styleClass="w-100"></p-select>
+                        </div>
+                        <div class="col-6 flex-div">
+                            <label>Ngành<span class="ovic-mark">*</span></label>
+                            <p-select [options]="listNganh" formControlName="nganh_id" optionLabel="title"
+                                optionValue="id" placeholder="Chọn..." styleClass="w-100"></p-select>
+                        </div>
+                    </div>
+                    <div class="row form-row form-row-flex-row">
+                        <div class="col-6 flex-div">
+                            <label>Khóa<span class="ovic-mark">*</span></label>
+                            <input type="text" class="ovic-input-field" formControlName="khoa" placeholder="K22">
+                        </div>
+                        <div class="col-6 flex-div">
+                            <label>Hệ đào tạo<span class="ovic-mark">*</span></label>
+                            <input type="text" class="ovic-input-field" formControlName="he_daotao"
+                                placeholder="Đại học">
+                        </div>
+                    </div>
+                    <div class="row form-row form-row-flex-row">
+                        <div class="col flex-div">
+                            <label>Năm học<span class="ovic-mark">*</span></label>
+                            <input type="text" class="ovic-input-field" formControlName="nam_hoc"
+                                placeholder="2026_2027">
+                        </div>
+                    </div>
+                    <div class="row form-row form-row-flex-row">
+                        <div class="col flex-div">
+                            <label>Ghi chú</label>
+                            <textarea class="form-control" rows="2" formControlName="desc"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="ovic-over-right-section__foot-wrap-buttons">
+            <button class="btn ovic-over-right-section__foot-btn btn-primary" (click)="luuCtdt()"><i
+                    class="fa fa-floppy-o"></i>Lưu lại</button>
+            <button class="btn ovic-over-right-section__foot-btn btn-cancel" (click)="closeForm()"><i
+                    class="fa fa-ban"></i>Hủy</button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- DIALOG THÊM / SỬA MÔN HỌC -->
+<p-dialog [(visible)]="hienDialogMonHoc" [modal]="true" [style]="{width: '560px'}" uppento="body"
+    [header]="monDangSua ? 'Cập nhật môn học' : 'Thêm mới môn học'" [draggable]="false" [resizable]="false">
+    <div class="ovic-vertical__inputs" style="line-height: 1.5;">
+        <form [formGroup]="formMonHoc">
+            <div class="row form-row form-row-flex-row">
+                <div class="col-5 ">
+                    <label class="form-label fw-semibold">Mã môn:<span class="ovic-mark">*</span></label>
+                    <input pInputText class="ovic-input-field w-100" formControlName="ma_mon" placeholder="INT101">
+                </div>
+                <div class="col-7">
+                    <label class="form-label fw-semibold">Tên môn:<span class="ovic-mark">*</span></label>
+                    <input pInputText class="ovic-input-field w-100" formControlName="ten_mon"
+                        placeholder="Cơ sở dữ liệu">
+                </div>
+            </div>
+            <div class="row mb-2 form-row form-row-flex-row">
+                <div class="col-4 ">
+                    <label class="form-label fw-semibold">Học kỳ:<span class="ovic-mark">*</span></label>
+                    <p-inputNumber formControlName="hocky" [min]="1" [max]="12" styleClass="w-100"></p-inputNumber>
+                </div>
+                <div class="col-4 ">
+                    <label class="form-label fw-semibold">Tổng TC:<span class="ovic-mark">*</span></label>
+                    <p-inputNumber formControlName="sotinchi" [min]="0" styleClass="w-100"></p-inputNumber>
+                </div>
+                <div class="col-4 ">
+                    <label class="form-label fw-semibold">TC Thực hành:<span class="ovic-mark">*</span></label>
+                    <p-inputNumber formControlName="sotinchi_thuchanh" [min]="0" styleClass="w-100"></p-inputNumber>
+                </div>
+            </div>
+            <div class="row mb-2 form-row form-row-flex-row">
+                <div class="col-12 ">
+                    <label class="form-label fw-semibold">Đơn vị:<span class="ovic-mark">*</span></label>
+                    <input pInputText class="ovic-input-field w-100" formControlName="donvi" placeholder="Khoa CNTT">
+                </div>
+            </div>
+            <div class="row mb-2 form-row form-row-flex-row">
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Khối kiến thức:<span class="ovic-mark">*</span></label>
+                    <p-select [options]="khoiKienThucOptions" formControlName="khoikienthuc" optionLabel="label"
+                        optionValue="value" placeholder="Chọn khối kiến thức" styleClass="w-100"
+                        appendTo="body"></p-select>
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Loại môn:<span class="ovic-mark">*</span></label>
+                    <p-select [options]="loaiMonOptions" formControlName="loai_mon" optionLabel="label"
+                        optionValue="value" placeholder="Chọn loại môn" [filter]="true" filterBy="label"
+                        styleClass="w-100" appendTo="body"></p-select>
+                </div>
+            </div>
+            <div class="mb-2 p-2 bg-light border rounded" *ngIf="monHocDuTinh as mon">
+                <div><strong>Loại môn:</strong> {{ tenLoaiMon(mon.loai_mon) }}</div>
+                <div class="text-secondary small">Hệ số áp dụng theo loại môn đã chọn.</div>
+                <div class="text-secondary small">{{ moTaHeSoApDung(mon) }}</div>
+                <div class="mt-1">
+                    <strong>Dự tính:</strong>
+                    N_TCHP {{ mon.n_tchp }} × Đơn giá {{ mon.dongia_ap_dung | number:'1.0-0' }}
+                    × HS lớp {{ mon.heso_lhp_ap_dung }} × HS trượt giá {{ mon.heso_truotgia_ap_dung }} =
+                    <span class="text-success fw-bold">{{ mon.thanh_tien | number:'1.0-0' }} VNĐ</span>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+    <ng-template pTemplate="footer">
+        <button pButton pRipple type="button" label="Hủy" class="p-button-secondary p-button-sm"
+            (click)="hienDialogMonHoc = false"></button>
+        <button pButton pRipple type="button" label="Lưu môn học" class="p-button-primary p-button-sm"
+            (click)="luuMonHoc()" [disabled]="dangLuuMon"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- DIALOG IMPORT EXCEL -->
+<p-dialog [(visible)]="hienDialogImport" appendTo="body" [modal]="true" [style]="{width: '1024px'}"
+    header="Import môn học từ Excel">
+    <div class="mb-3">
+        <input #fileInput type="file" accept=".xlsx,.xls" hidden (change)="onChonFileExcel($event)">
+        <button pButton pRipple type="button" icon="pi pi-file-excel" label="Chọn tệp Excel"
+            class="p-button-outlined p-button-success" (click)="fileInput.click()"></button>
+        <span class="text-secondary ml-2" style="font-size: 13px;">{{ tenFileImport || 'Chưa chọn tệp' }}</span>
+    </div>
+    <div class="alert alert-info py-2 mb-2" style="font-size: 13px;">
+        Cột Loại môn nhận mã hoặc tên loại môn. Loại môn quyết định mã và giá trị hệ số áp dụng.
+    </div>
+    <div class="summary-bar mb-2" *ngIf="danhSachDongImport.length > 0">
+        <span>Tổng dòng: <strong>{{ danhSachDongImport.length }}</strong></span>
+        <span class="text-success">Hợp lệ: <strong>{{ soDongHopLe }}</strong></span>
+        <span class="text-danger">Lỗi: <strong>{{ soDongLoi }}</strong></span>
+        <span class="text-warning">Trùng: <strong>{{ soDongTrungMa }}</strong></span>
+    </div>
+    <div class="preview-table table-wrapper" *ngIf="danhSachDongImport.length > 0">
+        <p-table [value]="danhSachDongImport" responsiveLayout="scroll"
+            styleClass="tbl-danhSachUser ovic-ui-table table-border">
+            <ng-template pTemplate="header">
+                <tr>
+                    <!-- <th style="width: 50px;" class="text-center">Dòng</th> -->
+                    <th>Mã học phần</th>
+                    <th>Học phần</th>
+                    <th style="width: 55px;" class="text-center">TC</th>
+                    <th style="width: 55px;" class="text-center">TH</th>
+                    <th style="width: 220px;">Khối kiến thức</th>
+                    <th style="width: 250px;">Loại môn</th>
+                    <th style="width: 260px;">Hệ số TCHP hiện hành</th>
+                    <th style="width: 75px;" class="text-center">N_TCHP</th>
+                    <th style="width: 100px;" class="text-center">Trạng thái</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row>
+                <tr [ngClass]="!row.hop_le ? 'invalid-row' : ''">
+                    <!-- <td class="text-center">{{ row.so_dong }}</td> -->
+                    <td><strong>{{ row.du_lieu.ma_mon }}</strong></td>
+                    <td>{{ row.du_lieu.ten_mon }}</td>
+                    <td class="text-center">{{ row.du_lieu.sotinchi }}</td>
+                    <td class="text-center">{{ row.du_lieu.sotinchi_thuchanh }}</td>
+                    <td>
+                        <p-select [options]="khoiKienThucOptions" [ngModel]="row.du_lieu.khoikienthuc"
+                            (ngModelChange)="thayDoiKhoiKienThucPreview(row, $event)" optionLabel="label"
+                            optionValue="value" appendTo="body" styleClass="w-100"></p-select>
+                    </td>
+                    <td>
+                        <p-select [options]="loaiMonOptions" [ngModel]="row.du_lieu.loai_mon"
+                            (ngModelChange)="thayDoiLoaiMonPreview(row, $event)" optionLabel="label" optionValue="value"
+                            [filter]="true" filterBy="label" placeholder="Chọn loại môn" appendTo="body"
+                            styleClass="w-100" [disabled]="row.da_luu || dangLuuImport "></p-select>
+                    </td>
+                    <td style="font-size: 12px;">{{ moTaMaHeSo(row.doi_chieu.ma_heso_goi_y, row.du_lieu.loai_mon) }}
+                    </td>
+                    <td class="text-center fw-bold text-primary">{{ row.tinh_phi?.n_tchp ?? '-' }}</td>
+                    <td class="text-center">
+                        <span
+                            [ngClass]="row.da_luu ? 'badge bg-primary' : (row.hop_le ? 'badge bg-success' : 'badge bg-danger')"
+                            [pTooltip]="row.danh_sach_loi.join('; ')">
+                            {{ row.da_luu ? 'Đã lưu' : (row.hop_le ? 'Hợp lệ' : 'Lỗi') }}
+                        </span>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple type="button" label="Đóng" class="p-button-secondary p-button-sm"
+            (click)="dongDialogImport()"></button>
+        <button pButton pRipple type="button" label="Xác nhận lưu" class="p-button-primary p-button-sm"
+            (click)="xacNhanImport()" [disabled]="soDongHopLe === 0 || dangLuuImport "></button>
+    </ng-template>
+</p-dialog>
+
+
+
+<!-- -------------------Sao chep-------------------------- -->
+<p-dialog [(visible)]="visibleViewFormSaochep" appendTo="body" [modal]="true" [style]="{width: '720px'}"
+    [breakpoints]="{'960px': '80vw', '640px': '96vw'}" [draggable]="false" [resizable]="false"
+    [closeOnEscape]="true" styleClass="hocphi-copy-dialog" header="Sao chép dữ liệu học phí CTĐT"
+    (visibleChange)="!$event && dongDialogSaochep()">
+    <div class="hp-copy">
+        <p class="hp-copy__lead">
+            Chỉ thay thế hệ số và danh sách môn học của chương trình nhận. Mã, tên, ngành, khóa, hệ đào tạo và năm học giữ nguyên.
+        </p>
+
+        <div class="hp-copy__body">
+            <section class="hp-copy__panel" aria-labelledby="hp-copy-source-title">
+                <div class="hp-copy__panel-head">
+                    <div>
+                        <h3 id="hp-copy-source-title">Chọn chương trình nguồn</h3>
+                        <p>Chọn năm học, sau đó chọn chương trình cần lấy hệ số và môn học.</p>
+                    </div>
+                    <span class="hp-copy__badge">Bắt buộc</span>
+                </div>
+
+                <div class="hp-copy__form-grid">
+                    <div class="hp-copy__field">
+                        <label for="hp-copy-year">Năm học</label>
+                        <p-select inputId="hp-copy-year" [options]="listYearBySaochep" optionLabel="nam_hoc"
+                            optionValue="nam_hoc" [ngModel]="namHocSaoChep" [disabled]="dangTaiNamHocSaoChep"
+                            placeholder="Chọn năm học" [filter]="true" filterBy="nam_hoc" [showClear]="false"
+                            (onChange)="onchangeDrpNamhoc($event)" appendTo="body" styleClass="w-100"></p-select>
+                    </div>
+                    <div class="hp-copy__field">
+                        <label for="hp-copy-program">Chương trình đào tạo</label>
+                        <p-select inputId="hp-copy-program" [options]="listctdtBySaochep" optionLabel="_title"
+                            optionValue="id" [ngModel]="ctdtNguonId" placeholder="Chọn chương trình đào tạo nguồn"
+                            [filter]="true" filterBy="_title" [showClear]="false"
+                            [disabled]="!namHocSaoChep || dangTaiNguonSaoChep"
+                            (onChange)="onchangeDrpCTDt($event)" appendTo="body" styleClass="w-100"></p-select>
+                    </div>
+                </div>
+
+                <div class="hp-copy__result" *ngIf="objectFilter as nguon; else hpCopyWaiting">
+                    <div class="hp-copy__result-main">
+                        <i class="pi pi-check-circle" aria-hidden="true"></i>
+                        <div>
+                            <strong>{{ nguon.ctdt_select.title }}</strong>
+                            <small>{{ nguon.ctdt_select.code }} · Năm học {{ nguon.ctdt_select.nam_hoc }}</small>
+                        </div>
+                    </div>
+                    <dl class="hp-copy__metrics">
+                        <div>
+                            <dt>Cấu hình hệ số</dt>
+                            <dd>{{ nguon.ctdt_heso.length }}</dd>
+                        </div>
+                        <div>
+                            <dt>Học phần</dt>
+                            <dd>{{ nguon.ctdt_monhoc.length }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                <ng-template #hpCopyWaiting>
+                    <div class="hp-copy__waiting" role="status">
+                        <i class="pi" [ngClass]="dangTaiNguonSaoChep ? 'pi-spin pi-spinner' : 'pi-info-circle'"
+                            aria-hidden="true"></i>
+                        {{ dangTaiNguonSaoChep ? 'Đang tải dữ liệu nguồn...' : 'Chưa chọn chương trình nguồn.' }}
+                    </div>
+                </ng-template>
+                <p class="hp-copy__helper" role="status"
+                    *ngIf="objectFilter && !canXacNhanSaoChep && !dangTaiNguonSaoChep && !dangTaiNamHocSaoChep">
+                    <i class="pi pi-info-circle" aria-hidden="true"></i>{{ lyDoKhongTheXacNhanSaoChep }}
+                </p>
+            </section>
+
+            <div class="hp-copy__flow" aria-hidden="true">
+                <span></span><i class="pi pi-arrow-down"></i><strong>sao chép vào</strong><span></span>
+            </div>
+
+            <section class="hp-copy__panel hp-copy__panel--target" aria-labelledby="hp-copy-target-title">
+                <div class="hp-copy__panel-head">
+                    <div>
+                        <h3 id="hp-copy-target-title">Chương trình nhận dữ liệu</h3>
+                        <p>Thông tin chung của chương trình này không thay đổi.</p>
+                    </div>
+                    <span class="hp-copy__badge hp-copy__badge--muted">Cố định</span>
+                </div>
+                <div class="hp-copy__target">
+                    <div class="hp-copy__target-main">
+                        <strong>{{ ctdtSaochep?.title || 'Chưa xác định' }}</strong>
+                        <small>
+                            Khóa {{ ctdtSaochep?.khoa || '-' }} · {{ ctdtSaochep?.he_daotao || 'Chưa gán hệ' }} · Năm học
+                            {{ ctdtSaochep?.nam_hoc || '-' }}
+                        </small>
+                    </div>
+                    <span class="hp-copy__code">{{ ctdtSaochep?.code || '-' }}</span>
+                </div>
+            </section>
+
+            <div class="hp-copy__notice">
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                <span><strong>Lưu ý:</strong> khi chức năng lưu được kết nối, hệ số và môn học hiện có ở chương trình nhận
+                    sẽ bị thay thế.</span>
+            </div>
+            <div class="hp-copy__confirm">
+                <p-checkbox inputId="hp-copy-confirm" [(ngModel)]="daXacNhanSaoChep" [binary]="true"
+                    ariaLabelledBy="hp-copy-confirm-label"></p-checkbox>
+                <label for="hp-copy-confirm" id="hp-copy-confirm-label">
+                    <strong>Tôi đã kiểm tra đúng chương trình nguồn và nơi nhận</strong>
+                    <small>Tôi hiểu dữ liệu hệ số và môn học hiện có ở nơi nhận sẽ bị thay thế khi chức năng lưu được kết nối.</small>
+                </label>
+            </div>
+            <p class="hp-copy__error" *ngIf="loiSaoChep" role="alert">
+                <i class="pi pi-times-circle" aria-hidden="true"></i>{{ loiSaoChep }}
+            </p>
+        </div>
+
+    </div>
+    <ng-template pTemplate="footer">
+        <div class="hp-copy__footer">
+            <span class="hp-copy__footer-note">
+                <i class="pi pi-eye" aria-hidden="true"></i>
+                Chỉ xem trước · chưa sao chép hoặc lưu dữ liệu
+            </span>
+            <div class="hp-copy__actions">
+                <button pButton pRipple type="button" label="Thoát" class="p-button-text p-button-secondary p-button-sm"
+                    (click)="dongDialogSaochep()"></button>
+                <button pButton pRipple type="button" label="Xác nhận sao chép"
+                    class="p-button-primary p-button-sm" (click)="btnLuuSaoChep()"
+                    [disabled]="!daXacNhanSaoChep || !canXacNhanSaoChep"></button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>

@@ -11,7 +11,7 @@ import { User } from '@core/models/user';
 import { CoursePlanActivitiesService } from '@modules/shared/services/course-plan-activities.service';
 import { HoidongThamdinhMonhocService } from '@modules/shared/services/hoidong-thamdinh-monhoc.service';
 import { HoidongThamdinhService } from '@modules/shared/services/hoidong-thamdinh.service';
-import { ROUTERS } from '@modules/shared/utils/syscat';
+import { CHUAN_DAU_RA, ROUTERS } from '@modules/shared/utils/syscat';
 import { key_server } from '@env';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
@@ -30,7 +30,7 @@ import { NotificationService as IctuNotificationService } from '@core-new/servic
 import { AuthService } from '@core/services/auth.service';
 import { DonVi } from '@modules/shared/models/don-vi';
 import { Ctdt } from '@modules/shared/models/ctdt';
-import { ElnKhoaHoc } from '@modules/shared/models/elng-khoa-hoc';
+import { ElnKhoaHoc, getExamFormat } from '@modules/shared/models/elng-khoa-hoc';
 import { ElnChuyenMuc } from '@modules/shared/models/Elng';
 import { ConditionOption } from '@modules/shared/models/condition-option';
 import { CtdtService } from '@modules/shared/services/ctdt.service';
@@ -106,6 +106,17 @@ export class CourseManagementComponent {
     readonly canDelete: boolean;
     readonly canDownload: boolean;
     private requestId = 0;
+    private readonly examFormats = getExamFormat();
+
+    courseExamLabel(course: CourseRow): string {
+        const params = course.params;
+        return this.examFormats.find(format => params?.exam_type
+            ? format.id === params.exam_type : format.key === params?.exam_format)?.label ?? '';
+    }
+
+    courseOutcomeLabel(course: CourseRow): string {
+        return CHUAN_DAU_RA.find(outcome => outcome.id === course.params?.cdr)?.label ?? '';
+    }
 
     constructor() {
         const routePath = this.router.url.replace(/^\/admin\//, '').split('?')[0].replace(/\/+$/, '');
@@ -194,13 +205,13 @@ export class CourseManagementComponent {
         };
         forkJoin({
             categories: this.donViService.getDonviByPageNew(category),
-            programmes: this.ctdtService.getCtdtByPageNew(programme),
-            departments: this.chuyenMucService.getChuyemucByPageNew(department)
+            programmes: this.isLecturer ? of(null) : this.ctdtService.getCtdtByPageNew(programme),
+            departments: this.isLecturer ? of(null) : this.chuyenMucService.getChuyemucByPageNew(department)
         }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: response => {
                 this.categories.set(response.categories.data || []);
-                this.programmes.set(response.programmes.data || []);
-                this.departments.set(response.departments.data || []);
+                this.programmes.set(response.programmes?.data || []);
+                this.departments.set(response.departments?.data || []);
                 this.filterState.set('success');
             },
             error: () => {

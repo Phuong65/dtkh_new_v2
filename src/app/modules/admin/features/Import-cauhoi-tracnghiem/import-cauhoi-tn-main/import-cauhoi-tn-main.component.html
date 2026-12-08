@@ -18,7 +18,7 @@
             </div>
         </div>
         <div class="list-course-layout">
-            <mat-selection-list (selectionChange)="onSelectCourse($event)" [multiple]="false" class="selection-list-mat"
+            <mat-selection-list (selectionChange)="onSelectCourse($event)" [multiple]="false" [hideSingleSelectionIndicator]="true" class="selection-list-mat"
                 #courses>
                 <mat-list-option [selected]="courseSelected && courseSelected.id === course.id ? true: false"
                     *ngFor="let course of dmKhoahoc " [value]="course">

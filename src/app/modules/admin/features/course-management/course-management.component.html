@@ -1,4 +1,4 @@
-<section class="admin-section--table ictu-admin-page course-management-page" aria-labelledby="course-management-title">
+<section class="admin-section--table ictu-admin-page course-management-page" [class.course-management-page--lecturer]="isLecturer">
     @if (downloadingCourseId() !== null) {
     <app-loading-progress [heading]="downloadMessage() || 'Đang tải tài liệu giảng dạy...'"
         backdropFilter="blur(2px)"></app-loading-progress>
@@ -20,7 +20,7 @@
                 <label class="course-management-search-input">
                     <span class="content-sr-only">Tìm học phần</span>
                     <input pInputText type="search" [ngModel]="searchValue()" (ngModelChange)="searchValue.set($event)"
-                        (keydown.enter)="onSearch()" placeholder="Tìm theo tên học phần"
+                        (keydown.enter)="onSearch()" [placeholder]="isLecturer ? 'Nhập tên rồi nhấn enter' : 'Tìm theo tên học phần'"
                         aria-label="Tìm theo tên học phần">
                 </label>
                 @if (showCategoryFilter) {
@@ -44,6 +44,41 @@
 
         <div class="admin-wrap-table__body ictu-admin-table-shell__body">
             <div class="ictu-admin-table-scroll course-management-table-scroll">
+                @if (isLecturer) {
+                <table class="tbl admin-table course-management-table course-management-legacy-table">
+                    <caption class="content-sr-only">Danh sách môn học của giảng viên</caption>
+                    <thead><tr>
+                        <th class="text-center">TT</th>
+                        <th>Tên môn học</th>
+                        <th>Mã môn</th>
+                        <th class="text-center">Khoa quản lý</th>
+                        <th class="text-center">Yêu cầu CDR</th>
+                    </tr></thead>
+                    <tbody>
+                        @for (course of table.data(); track course.id; let index = $index) {
+                        <tr>
+                            <td class="text-center">{{ table.paginator.startIndex() + index }}</td>
+                            <td>
+                                <a class="course-management-title" [routerLink]="['/hoc-phan']"
+                                    [queryParams]="{ code: course.id, returnUrl: courseListReturnUrl }">{{ course.title || 'Chưa đặt tên' }}</a>
+                                <div class="course-management-subtitle">{{ course.teacherName }}
+                                    @if (course.params?.sotinchi && courseExamLabel(course)) {
+                                    - TC: {{ course.params?.sotinchi }} - {{ courseExamLabel(course) }}
+                                    }
+                                </div>
+                            </td>
+                            <td>{{ course.maso || '' }}</td>
+                            <td class="text-center" [pTooltip]="categoryName(course.category_ids)"
+                                [attr.aria-label]="'Khoa quản lý: ' + categoryName(course.category_ids)"
+                                tooltipPosition="top" appendTo="body">{{ categorySymbol(course.category_ids) }}</td>
+                            <td class="text-center">{{ courseOutcomeLabel(course) }}</td>
+                        </tr>
+                        } @empty {
+                        <tr><td colspan="5" class="course-management-empty">Không có môn học phù hợp.</td></tr>
+                        }
+                    </tbody>
+                </table>
+                } @else {
                 <table class="tbl admin-table course-management-table">
                     <caption class="content-sr-only">Danh sách học phần đã gắn chương trình đào tạo</caption>
                     <thead>
@@ -112,6 +147,7 @@
                         }
                     </tbody>
                 </table>
+                }
             </div>
         </div>
         <footer class="admin-wrap-table__foot course-management-footer">

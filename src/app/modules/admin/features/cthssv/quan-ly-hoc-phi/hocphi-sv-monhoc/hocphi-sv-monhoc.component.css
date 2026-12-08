@@ -1,0 +1,66 @@
+:host {
+    display: block;
+    min-width: 0;
+    padding-top: 12px;
+    --student-line: #d8e1ec;
+    --student-soft: #f8fafc;
+    --student-danger: #9b1c1c;
+    --student-danger-soft: #fff5f5;
+}
+.student-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--student-line);
+    border-radius: 6px;
+    background: var(--student-soft);
+}
+.student-table-header h3 { margin: 0; font-size: 16px; font-weight: 700; color: #243447; }
+.student-table-actions { display: flex; align-items: center; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; min-width: 0; overflow-x: auto; padding-bottom: 2px; }
+.student-table-actions .p-button { flex: 0 0 auto; white-space: nowrap; }
+.student-search { display: flex; flex: 0 1 280px; align-items: center; gap: 7px; min-width: 220px; padding: 0 9px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; }
+.student-search i { color: #64748b; }
+.student-search input { width: 100%; border: 0; outline: 0; box-shadow: none; }
+.student-table-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 8px 10px; border-top: 1px solid var(--student-line); color: #475569; }
+.student-table-footer .p-paginator { padding: 0; border: 0; background: transparent; }
+.student-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--student-line); }
+.student-detail-head h3 { margin: 0 0 3px; font-size: 18px; color: #243447; }
+.student-detail-head p { margin: 0; color: #64748b; }
+.student-detail-head p span { margin-left: 8px; font-weight: 700; color: #2563a9; }
+.student-detail-avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #e8f1fb; color: #2563a9; font-size: 18px; font-weight: 700; }
+::ng-deep .student-tuition-sidebar {
+    --student-line: #d8e1ec;
+    --student-soft: #f8fafc;
+    --student-danger: #9b1c1c;
+    --student-danger-soft: #fff5f5;
+}
+.student-detail-body { height: calc(100vh - 58px); overflow: auto; padding: 18px; }
+.student-tuition-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-bottom: 16px; overflow: hidden; border: 1px solid var(--student-line); border-radius: 6px; background: var(--student-line); }
+.student-tuition-summary__item { display: grid; gap: 4px; padding: 12px 14px; background: #fff;line-height: 1; }
+.student-tuition-summary__item span { color: #64748b; font-size: 12px; }
+.student-tuition-summary__item strong { color: #243447; font-size: 16px;margin-top: 4px; }
+::ng-deep .semester-course-table .semester-header-row > td { padding: 9px 12px; border-color: #d8e1ec; background: #e8f1fb; color: #243447; }
+::ng-deep .semester-course-table .semester-header-row span { margin-left: 8px; color: #64748b; font-size: 12px; }
+::ng-deep .semester-course-table .semester-total-row > td { border-top: 1px solid #d8e1ec; background: #f8fafc; color: #334155; }
+.delete-confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--student-danger);
+    border-radius: 6px;
+    background: var(--student-danger-soft);
+}
+.delete-confirm p { flex: 1 1 100%; margin: 0; color: var(--student-danger); }
+@media (max-width: 640px) {
+    .student-tuition-summary { grid-template-columns: 1fr; }
+    .student-table-header, .student-table-footer { align-items: flex-start; flex-direction: column; }
+    .student-table-actions { width: 100%; justify-content: flex-start; }
+    .student-search { width: auto; }
+    .student-table-footer .p-paginator { width: 100%; }
+}

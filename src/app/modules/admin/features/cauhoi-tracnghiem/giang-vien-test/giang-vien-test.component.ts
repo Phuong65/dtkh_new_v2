@@ -1,4 +1,4 @@
-import { Component , OnInit } from '@angular/core';
+import { ChangeDetectorRef , Component , OnDestroy , OnInit } from '@angular/core';
 import { ElnKhoaHoc , EXAMFORMAT } from '@shared/models/elng-khoa-hoc';
 import { CoursePlanActivities } from '@shared/models/course-plan-activities';
 import { ElnKhoaHocService } from '@shared/services/elearning-khoa-hoc.service';
@@ -10,7 +10,7 @@ import { CoursePlanActivitiesService } from '@shared/services/course-plan-activi
 import { ConfigsService } from '@shared/services/configs.service';
 import { ConditionOption } from '@shared/models/condition-option';
 import { IctuPaginator , IctuQueryParams , OvicConditionParam , OvicQueryCondition } from '@core/models/dto';
-import { forkJoin , mergeMap , Observable , of , switchMap } from 'rxjs';
+import { EMPTY , catchError , finalize , forkJoin , from , mergeMap , Observable , of , Subject , Subscription , switchMap , takeUntil } from 'rxjs';
 import { MatListModule , MatSelectionListChange } from '@angular/material/list';
 import { CourseTesters } from '@shared/models/course-testers';
 import { CourseTestersService } from '@shared/services/course-testers.service';
@@ -27,21 +27,23 @@ import { FormsModule , ReactiveFormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { ButtonModule } from 'primeng/button';
-import { CourseTesterResultsService } from "@shared/services/course-tester-results.service";
-import { CourseTesterResults } from "@shared/models/course-tester-results";
+import { RippleModule } from 'primeng/ripple';
+import { CourseTesterResultsService } from '@shared/services/course-tester-results.service';
+import { CourseTesterResults } from '@shared/models/course-tester-results';
 import { arrayShuffle } from '@modules/admin/features/cauhoi-tracnghiem/models/bank-questions';
 
 interface CourseTestersExtend extends CourseTesters {
 	coursePlanActivities : CoursePlanActivities;
 }
 
-interface TeacherTestInfo extends ElnKhoaHoc {
+interface TeacherTestInfo extends Pick<ElnKhoaHoc , 'id' | 'title' | 'maso' | 'av'> {
 	courseTesters : CourseTestersExtend[];
-	userCreatorPlan : User,
+	userCreatorPlan : User;
 	subInfo : string;
+	metadataMissing : boolean;
 }
 
-type BlockState = 'loading' | 'success' | 'error' | 'onwaiting' | 'empty';
+type BlockState = 'loading' | 'success' | 'empty' | 'error' | 'onwaiting';
 
 interface SubjectSection {
 	data : TeacherTestInfo[];
@@ -50,91 +52,79 @@ interface SubjectSection {
 }
 
 interface GridSection {
-	data : GridSectionCell[],
+	data : GridSectionCell[];
 	state : BlockState;
 }
 
 interface GridSectionCell {
-	sessions : CourseTesterSession[],
-	newSession : Partial<CourseTesterSession>,
+	sessions : CourseTesterSession[];
+	newSession : Partial<CourseTesterSession>;
 	courseTester : CourseTestersExtend;
-	passed : boolean, // test verify when user's best result reached the requirement
-	verify : boolean, // all cdr status eqa 1
-	canDo : boolean, // you can do when your tried under totalAttempts
+	passed : boolean;
+	verify : boolean;
+	canDo : boolean;
+	pendingCdr : number;
+	blockedReason : string;
 	report : {
-		know : number,
-		understand : number,
-		apply : number,
-		analysis : number,
+		know : number;
+		understand : number;
+		apply : number;
+		analysis : number;
 		totalQuestions : number;
 		numberOfTestedQuestion : number;
 		numberOfPendingQuestion : number;
-		totalAttempts : number,
-		tried : number,
+		tried : number;
 		bestResult : number;
-		requirement : number,
-	}
-	listCdr : CoursePlanActivities[]
-	questions : CourseQuestions[]
+		requirement : number;
+	};
+	listCdr : CoursePlanActivities[];
+	questions : CourseQuestions[];
 }
 
 interface ReviewTestSession {
-	displayModal : boolean,
-	cell : GridSectionCell,
-	session : CourseTesterSession,
+	displayModal : boolean;
+	cell : GridSectionCell;
+	session : CourseTesterSession;
 }
 
 interface LectureCheckTestDto {
-	courseTesters : CourseTesters[],
-	courses : ElnKhoaHoc[],
-	coursePlanActivities : CoursePlanActivities[],
-	users : User[]
+	courseTesters : CourseTesters[];
+	courses : ElnKhoaHoc[];
+	coursePlanActivities : CoursePlanActivities[];
+	users : User[];
 }
 
-/** Thống kê kết quả test của tuần
- * @prop {CourseQuestions[]} totalQuestions - Tổng số câu hỏi ( Chỉ tính câu có phương án trả lời, không tính câu dẫn)
- * @prop {CourseQuestions[]} answeredQuestions - Những câu hỏi người dùng đã từng trả lời
- * @prop {CourseQuestions[]} passedQuestions - Những câu hỏi đã trả lời đúng hoặc đã được duyệt
- * @prop {CourseQuestions[]} testQuestions - Những câu hỏi yêu cầu test ( Gồm những câu hỏi gv chưa test hoặc đã test nhưng trả lời sai)
- * @prop {number[]} testedQuestionIDs - Danh sach id những câu hỏi GV đã từng test
- * */
 interface SessionTestReport {
 	totalQuestions : CourseQuestions[];
 	answeredQuestions : CourseQuestions[];
 	passedQuestions : CourseQuestions[];
 	needTestQuestions : CourseQuestions[];
-	testedQuestionIDs : number[],
 }
 
 @Component( {
 	standalone  : true ,
-	imports     : [ CommonModule , ReactiveFormsModule , FormsModule , DialogModule , ProgressBarModule , MatListModule , ButtonModule ] ,
+	imports     : [ CommonModule , ReactiveFormsModule , FormsModule , DialogModule , ProgressBarModule , MatListModule , ButtonModule , RippleModule ] ,
 	selector    : 'app-giang-vien-test' ,
 	templateUrl : './giang-vien-test.component.html' ,
 	styleUrls   : [ './giang-vien-test.component.css' ]
 } )
-export class GiangVienTestComponent implements OnInit {
+export class GiangVienTestComponent implements OnInit , OnDestroy {
 
-	menu : SubjectSection = {
-		data     : [] ,
-		selected : null ,
-		state    : 'loading'
-	};
+	menu : SubjectSection = { data : [] , selected : null , state : 'loading' };
 
-	grid : GridSection = {
-		data  : [] ,
-		state : 'onwaiting'
-	};
+	grid : GridSection = { data : [] , state : 'onwaiting' };
 
-	timeForTest : TimeForTest;
+	timeForTest : TimeForTest = { MONKHAC : {} , PASSED : 100 , TIENGANH : {} };
 
 	loading : boolean = false;
 
-	review : ReviewTestSession = {
-		displayModal : false ,
-		cell         : null ,
-		session      : null
-	};
+	review : ReviewTestSession = { displayModal : false , cell : null , session : null };
+
+	private readonly onDestroy$ : Subject<void> = new Subject<void>();
+
+	private menuRequest : Subscription;
+
+	private gridRequest : Subscription;
 
 	constructor (
 		private elnKhoaHocService : ElnKhoaHocService ,
@@ -146,6 +136,7 @@ export class GiangVienTestComponent implements OnInit {
 		private configsService : ConfigsService ,
 		private courseQuestionsService : CourseQuestionsService ,
 		private courseTestersService : CourseTestersService ,
+		private cdr : ChangeDetectorRef ,
 		private courseTesterSessionService : CourseTesterSessionService ,
 		private courseTesterResultsService : CourseTesterResultsService
 	) {
@@ -155,43 +146,54 @@ export class GiangVienTestComponent implements OnInit {
 		this.loadMenu();
 	}
 
+	ngOnDestroy () : void {
+		this.onDestroy$.next();
+		this.onDestroy$.complete();
+	}
+
 	private loadMenu () : void {
-		this.menu.state = 'loading';
-		this.courseTestersService.receiveAssignedTest( this.auth.user.id ).pipe(
-			mergeMap( ( courses : CourseTesters[] ) : Observable<LectureCheckTestDto> => this.loadCourseFromCourseTester( courses ) ) ,
-			mergeMap( ( response : LectureCheckTestDto ) : Observable<LectureCheckTestDto> => this.loadAssignedTeachersFromCourses( response ) )
-		).subscribe( {
-			next  : ( { courseTesters , courses , coursePlanActivities , users } : LectureCheckTestDto ) : void => {
-				this.menu.data  = courses.map( ( f : ElnKhoaHoc ) : TeacherTestInfo => {
+		this.menuRequest?.unsubscribe();
+		this.gridRequest?.unsubscribe();
+		this.menu = { data : [] , selected : null , state : 'loading' };
+		this.grid = { data : [] , state : 'onwaiting' };
+		this.menuRequest = this.courseTestersService.receiveAssignedTest( this.auth.user.id ).pipe(
+			mergeMap( ( courseTesters : CourseTesters[] ) => this.loadCourseFromCourseTester( courseTesters || [] ) ) ,
+			mergeMap( ( response : LectureCheckTestDto ) => this.loadAssignedTeachersFromCourses( response ) ) ,
+			map( ( { courseTesters , courses , coursePlanActivities , users } : LectureCheckTestDto ) : TeacherTestInfo[] => {
+				const courseIds : number[] = [ ... new Set( courseTesters.map( tester => tester.course_id ).filter( id => Number.isInteger( id ) && id > 0 ) ) ];
+				return courseIds.map( ( courseId : number ) : TeacherTestInfo => {
+					const course : ElnKhoaHoc = courses.find( item => item.id === courseId );
+					const userCreatorPlan : User = users.find( user => user.id === course?.creator_plan_id );
 					let info : string = '';
-					if ( f.params ) {
-						const sotinchi : number    = f.params.sotinchi ? f.params.sotinchi : 0;
-						const sotinchi_th : number = f.params[ 'sotinchi_th' ] ? f.params[ 'sotinchi_th' ] : 0;
-						const index_m : number     = EXAMFORMAT.findIndex( ( { key } : { key : string } ) : boolean => key === f.params.exam_format );
-						let exam : string          = 'Chưa có thông tin';
-						if ( index_m !== -1 ) {
-							exam = EXAMFORMAT[ index_m ].label;
-						}
-						info = ' - TC: ' + sotinchi.toString().concat( '-' , sotinchi_th.toString( 10 ) , ' - ' , exam );
+					if ( course?.params ) {
+						const exam : string = EXAMFORMAT.find( item => item.key === course.params.exam_format )?.label || 'Chưa có thông tin';
+						info = ' - TC: ' + ( course.params.sotinchi || 0 ) + '-' + ( course.params.sotinchi_th || 0 ) + ' - ' + exam;
 					}
-					const filteredCourseTesters : CourseTestersExtend[] = courseTesters.filter( ( { course_id } : CourseTesters ) : boolean => course_id === f.id ).map( ( c : CourseTesters ) : CourseTestersExtend => {
-						return {
-							... c ,
-							coursePlanActivities : coursePlanActivities.find( ( _cpa : CoursePlanActivities ) : boolean => _cpa.id === c.course_plan_activity_id )
-						};
-					} );
-					const userCreatorPlan : User                        = users.find( ( _user : User ) : boolean => _user.id === f.creator_plan_id );
 					return {
-						... f ,
-						courseTesters : filteredCourseTesters ,
+						id : courseId ,
+						title : course?.title || 'Môn học #' + courseId ,
+						maso : course?.maso || 'Chưa có mã' ,
+						av : course?.av || 0 ,
+						metadataMissing : ! course ,
+						courseTesters : courseTesters.filter( tester => tester.course_id === courseId ).map( tester => ( {
+							... tester ,
+							coursePlanActivities : coursePlanActivities.find( activity => activity.id === tester.course_plan_activity_id )
+						} ) ) ,
 						userCreatorPlan ,
-						subInfo       : ( userCreatorPlan?.display_name || 'Chưa có giảng viên' ) + info
+						subInfo : course ? ( userCreatorPlan?.display_name || 'Chưa có giảng viên' ) + info : 'Thiếu thông tin môn học; vui lòng liên hệ quản trị viên'
 					};
 				} );
-				this.menu.state = 'success';
+			} ) ,
+			takeUntil( this.onDestroy$ )
+		).subscribe( {
+			next : ( courses : TeacherTestInfo[] ) : void => {
+				this.menu.data = courses;
+				this.menu.state = courses.length ? 'success' : 'empty';
+				this.cdr.markForCheck();
 			} ,
 			error : () : void => {
 				this.menu.state = 'error';
+				this.cdr.markForCheck();
 			}
 		} );
 	}
@@ -200,412 +202,274 @@ export class GiangVienTestComponent implements OnInit {
 		this.loadMenu();
 	}
 
-	private loadCourseFromCourseTester ( courses : CourseTesters[] ) : Observable<LectureCheckTestDto> {
-		if ( ! courses.length ) {
+	private loadCourseFromCourseTester ( courseTesters : CourseTesters[] ) : Observable<LectureCheckTestDto> {
+		courseTesters = courseTesters.filter( tester => tester && tester.user_id === this.auth.user.id && Number.isInteger( tester.id ) && tester.id > 0 && Number.isInteger( tester.course_id ) && tester.course_id > 0 );
+		if ( ! courseTesters.length ) {
 			return of( { courseTesters : [] , courses : [] , coursePlanActivities : [] , users : [] } );
 		}
-		const courseIds : number[]          = courses.map( ( c : CourseTesters ) : number => c.course_id );
 		const queryParams : IctuQueryParams = {
-			include    : [ ... new Set( courseIds ) ].join( ',' ) ,
-			include_by : 'id'
+			include : [ ... new Set( courseTesters.map( tester => tester.course_id ) ) ].join( ',' ) ,
+			include_by : 'id' ,
+			limit : -1 ,
+			paged : 1
 		};
-
-		const coursePlanActivityIds : number[]              = courses.map( ( c : CourseTesters ) : number => c.course_plan_activity_id );
-		const conditionsForPlanActivities : ConditionOption = {
+		const activityIds : number[] = [ ... new Set( courseTesters.map( tester => tester.course_plan_activity_id ).filter( id => Number.isInteger( id ) && id > 0 ) ) ];
+		const conditions : ConditionOption = {
 			condition : [] ,
-			set       : [
+			set : [
 				{ label : 'limit' , value : '-1' } ,
-				{ label : 'include' , value : [ ... new Set( coursePlanActivityIds ) ].join( ',' ) } ,
+				{ label : 'include' , value : activityIds.join( ',' ) } ,
 				{ label : 'include_by' , value : 'id' }
 			] ,
-			page      : null
+			page : null
 		};
-
-		return forkJoin<{
-			courseTesters : Observable<CourseTesters[]>,
-			courses : Observable<ElnKhoaHoc[]>,
-			coursePlanActivities : Observable<CoursePlanActivities[]>,
-			users : Observable<User[]>,
-		}>( {
-			courseTesters        : of( courses ) ,
-			courses              : this.elnKhoaHocService.get<ElnKhoaHoc>( [] , queryParams ).pipe( map( ( res : IctuPaginator<ElnKhoaHoc> ) : ElnKhoaHoc[] => res.data ) ) ,
-			coursePlanActivities : this.coursePlanActivitiesService.getCoursePlanActivitiesByPageNew( conditionsForPlanActivities ).pipe( map( ( res : { data : CoursePlanActivities[] } ) : CoursePlanActivities[] => res.data ) ) ,
-			users                : of( [] )
+		return forkJoin( {
+			courseTesters : of( courseTesters ) ,
+			courses : this.elnKhoaHocService.get<ElnKhoaHoc>( [] , queryParams ).pipe( map( ( response : IctuPaginator<ElnKhoaHoc> ) => response.data || [] ) ) ,
+			coursePlanActivities : activityIds.length ? this.coursePlanActivitiesService.getCoursePlanActivitiesByPageNew( conditions ).pipe( map( response => response.data || [] ) ) : of( [] ) ,
+			users : of( [] )
 		} );
 	}
 
 	private loadAssignedTeachersFromCourses ( preLoadedData : LectureCheckTestDto ) : Observable<LectureCheckTestDto> {
-		const teacher_ids : number[]              = preLoadedData.courses.map( ( { creator_plan_id } : ElnKhoaHoc ) : number => creator_plan_id );
-		const condition_teacher : ConditionOption = {
+		const teacherIds : number[] = [ ... new Set( preLoadedData.courses.map( course => course.creator_plan_id ).filter( id => Number.isInteger( id ) && id > 0 ) ) ];
+		const conditions : ConditionOption = {
 			condition : [] ,
-			set       : [
+			set : [
 				{ label : 'limit' , value : '-1' } ,
-				{ label : 'include' , value : [ ... new Set( teacher_ids ) ].join( ',' ) } ,
+				{ label : 'include' , value : teacherIds.join( ',' ) } ,
 				{ label : 'include_by' , value : 'id' }
 			] ,
-			page      : null
+			page : null
 		};
-		return teacher_ids.length ? this.userService.getUserByPageNew( condition_teacher ).pipe(
-			map( ( response : { data : User[] } ) : LectureCheckTestDto => ( { ... preLoadedData , users : response.data } ) )
+		return teacherIds.length ? this.userService.getUserByPageNew( conditions ).pipe(
+			map( response => ( { ... preLoadedData , users : response.data || [] } ) ) ,
+			catchError( () => {
+				this.notificationService.toastWarning( 'Không tải được thông tin giảng viên; danh sách phân công vẫn được hiển thị' );
+				return of( { ... preLoadedData , users : [] } );
+			} )
 		) : of( preLoadedData );
 	}
 
 	onSelectCourse ( event : MatSelectionListChange ) : void {
-		this.menu.selected = event.options[ 0 ].value;
+		this.menu.selected = event.options[ 0 ]?.value || null;
 		this.collectTestReports();
 	}
 
-	/**
-	 * Lấy toàn bộ những câu đã trả lời đúng từ trước
-	 * @param {CourseTestersExtend[]} courseTesters - Mảng các phiên đã được phân công( mỗi phiên là 1 tuần )
-	 * @return {CourseTesterResults[]} - Mảng các câu hỏi đã trả lời đúng ( đã trả lời trước đó và đươc máy chấm là đúng )
-	 * */
 	private getCorrectResults ( courseTesters : CourseTestersExtend[] ) : Observable<CourseTesterResults[]> {
 		if ( ! courseTesters.length ) {
 			return of( [] );
 		}
-		const conditions : OvicConditionParam[] = [ {
-			conditionName : 'result' ,
-			condition     : OvicQueryCondition.equal ,
-			value         : '1'
-		} ];
-		const queryParams : IctuQueryParams     = {
-			limit      : -1 ,
-			paged      : 1 ,
-			select     : 'id,result,course_tester_id,question_id' ,
+		const conditions : OvicConditionParam[] = [ { conditionName : 'result' , condition : OvicQueryCondition.equal , value : '1' } ];
+		const queryParams : IctuQueryParams = {
+			limit : -1 ,
+			paged : 1 ,
+			select : 'id,result,course_tester_id,question_id' ,
 			include_by : 'course_tester_id' ,
-			include    : courseTesters.map( ( t : CourseTestersExtend ) : number => t.id ).join( ',' ) ,
-			groupby    : 'question_id'
+			include : courseTesters.map( tester => tester.id ).join( ',' ) ,
+			groupby : 'question_id'
 		};
-		// get all correct answered from course testers;
 		return this.courseTesterResultsService.query<CourseTesterResults>( conditions , queryParams );
 	}
 
-	/**
-	 * Lấy toàn bộ ngân hàng câu hỏi của môn học
-	 * @param {number} courseID - Course ID
-	 * @return {CourseQuestions[]} - Mảng các câu hỏi của ngân hàng môn học
-	 * */
 	private getCourseQuestionsByCourseID ( courseID : number ) : Observable<CourseQuestions[]> {
 		const conditions : OvicConditionParam[] = [
 			{ conditionName : 'course_id' , condition : OvicQueryCondition.equal , value : courseID.toString() } ,
 			{ conditionName : 'reference' , condition : OvicQueryCondition.equal , value : 'course_plan_activities' , orWhere : 'and' } ,
 			{ conditionName : 'status' , condition : OvicQueryCondition.notEqual , value : '-3' , orWhere : 'and' }
 		];
-		const queryParams : IctuQueryParams     = {
-			limit  : -1 ,
-			paged  : 1 ,
-			select : 'id,cdr,group_id,question_type,reference_id,status,old_status'
-		};
-		return this.courseQuestionsService.query<CourseQuestions>( conditions , queryParams );
+		return this.courseQuestionsService.query<CourseQuestions>( conditions , {
+			limit : -1 , paged : 1 , select : 'id,cdr,group_id,question_type,reference_id,status,old_status'
+		} );
 	}
 
-	/**
-	 * get plan activities by CourseTesters
-	 * @param {CourseTestersExtend[]} courseTesters - Array of CourseTesters
-	 * @return {CoursePlanActivities[]} - Array of plan activities.
-	 * */
 	private getPlanActivitiesByIDs ( courseTesters : CourseTestersExtend[] ) : Observable<CoursePlanActivities[]> {
-		if ( ! courseTesters.length ) {
+		const parentIds : number[] = [ ... new Set( courseTesters.map( tester => tester.coursePlanActivities?.id ).filter( id => Number.isInteger( id ) && id > 0 ) ) ];
+		if ( ! parentIds.length ) {
 			return of( [] );
 		}
 		const conditions : OvicConditionParam[] = [
 			{ conditionName : 'type' , condition : OvicQueryCondition.equal , value : 'ACTIVITY_CDR' } ,
 			{ conditionName : 'status' , condition : OvicQueryCondition.notEqual , value : '-3' , orWhere : 'and' }
 		];
-		const queryParams : IctuQueryParams     = {
-			paged      : 1 ,
-			limit      : -1 ,
-			include    : [ ... new Set( courseTesters.map( ( t : CourseTestersExtend ) : number => t.coursePlanActivities.id ) ) ].join( ',' ) ,
-			include_by : 'parent_id' ,
-			select     : 'id,week,parent_id,course_id,kyhieu,ma_cdr,type,cdr_cauhoi'
-		};
-		return this.coursePlanActivitiesService.query<CoursePlanActivities>( conditions , queryParams );
+		return this.coursePlanActivitiesService.query<CoursePlanActivities>( conditions , {
+			limit : -1 , paged : 1 , include : parentIds.join( ',' ) , include_by : 'parent_id' ,
+			select : 'id,week,parent_id,course_id,kyhieu,ma_cdr,type,cdr_cauhoi'
+		} );
 	}
 
-	/**
-	 * get all CourseTesterSessions
-	 * @param {number} userID - User ID.
-	 * @param {number} courseID - Course ID
-	 * @return {CoursePlanActivities[]} - Array of plan activities.
-	 * */
 	private getCourseTesterSessions ( userID : number , courseID : number ) : Observable<CourseTesterSession[]> {
 		const conditions : OvicConditionParam[] = [
-			{ conditionName : 'user_id' , condition : OvicQueryCondition.equal , value : userID.toString( 10 ) } ,
+			{ conditionName : 'user_id' , condition : OvicQueryCondition.equal , value : userID.toString() } ,
 			{ conditionName : 'course_id' , condition : OvicQueryCondition.equal , value : courseID.toString() , orWhere : 'and' }
 		];
-		const queryParams : IctuQueryParams     = {
-			limit : -1 ,
-			paged : 1
-		};
-		return this.courseTesterSessionService.query<CourseTesterSession>( conditions , queryParams )
+		return this.courseTesterSessionService.query<CourseTesterSession>( conditions , { limit : -1 , paged : 1 } );
 	}
 
-	/**
-	 * get timeForTestConfig
-	 * @return {Configs} - timeForTestConfig Object.
-	 * */
 	private getTimeForTestConfig () : Observable<Configs> {
-		const conditions : OvicConditionParam[] = [
-			{ conditionName : 'config_key' , value : 'TIME_FOR_TEST' , condition : OvicQueryCondition.equal }
-		];
-		const queryParams : IctuQueryParams     = {
-			limit : 1 ,
-			paged : 1
+		const conditions : OvicConditionParam[] = [ { conditionName : 'config_key' , value : 'TIME_FOR_TEST' , condition : OvicQueryCondition.equal } ];
+		return this.configsService.query<Configs>( conditions , { limit : 1 , paged : 1 } ).pipe(
+			map( ( response : Configs[] ) : Configs => response?.[ 0 ] || null )
+		);
+	}
+
+	private isAnswerableQuestion ( question : CourseQuestions , av : number ) : boolean {
+		return question.group_id !== 0 || ( av !== 1 && av !== 4 && ! [ 'group-input' , 'group-radio' , 'grouping' , 'drag_drop' ].includes( question.question_type ) );
+	}
+
+	private isQuestionApproved ( question : CourseQuestions , questionsById : Map<number , CourseQuestions> ) : boolean {
+		const parent : CourseQuestions = questionsById.get( question.group_id );
+		return question.status === 1 || question.old_status === 1 || parent?.status === 1 || parent?.old_status === 1;
+	}
+
+	private buildSessionTestReport ( questions : CourseQuestions[] , sessions : CourseTesterSession[] , correctIds : Set<number> , av : number ) : SessionTestReport {
+		const questionsById : Map<number , CourseQuestions> = new Map( questions.map( question => [ question.id , question ] ) );
+		const testedIds : Set<number> = new Set();
+		sessions.filter( session => session.status === 1 ).forEach( session => {
+			( session.structure?.map || [] ).forEach( id => testedIds.add( id ) );
+		} );
+		const report : SessionTestReport = { totalQuestions : [] , answeredQuestions : [] , passedQuestions : [] , needTestQuestions : [] };
+		questions.forEach( question => {
+			if ( ! this.isAnswerableQuestion( question , av ) ) {
+				return;
+			}
+			report.totalQuestions.push( question );
+			if ( correctIds.has( question.id ) || this.isQuestionApproved( question , questionsById ) ) {
+				report.passedQuestions.push( question );
+				report.answeredQuestions.push( question );
+			}
+			else {
+				if ( testedIds.has( question.id ) ) {
+					report.answeredQuestions.push( question );
+				}
+				report.needTestQuestions.push( question );
+			}
+		} );
+		return report;
+	}
+
+	private expandSessionQuestions ( questions : CourseQuestions[] , needTestQuestions : CourseQuestions[] ) : CourseQuestions[] {
+		const questionsById : Map<number , CourseQuestions> = new Map( questions.map( question => [ question.id , question ] ) );
+		const ids : Set<number> = new Set();
+		// Màn hình làm bài yêu cầu trả lời mọi câu con trong map, kể cả grouping/drag_drop.
+		// Chỉ giữ các câu con cần test; câu cha cung cấp nội dung và phương án chung.
+		needTestQuestions.forEach( question => {
+			if ( question.group_id && questionsById.has( question.group_id ) ) {
+				ids.add( question.group_id );
+			}
+			ids.add( question.id );
+		} );
+		return [ ... ids ].map( id => questionsById.get( id ) );
+	}
+
+	private buildNextSession ( courseTester : CourseTestersExtend , sessions : CourseTesterSession[] , questions : CourseQuestions[] , needTestQuestions : CourseQuestions[] , av : number , userID : number ) : Partial<CourseTesterSession> {
+		const structure : CourseTesterSessionStructure = courseTesterSessionStructureCounter( needTestQuestions , av );
+		structure.map = arrayShuffle<number>( this.expandSessionQuestions( questions , needTestQuestions ).map( question => question.id ) );
+		return {
+			av , user_id : userID , course_tester_id : courseTester.id ,
+			course_plan_activity_id : courseTester.course_plan_activity_id , course_id : courseTester.course_id ,
+			total_questions : needTestQuestions.length , week : courseTester.week ,
+			round : sessions.reduce( ( maxRound , session ) => Math.max( maxRound , session.round || 0 ) , 0 ) + 1 ,
+			passing_score : 100 , passed : 0 , score : 0 , status : 0 , structure
 		};
-		return this.configsService.query<Configs>( conditions , queryParams ).pipe(
-			map( ( response : Configs[] ) : Configs => Array.isArray( response ) && response.length ? response[ 0 ] : null )
-		)
+	}
+
+	private isCourseTesterActive ( tester : CourseTesters , courseID : number , userID : number ) : boolean {
+		return !! tester && Number.isInteger( tester.id ) && tester.id > 0 && tester.status === 1 &&
+			tester.user_id === userID && tester.course_id === courseID &&
+			Number.isInteger( tester.course_plan_activity_id ) && tester.course_plan_activity_id > 0;
+	}
+
+	private buildGridCell ( courseTester : CourseTestersExtend , course : TeacherTestInfo , userID : number , allSessions : CourseTesterSession[] , allQuestions : CourseQuestions[] , activities : CoursePlanActivities[] , correctIds : Set<number> ) : GridSectionCell {
+		const sessions : CourseTesterSession[] = allSessions.filter( session => session.course_tester_id === courseTester.id && session.user_id === userID && session.course_id === course.id );
+		const listCdr : CoursePlanActivities[] = activities.filter( activity => activity.parent_id === courseTester.coursePlanActivities?.id && activity.type === 'ACTIVITY_CDR' );
+		const cdrIds : Set<number> = new Set( listCdr.map( activity => activity.id ) );
+		const questions : CourseQuestions[] = [ ... new Map( allQuestions.filter( question => cdrIds.has( question.reference_id ) ).map( question => [ question.id , question ] ) ).values() ];
+		const questionIds : Set<number> = new Set( questions.map( question => question.id ) );
+		const invalidQuestions : boolean = questions.some( question => ! Number.isInteger( question.id ) || question.id <= 0 || ( question.group_id !== 0 && ! questionIds.has( question.group_id ) ) );
+		const report : SessionTestReport = this.buildSessionTestReport( questions , sessions , correctIds , course.av );
+		const newSession : Partial<CourseTesterSession> = this.buildNextSession( courseTester , sessions , questions , report.needTestQuestions , course.av , userID );
+		const structure : CourseTesterSessionStructure = courseTesterSessionStructureCounter( report.totalQuestions , course.av );
+		const pendingCdr : number = listCdr.filter( cdr => cdr.cdr_cauhoi?.[ 'status' ] !== 1 ).length;
+		const verify : boolean = !! courseTester.coursePlanActivities && listCdr.length > 0 && pendingCdr === 0;
+		let blockedReason : string = '';
+		if ( course.metadataMissing ) {
+			blockedReason = 'Thiếu thông tin môn học';
+		}
+		else if ( ! courseTester.coursePlanActivities ) {
+			blockedReason = 'Thiếu kế hoạch bài học của phân công';
+		}
+		else if ( ! this.isCourseTesterActive( courseTester , course.id , userID ) ) {
+			blockedReason = courseTester.status === 2 ? 'Phân công kiểm thử đã đóng' : 'Phân công chưa mở hoặc không hợp lệ';
+		}
+		else if ( ! listCdr.length ) {
+			blockedReason = 'Chưa có chuẩn đầu ra cho bài học';
+		}
+		else if ( ! verify ) {
+			blockedReason = 'Có ' + pendingCdr + ' CĐR chưa đạt';
+		}
+		else if ( invalidQuestions ) {
+			blockedReason = 'Dữ liệu câu hỏi không hợp lệ hoặc thiếu câu cha';
+		}
+		else if ( ! report.totalQuestions.length ) {
+			blockedReason = 'Chưa có câu hỏi cần kiểm thử';
+		}
+		const passed : boolean = ! course.metadataMissing && ! invalidQuestions && report.totalQuestions.length > 0 && report.needTestQuestions.length === 0;
+		return {
+			questions , sessions , newSession , courseTester , listCdr , verify , passed , pendingCdr , blockedReason ,
+			canDo : ! blockedReason && ! passed && report.needTestQuestions.length > 0 && newSession.structure.map.length > 0 ,
+			report : {
+				bestResult : sessions.length ? Math.max( ... sessions.map( session => session.score || 0 ) ) : 0 ,
+				requirement : 100 , tried : sessions.filter( session => session.status > 0 ).length ,
+				totalQuestions : report.totalQuestions.length , numberOfTestedQuestion : report.answeredQuestions.length ,
+				numberOfPendingQuestion : report.needTestQuestions.length ,
+				analysis : structure.analysis , apply : structure.apply , understand : structure.understand , know : structure.know
+			}
+		};
 	}
 
 	collectTestReports () : void {
+		this.gridRequest?.unsubscribe();
+		this.grid.data = [];
+		const course : TeacherTestInfo = this.menu.selected;
+		if ( ! course ) {
+			this.grid.state = 'onwaiting';
+			return;
+		}
+		const courseTesters : CourseTestersExtend[] = course.courseTesters || [];
+		if ( ! courseTesters.length ) {
+			this.grid.state = 'empty';
+			return;
+		}
+		const userID : number = this.auth.user.id;
 		this.grid.state = 'loading';
-		// const cds : ConditionOption = {
-		// 	condition : [ { conditionName : 'config_key' , value : 'TIME_FOR_TEST' , condition : OvicQueryCondition.equal } ] ,
-		// 	set       : [] ,
-		// 	page      : '1'
-		// };
-		// const conditionsForCourseQuestions : ConditionOption = {
-		// 	condition : [
-		// 		{ conditionName : 'course_id' , condition : OvicQueryCondition.equal , value : this.menu.selected.id.toString() } ,
-		// 		{ conditionName : 'reference' , condition : OvicQueryCondition.equal , value : 'course_plan_activities' , orWhere : 'and' } ,
-		// 		{ conditionName : 'status' , condition : OvicQueryCondition.notEqual , value : '-3' , orWhere : 'and' }
-		// 	] ,
-		// 	set       : [ { label : 'limit' , value : '-1' } , { label : 'select' , value : 'id,cdr,group_id,question_type,reference_id,status' } ] ,
-		// 	page      : null
-		// };
-		// const conditionsForPlanActivities : ConditionOption = {
-		// 	condition : [
-		// 		{ conditionName : 'type' , condition : OvicQueryCondition.equal , value : 'ACTIVITY_CDR' } ,
-		// 		{ conditionName : 'status' , condition : OvicQueryCondition.notEqual , value : '-3' , orWhere : 'and' }
-		// 	] ,
-		// 	set       : [
-		// 		{ label : 'select' , value : 'id,week,parent_id,course_id,kyhieu,ma_cdr,type,cdr_cauhoi' } ,
-		// 		{ label : 'paged' , value : '1' } ,
-		// 		{ label : 'limit' , value : '-1' } ,
-		// 		{ label : 'include_by' , value : 'parent_id' } ,
-		// 		{ label : 'include' , value : [ ... new Set( this.menu.selected.courseTesters.map( t => t.coursePlanActivities.id ) ) ].join( ',' ) }
-		// 	] ,
-		// 	page      : null
-		// };
-		// forkJoin<[ Configs , CourseTesterSession[] , CourseQuestions[] , CoursePlanActivities[] ]>( [
-		// 	this.configsService.getConfigsByPageNew( cds ).pipe( map( ( res ) : Configs => res.data.length ? res.data[ 0 ] : null ) ) ,
-		// 	this.courseTesterSessionService.query<CourseTesterSession>( [ { conditionName : 'user_id' , condition : OvicQueryCondition.equal , value : this.auth.user.id.toString( 10 ) } ] , { limit : -1 , paged : 1 , include_by : 'course_id' , include : [ ... new Set( this.menu.selected.courseTesters.map( u => u.course_id ) ) ].join( ',' ) } ) ,
-		// 	this.courseQuestionsService.getCourseQuestionsByPageNew( conditionsForCourseQuestions ).pipe( map( ( res ) : CourseQuestions[] => res.data ) ) ,
-		// 	this.menu.selected.courseTesters.length ? this.coursePlanActivitiesService.getCoursePlanActivitiesByPageNew( conditionsForPlanActivities ).pipe( map( ( res ) : CoursePlanActivities[] => res.data ) ) : of( [] )
-		// ] )
-
-		const userID : number                       = this.auth.user.id;
-		const courseID : number                     = this.menu.selected.id;
-		const courseTesters : CourseTestersExtend[] = this.menu.selected.courseTesters;
-		this.notificationService.isProcessing( true );
-		forkJoin<{
-			config : Observable<Configs>,
-			courseTesterSessions : Observable<CourseTesterSession[]>,
-			courseQuestions : Observable<CourseQuestions[]>,
-			coursePlanActivities : Observable<CoursePlanActivities[]>,
-			courseTesterResults : Observable<CourseTesterResults[]>,
-		}>( {
-			config               : this.getTimeForTestConfig() ,
-			courseTesterSessions : this.getCourseTesterSessions( userID , courseID ) ,
-			courseQuestions      : this.getCourseQuestionsByCourseID( courseID ) ,
+		this.gridRequest = forkJoin( {
+			config : this.getTimeForTestConfig() ,
+			courseTesterSessions : this.getCourseTesterSessions( userID , course.id ) ,
+			courseQuestions : this.getCourseQuestionsByCourseID( course.id ) ,
 			coursePlanActivities : this.getPlanActivitiesByIDs( courseTesters ) ,
-			courseTesterResults  : this.getCorrectResults( courseTesters )
-		} ).subscribe( {
-			next  : ( { config , courseTesterSessions , courseQuestions , coursePlanActivities , courseTesterResults } : { config : Configs, courseTesterSessions : CourseTesterSession[], courseQuestions : CourseQuestions[], coursePlanActivities : CoursePlanActivities[], courseTesterResults : CourseTesterResults[], } ) : void => {
-				this.notificationService.isProcessing( false );
-				this.timeForTest = Object.assign( { MONKHAC : {} , PASSED : 0 , TIENGANH : {} } , config.params );
-				this.grid.data   = this.menu.selected.courseTesters.reduce( ( reducer : GridSectionCell[] , courseTester : CourseTestersExtend ) : GridSectionCell[] => {
-					const sessions : CourseTesterSession[]       = courseTesterSessions.filter( s => s.course_tester_id === courseTester.id );
-					// const lastSessions : CourseTesterSession       = sessions.length ? sessions[ sessions.length - 1 ] : null;
-					const listCdr : CoursePlanActivities[]       = coursePlanActivities.filter( ( { parent_id , type } : CoursePlanActivities ) : boolean => parent_id === courseTester.coursePlanActivities.id && type === 'ACTIVITY_CDR' );
-					const cdrIds : number[]                      = listCdr.map( i => i.id );
-					const _weekTestQuestions : CourseQuestions[] = courseQuestions.filter( ( i : CourseQuestions ) : boolean => cdrIds.includes( i.reference_id ) );
-					const questions : CourseQuestions[]          = _weekTestQuestions.filter( ( i : CourseQuestions ) : boolean => ( i.group_id === 0 || -1 !== _weekTestQuestions.findIndex( ( _o : CourseQuestions ) : boolean => _o.id === i.group_id ) ) )
-					// let nextSession : Partial<CourseTesterSession> = sessions.find( s => s.status === 0 );
-
-					const maxRound : number = sessions.reduce( ( _maxRound : number , _s : CourseTesterSession ) : number => Math.max( _maxRound , _s.round ) , 0 );
-					// const allTestQuestion : CourseQuestions[]         = questions.reduce( ( reducer : CourseQuestions[] , question : CourseQuestions ) : CourseQuestions[] => {
-					// 	if ( question.group_id === 0 ) {
-					// 		reducer.push( question );
-					// 		if ( this.menu.selected.av === 1 ) {
-					// 			const childQuestion : CourseQuestions[] = arrayShuffle<CourseQuestions>( questions.filter( q => q.group_id === question.id ) );
-					// 			// childQuestion.length                    = Math.min( childQuestion.length , 4 );
-					// 			reducer.push( ... childQuestion );
-					// 		}
-					// 		else {
-					// 			// 'grouping' | 'drag_drop' | 'radio' | 'checkbox' | 'group-radio' | 'group-input' | 'inputbox' | 'reorder_words' | 'matching';
-					// 			if ( [ 'group-input' , 'group-radio' , 'grouping' , 'drag_drop' ].includes( question.question_type ) ) {
-					// 				const childQuestion : CourseQuestions[] = arrayShuffle<CourseQuestions>( questions.filter( q => q.group_id === question.id ) );
-					// 				// childQuestion.length                    = Math.min( childQuestion.length , 4 );
-					// 				reducer.push( ... childQuestion );
-					// 			}
-					// 		}
-					// 	}
-					// 	return reducer;
-					// } , new Array<CourseQuestions>() );
-
-					const nextSession : Partial<CourseTesterSession> = {
-						av                      : this.menu.selected.av ,
-						user_id                 : this.auth.user.id ,
-						course_tester_id        : courseTester.id ,
-						course_plan_activity_id : courseTester.course_plan_activity_id ,
-						course_id               : courseTester.course_id ,
-						total_questions         : 0 ,
-						week                    : courseTester.week ,
-						round                   : maxRound + 1 ,
-						passing_score           : 100 ,
-						passed                  : 0 ,
-						score                   : 0 ,
-						status                  : 0 ,
-						structure               : { map : [] , know : 0 , apply : 0 , analysis : 0 , understand : 0 }
-					};
-
-					const testStructure : CourseTesterSessionStructure = courseTesterSessionStructureCounter( questions , this.menu.selected.av )
-
-					const _initSessionTestReport : SessionTestReport = {
-						totalQuestions    : [] ,
-						answeredQuestions : [] ,
-						passedQuestions   : [] ,
-						needTestQuestions : [] ,
-						testedQuestionIDs : [ ... new Set( sessions.filter( ( _cts : CourseTesterSession ) : boolean => _cts.status === 1 ).reduce( ( _rdc2 : number[] , _cts : CourseTesterSession ) : number[] => {
-							_rdc2.push( ... _cts.structure.map );
-							return _rdc2;
-						} , [] ) ) ]
-					};
-
-					const _weekTestReport : SessionTestReport = questions.reduce( ( _weekTestReportReducer : SessionTestReport , _qs : CourseQuestions ) : SessionTestReport => {
-						if ( _qs.group_id !== 0 || ( this.menu.selected.av !== 1 && ! [ 'group-input' , 'group-radio' , 'grouping' , 'drag_drop' ].includes( _qs.question_type ) ) ) {
-							_weekTestReportReducer.totalQuestions.push( _qs );
-							// Check if the current question already exists in the list of correctly answered questions.
-							if (
-								( -1 !== courseTesterResults.findIndex( ( _anw : CourseTesterResults ) : boolean => _anw.question_id === _qs.id ) )
-								|| ( _qs.group_id === 0 && ( _qs.old_status === 1 || _qs.status === 1 ) )
-								|| ( _qs.group_id !== 0 && ( questions.find( _n => _n.id === _qs.group_id )?.status === 1 ) || questions.find( _n => _n.id === _qs.group_id )?.old_status === 1 )
-							) {
-								_weekTestReportReducer.passedQuestions.push( _qs );
-								_weekTestReportReducer.answeredQuestions.push( _qs );
-							}
-							else if ( _weekTestReportReducer.testedQuestionIDs.includes( _qs.id ) ) {
-								_weekTestReportReducer.answeredQuestions.push( _qs );
-								_weekTestReportReducer.needTestQuestions.push( _qs );
-							}
-							else {
-								_weekTestReportReducer.needTestQuestions.push( _qs );
-							}
-						}
-						return _weekTestReportReducer;
-					} , _initSessionTestReport );
-
-					if ( _weekTestReport.needTestQuestions.length ) {
-						const _initRetestQuestions : CourseQuestions[]     = JSON.parse( JSON.stringify( _weekTestReport.needTestQuestions ) );
-						const totalNeedRetestQuestions : CourseQuestions[] = _initRetestQuestions.reduce( ( _rdcRetestQuestions : CourseQuestions[] , __question : CourseQuestions ) : CourseQuestions[] => {
-							const _findParentQuestion : CourseQuestions = __question.group_id ? questions.find( i => i.id === __question.group_id ) : null;
-							if ( _findParentQuestion ) {
-								_rdcRetestQuestions.push( _findParentQuestion );
-							}
-							if ( [ 'grouping' , 'drag_drop' ].includes( __question.question_type ) ) {
-								_rdcRetestQuestions.push( ... questions.filter( ( __i2 : CourseQuestions ) : boolean => __i2.group_id === __question.group_id ) );
-							}
-							else {
-								_rdcRetestQuestions.push( __question );
-							}
-							return _rdcRetestQuestions;
-						} , [] );
-
-						const __uniqueIds : number[] = [ ... new Set( totalNeedRetestQuestions.map( ( _cq4 : CourseQuestions ) : number => _cq4.id ) ) ];
-						nextSession.structure        = courseTesterSessionStructureCounter( questions.filter( ( _cvt5 : CourseQuestions ) : boolean => __uniqueIds.includes( _cvt5.id ) ) , this.menu.selected.av );
-						nextSession.structure.map    = arrayShuffle<number>( nextSession.structure.map );
-						// nextSession.total_questions                     = nextSession.structure.map.length;
-						nextSession.total_questions  = _weekTestReport.needTestQuestions.length;
-					}
-
-					// const totalQuestions : number = questions.length;
-					//
-					// let test_array = [];
-					//
-					// let number_question = [];
-					//
-					// sessions.forEach( f => {
-					// 	test_array = test_array.concat( f.structure.map );
-					// 	if ( f.score >= this.timeForTest.PASSED ) {
-					// 		number_question = number_question.concat( f.structure.map );
-					// 	}
-					// } );
-					//
-					// const _parent = questions.filter( m => m.group_id === 0 );
-					//
-					// _parent.forEach( f => {
-					// 	if ( f.status === 1 ) {
-					// 		test_array.push( f.id );
-					// 		number_question.push( f.id );
-					// 		const _child = questions.filter( m => m.group_id === f.id )
-					// 		if ( f.status === 1 ) {
-					// 			_child.forEach( c => {
-					// 				test_array.push( c.id );
-					// 				number_question.push( f.id );
-					// 			} )
-					// 		}
-					// 	}
-					// } )
-
-					// let numberOfTestedQuestion : number = [ ... new Set( test_array ) ].length;
-					//
-					// let numberOfPendingQuestion : number = Math.max( 0 , ( totalQuestions - numberOfTestedQuestion ) );
-					//
-					// const check_passed = Math.max( 0 , ( totalQuestions - [ ... new Set( number_question ) ].length ) ) === 0 || questions.filter( m => m.status === 1 && m.group_id === 0 ).length === questions.filter( m => m.group_id === 0 ).length ? true : false;
-					//
-					// if ( check_passed === true ) {
-					// 	numberOfTestedQuestion  = totalQuestions;
-					// 	numberOfPendingQuestion = 0;
-					// }
-
-					// if ( courseTester.week === 4 ) {
-					// 	console.log( '===================== week : ' + courseTester.week + ' =====================' );
-					// 	console.log( nextSession );
-					// 	console.log( _weekTestReport );
-					// 	console.log( _weekTestReport.totalQuestions.length - _weekTestReport.passedQuestions.length );
-					// 	console.log( questions.filter( m => m.status === 1 && m.group_id === 0 ).length );
-					// 	console.log( questions.filter( m => m.group_id === 0 ).length );
-					// 	console.log( questions.filter( m => m.status === 1 && m.group_id === 0 ).length === questions.filter( m => m.group_id === 0 ).length );
-					// 	console.log( '_weekTestQuestions : ' , _weekTestQuestions.length );
-					// 	console.log( 'questions : ' , questions.length );
-					// 	console.log( '===================== end =====================' );
-					// }
-
-					const cell : GridSectionCell = {
-						questions ,
-						sessions ,
-						newSession : nextSession ,
-						// canDo  : numberOfPendingQuestion > 0 || sessions.filter( ( s : CourseTesterSession ) : boolean => s.status > 0 ).length < courseTester.solan ,
-						canDo  : true ,
-						verify : listCdr.length ? listCdr.reduce( ( _reducer , cdr ) : boolean => _reducer && !! ( cdr && cdr.cdr_cauhoi && cdr.cdr_cauhoi[ 'status' ] === 1 ) , true ) : false ,
-						passed : ( _weekTestReport.totalQuestions.length - _weekTestReport.passedQuestions.length ) === 0 || ( questions.filter( m => m.status === 1 && m.group_id === 0 ).length === questions.filter( m => m.group_id === 0 ).length ) ,
-						report : {
-							bestResult              : sessions.length ? Math.max( ... sessions.map( t => t.score ) ) : 0 ,
-							requirement             : 100 ,
-							totalAttempts           : courseTester.solan ,
-							tried                   : sessions.filter( ( s : CourseTesterSession ) : boolean => s.status > 0 ).length ,
-							totalQuestions          : _weekTestReport.totalQuestions.length ,
-							numberOfTestedQuestion  : _weekTestReport.answeredQuestions.length ,
-							numberOfPendingQuestion : _weekTestReport.needTestQuestions.length ,
-							analysis                : testStructure.analysis ,
-							apply                   : testStructure.apply ,
-							understand              : testStructure.understand ,
-							know                    : testStructure.know
-						} ,
-						listCdr ,
-						courseTester
-					};
-
-					reducer.push( cell );
-					return reducer;
-				} , new Array<GridSectionCell>() ).filter( t => t.verify );
-				this.grid.state  = 'success';
+			courseTesterResults : this.getCorrectResults( courseTesters )
+		} ).pipe(
+			map( ( { config , courseTesterSessions , courseQuestions , coursePlanActivities , courseTesterResults } ) : GridSectionCell[] => {
+				this.timeForTest = {
+					MONKHAC : config?.params?.[ 'MONKHAC' ] || {} ,
+					TIENGANH : config?.params?.[ 'TIENGANH' ] || {} ,
+					PASSED : 100
+				};
+				const correctIds : Set<number> = new Set( ( courseTesterResults || [] ).map( result => result.question_id ) );
+				return courseTesters.map( tester => this.buildGridCell( tester , course , userID , courseTesterSessions || [] , courseQuestions || [] , coursePlanActivities || [] , correctIds ) );
+			} ) ,
+			takeUntil( this.onDestroy$ )
+		).subscribe( {
+			next : ( cells : GridSectionCell[] ) : void => {
+				this.grid.data = cells;
+				this.grid.state = cells.length ? 'success' : 'empty';
+				this.cdr.markForCheck();
 			} ,
 			error : () : void => {
-				this.notificationService.isProcessing( false );
+				this.grid.data = [];
 				this.grid.state = 'error';
+				this.cdr.markForCheck();
 			}
 		} );
 	}
@@ -614,46 +478,80 @@ export class GiangVienTestComponent implements OnInit {
 		this.collectTestReports();
 	}
 
+	private getLatestOpenSession ( sessions : CourseTesterSession[] , tester : CourseTesters , userID : number ) : CourseTesterSession {
+		return sessions.filter( session => session.status === 0 && session.course_tester_id === tester.id && session.user_id === userID && session.course_id === tester.course_id && Number.isInteger( session.id ) && session.id > 0 )
+			.sort( ( first , second ) => ( second.round || 0 ) - ( first.round || 0 ) || second.id - first.id )[ 0 ] || null;
+	}
+
 	doTest ( cell : GridSectionCell ) : void {
-		if ( ! cell.canDo ) {
+		if ( this.loading ) {
 			return;
 		}
-		let request$ : Observable<number>;
-
-		// Kiểm comments 28-Oct-25
-		// if ( cell.sessions.filter( ( s : CourseTesterSession ) : boolean => s.status > 0 ).length < cell.report.totalAttempts ) {
-		// 	// request$ = cell.newSession.id ? of( cell.newSession.id ) : this.courseTesterSessionService.create( cell.newSession );
-		// 	request$ = cell.newSession.id ? of( cell.newSession.id ) : this.getQuestionHaveCheck( cell );
-		// }
-		// else if ( cell.sessions.length ) {
-		// 	const lastSession : Partial<CourseTesterSession> = cell.sessions[ cell.sessions.length - 1 ];
-		// 	request$                                         = this.courseTesterSessionService.update( lastSession.id , {
-		// 		total_questions : cell.questions.length ,
-		// 		status          : 0 ,
-		// 		structure       : Object.assign<CourseTesterSessionStructure , any>( cell.newSession.structure , { lastStructure : lastSession.structure } )
-		// 	} );
-		// }
-
-		// request$ = cell.newSession?.id ? of( cell.newSession.id ) : this.getQuestionHaveCheck( cell );
-		request$ = cell.newSession?.id ? of( cell.newSession.id ) : this.courseTesterSessionService.create( cell.newSession );
-		if ( request$ ) {
-			this.loading = true;
-			request$.subscribe( {
-				next  : ( id : number ) : void => {
-					void this.router.navigate( [ '/kiem-thu-ngan-hang-cau-hoi' , id ] );
-					this.loading = false;
-				} ,
-				error : () : void => {
-					this.notificationService.toastError( 'Mất kết nối với máy chủ' );
-					this.loading = false;
-				}
-			} );
+		const userID : number = this.auth.user.id;
+		const courseID : number = this.menu.selected?.id;
+		const structureMap : number[] = cell?.newSession?.structure?.map || [];
+		if ( ! cell || ! this.isCourseTesterActive( cell.courseTester , courseID , userID ) ) {
+			this.notificationService.toastWarning( 'Phân công kiểm thử chưa mở hoặc không hợp lệ' );
+			return;
 		}
+		if ( cell.passed || ! cell.report.numberOfPendingQuestion || ! cell.newSession?.total_questions ) {
+			this.notificationService.toastWarning( 'Không còn câu hỏi cần kiểm thử' );
+			return;
+		}
+		if ( ! cell.verify || ! cell.canDo || ! structureMap.length || structureMap.some( id => ! Number.isInteger( id ) || id <= 0 ) ) {
+			this.notificationService.toastWarning( cell.blockedReason || 'Dữ liệu kiểm thử chưa sẵn sàng' );
+			return;
+		}
+		const conditions : OvicConditionParam[] = [
+			{ conditionName : 'user_id' , condition : OvicQueryCondition.equal , value : userID.toString() } ,
+			{ conditionName : 'course_tester_id' , condition : OvicQueryCondition.equal , value : cell.courseTester.id.toString() , orWhere : 'and' }
+		];
+		this.loading = true;
+		forkJoin( {
+			tester : this.courseTestersService.get( cell.courseTester.id ) ,
+			sessions : this.courseTesterSessionService.query<CourseTesterSession>( conditions , { limit : -1 , paged : 1 } )
+		} ).pipe(
+			switchMap( ( { tester , sessions } ) : Observable<number> => {
+				if ( ! this.isCourseTesterActive( tester , courseID , userID ) || tester.id !== cell.courseTester.id || tester.course_plan_activity_id !== cell.courseTester.course_plan_activity_id || tester.week !== cell.courseTester.week ) {
+					cell.canDo = false;
+					cell.blockedReason = 'Phân công đã thay đổi hoặc đã đóng; vui lòng tải lại';
+					this.notificationService.toastWarning( cell.blockedReason );
+					return EMPTY;
+				}
+				cell.sessions = ( sessions || [] ).filter( session => session.course_tester_id === tester.id && session.user_id === userID && session.course_id === courseID );
+				const openSession : CourseTesterSession = this.getLatestOpenSession( cell.sessions , tester , userID );
+				if ( openSession ) {
+					return of( openSession.id );
+				}
+				const nextSession : Partial<CourseTesterSession> = {
+					... cell.newSession ,
+					round : cell.sessions.reduce( ( maxRound , session ) => Math.max( maxRound , session.round || 0 ) , 0 ) + 1
+				};
+				return this.courseTesterSessionService.create( nextSession );
+			} ) ,
+			switchMap( ( id : number ) => {
+				if ( ! Number.isInteger( id ) || id <= 0 ) {
+					throw new Error( 'ID phiên kiểm thử không hợp lệ' );
+				}
+				return from( this.router.navigate( [ '/kiem-thu-ngan-hang-cau-hoi' , id ] ) );
+			} ) ,
+			takeUntil( this.onDestroy$ ) ,
+			finalize( () => { this.loading = false; } )
+		).subscribe( {
+			next : ( navigated : boolean ) : void => {
+				if ( ! navigated ) {
+					this.notificationService.toastWarning( 'Chưa mở được phiên kiểm thử; vui lòng thử lại' );
+				}
+			} ,
+			error : () : void => {
+				this.notificationService.toastError( 'Không thể mở phiên kiểm thử. Vui lòng thử lại' );
+			}
+		} );
 	}
 
 	btnReviewTest ( cell : GridSectionCell ) : void {
-		this.review.session      = null;
-		this.review.cell         = cell;
+		this.review.session = null;
+		this.review.cell = cell;
 		this.review.displayModal = true;
 	}
 
@@ -663,69 +561,5 @@ export class GiangVienTestComponent implements OnInit {
 			this.review.session = session;
 			void this.router.navigate( [ '/kiem-thu-ngan-hang-cau-hoi' , session.id ] , { queryParams : { mode : 'preview' } } );
 		}
-	}
-
-	private getQuestionHaveCheck ( cell : GridSectionCell ) : Observable<number> {
-		const passedSessionIDs : number[]                = cell.sessions.filter( ( s : CourseTesterSession ) : boolean => s.status == 1 ).map( m => m.id );
-		let request$ : Observable<CourseTesterResults[]> = of( [] );
-		if ( passedSessionIDs.length ) {
-			const conditions : OvicConditionParam[] = [ {
-				conditionName : 'result' ,
-				condition     : OvicQueryCondition.equal ,
-				value         : '1'
-			} ];
-			const queryParams : IctuQueryParams     = {
-				limit      : -1 ,
-				paged      : 1 ,
-				include_by : 'course_tester_session_id' ,
-				include    : passedSessionIDs.join( ',' )
-			};
-			// get all correct answered from test results;
-			request$                                = this.courseTesterResultsService.query<CourseTesterResults>( conditions , queryParams );
-		}
-		return request$.pipe(
-			map( ( listCorrectAnswered : CourseTesterResults[] ) : number[] => {
-				if ( listCorrectAnswered.length ) {
-					// Filter questions that have had incorrect answers
-					const correctAnsweredIDs : number[] = [ ... new Set( listCorrectAnswered.map( ( _answered : CourseTesterResults ) : number => _answered.question_id ) ) ];
-					return cell.newSession.structure.map.filter( ( _questionID : number ) : boolean => ! correctAnsweredIDs.includes( _questionID ) );
-				}
-				else {
-					return cell.newSession.structure.map;
-				}
-			} ) ,
-			switchMap( ( parentQuestionIDs : number[] ) : Observable<number[]> => {
-				// get all child question
-				return this.getAllChildQuestionIDs( parentQuestionIDs );
-			} ) ,
-			switchMap( ( questionIDs : number[] ) : Observable<number> => {
-				cell.newSession.structure.map = questionIDs;
-				return this.courseTesterSessionService.create( cell.newSession )
-			} )
-		)
-	}
-
-	private getAllChildQuestionIDs ( parentQuestionIDs : number[] ) : Observable<number[]> {
-		const conditions : OvicConditionParam[] = [];
-		const queryParams : IctuQueryParams     = {
-			include    : parentQuestionIDs.join( ',' ) ,
-			include_by : 'group_id' ,
-			limit      : -1 ,
-			paged      : 1 ,
-			select     : 'id,group_id'
-		}
-		return forkJoin<{
-			parentQuestionIDs : Observable<number[]>,
-			childQuestionIDs : Observable<number[]>,
-		}>( {
-			parentQuestionIDs : of( parentQuestionIDs ) ,
-			childQuestionIDs  : this.courseQuestionsService.query<CourseQuestions>( conditions , queryParams ).pipe(
-				map( ( response : CourseQuestions[] ) : number[] => response.map( ( _question : CourseQuestions ) : number => _question.id ) )
-			)
-		} ).pipe(
-			map( ( { parentQuestionIDs , childQuestionIDs } : { parentQuestionIDs : number[], childQuestionIDs : number[] } ) : number[] => {
-				return [ ... new Set( [ ... parentQuestionIDs , ... childQuestionIDs ] ) ];
-			} )
-		)
 	}
 }

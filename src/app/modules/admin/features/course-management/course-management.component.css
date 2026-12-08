@@ -111,6 +111,43 @@
     overflow: auto;
 }
 
+.course-management-legacy-table {
+    min-width: 0;
+    table-layout: auto;
+}
+
+.course-management-legacy-table th,
+.course-management-legacy-table td {
+    border: 0;
+    border-bottom: 1px dashed #c8c8c8;
+    padding: 9px 10px;
+}
+
+.course-management-legacy-table th:first-child,
+.course-management-legacy-table td:first-child { width: 58px; }
+.course-management-legacy-table th:nth-child(3),
+.course-management-legacy-table td:nth-child(3) { width: 160px; }
+.course-management-legacy-table th:nth-child(4),
+.course-management-legacy-table td:nth-child(4) { width: 130px; }
+.course-management-legacy-table th:nth-child(5),
+.course-management-legacy-table td:nth-child(5) { width: 180px; }
+
+.course-management-page--lecturer .course-management-toolbar {
+    min-height: 41px;
+    padding: 5px;
+}
+
+.course-management-page--lecturer .course-management-filters {
+    max-width: 100%;
+    grid-template-columns: minmax(300px, 1fr);
+    justify-content: stretch;
+}
+
+.course-management-page--lecturer .course-management-search-input input {
+    height: 30px !important;
+    font-size: 14px;
+}
+
 .course-management-table {
     min-width: 980px;
     table-layout: auto;

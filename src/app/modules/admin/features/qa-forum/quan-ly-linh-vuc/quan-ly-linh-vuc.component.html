@@ -1,0 +1,98 @@
+<div class="layout_component_container" style="padding: 5px;">
+    <div class="scroll-table-layout-set">
+        <ovic-table [headerButtons]="headButtons" [data]="listData"
+                    styleClass="tbl-danhSachUser table-scroll-able table-able-dropdown table-reBorder" dataKey="id"
+                    rowHover="false" [rows]="rows" tableName="Danh sách lĩnh vực" [tblStructure]="tblCols" [enableSearch]="true"
+                    searchType="server"
+                    (onButtonClick)="userActions($event)"
+                    searchPlaceholder="Nhập tên hoặc mã lĩnh vực..."
+                    (onSearch)="onSearch($event)"></ovic-table>
+    </div>
+    <div class="page-layout-set">
+        <p-paginator #paginator (onPageChange)="onPageChange($event)" [rows]="rows" [first]="0"
+                     [totalRecords]="recordsFiltered"></p-paginator>
+    </div>
+</div>
+
+<ng-template #formUpdate let-c="close" let-d="dismiss">
+<div class="ovic-over-right-section">
+    <div class="ovic-over-right-section__head">
+        <h3 class="ovic-over-right-section__header">{{formTitle}}</h3>
+        <button class="btn ovic-over-right-section__close-button" (click)="closeForm()"></button>
+    </div>
+    <div class="ovic-over-right-section__body users-layout-form" style="height: calc(100vh - 57px - 51px - 18px); line-height: 1.25;">
+        <div class="ovic-vertical__inputs">
+            <form [formGroup]="formSave" autocomplete="off">
+                <div class="row">
+                    <div class="col">
+                        <div class="form-row" [class.err-input]="f['name'].invalid && (f['name'].dirty || f['name'].touched)">
+                            <label>Tên lĩnh vực <span class="ovic-mark">*</span></label>
+                            <input type="text" placeholder="Nhập tên lĩnh vực..." formControlName="name" autocomplete="off">
+                            <div class="form-error" *ngIf="f['name'].errors?.['required'] && (f['name'].dirty || f['name'].touched)">
+                                Tên lĩnh vực là bắt buộc
+                            </div>
+                            <div class="form-error" *ngIf="f['name'].errors?.['maxlength']">
+                                Tên lĩnh vực tối đa 255 ký tự
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:15px;">
+                    <div class="col">
+                        <div class="form-row" [class.err-input]="f['code'].invalid && (f['code'].dirty || f['code'].touched)">
+                            <label>Mã lĩnh vực <span class="ovic-mark">*</span></label>
+                            <input type="text" placeholder="Tự động sinh từ tên..." formControlName="code" autocomplete="off">
+                            <small class="form-text text-muted">Tự động sinh từ tên (viết hoa, không dấu). Có thể sửa nếu cần.</small>
+                            <div class="form-error" *ngIf="f['code'].errors?.['required'] && (f['code'].dirty || f['code'].touched)">
+                                Mã lĩnh vực là bắt buộc
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:15px;">
+                    <div class="col">
+                        <div class="form-row">
+                            <label>Mô tả</label>
+                            <textarea placeholder="Nhập mô tả..." formControlName="description" autocomplete="off" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:15px;">
+                    <div class="col">
+                        <div class="form-row" [class.err-input]="f['is_active'].invalid && (f['is_active'].dirty || f['is_active'].touched)">
+                            <label>Trạng thái <span class="ovic-mark">*</span></label>
+                            <p-select [options]="statusFormList" placeholder="Chọn trạng thái..." optionValue="value" optionLabel="label"
+                                        formControlName="is_active"
+                                        styleClass="w-100">
+                            </p-select>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <p class="ovic-form-notes ovic-over-right-section__foot-ovic-input-line">
+        <i class="pi pi-info-circle"></i>Các trường có đánh dấu ( <span class="ovic-mark">*</span> ) là bắt buộc phải nhập
+    </p>
+    <div *ngIf="!isUpdated" class="ovic-over-right-section__foot-wrap-buttons flex-footer-right">
+        <div>
+            <button type="button" class="btn btn-primary" (click)="save()">
+                <i class="fa fa-floppy-o"></i>Tạo mới
+            </button>
+            <button type="button" class="btn btn-cancel" (click)="resetForm()">
+                <i class="fa fa-ban"></i>Reset Form
+            </button>
+        </div>
+    </div>
+    <div *ngIf="isUpdated" class="ovic-over-right-section__foot-wrap-buttons flex-footer-right">
+        <div>
+            <button type="button" class="btn btn-primary" (click)="save()">
+                <i class="fa fa-floppy-o"></i>Cập nhật
+            </button>
+            <button type="button" class="btn btn-cancel" (click)="resetForm()">
+                <i class="fa fa-ban"></i>Hủy thao tác
+            </button>
+        </div>
+    </div>
+</div>
+</ng-template>

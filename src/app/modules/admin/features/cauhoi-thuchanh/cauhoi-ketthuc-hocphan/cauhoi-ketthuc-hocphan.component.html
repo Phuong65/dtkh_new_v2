@@ -26,7 +26,13 @@
                     class="course-item"
                     [class.active]="courseSelected && courseSelected.id === course.id"
                     (click)="selectCourse(course)">
-              <span>{{course.title + ' (' + course.maso + ')'}}</span>
+              <span class="course-item__content">
+                <span class="course-item__title">{{course.title + ' (' + course.maso + ')'}}</span>
+                <span>{{course['creator_name'] + course['info_']}}</span>
+                @if (course['status_question']) {
+                  <span [innerHTML]="course['status_question']"></span>
+                }
+              </span>
             </button>
           }
         </div>
@@ -39,13 +45,24 @@
     <div class="layout_component_container-noidung kthp-question-tabs">
       @if (courseSelected) {
         <div style="height: 100%;">
-          <mat-tab-group [selectedIndex]="indexTap"
-            (selectedTabChange)="onSelectTap(list_typeQuestion_practice[$event.index], $event.index)">
+          <mat-tab-group [selectedIndex]="indexTap">
             @for (lvl of list_typeQuestion_practice; track lvl.id; let i = $index) {
-              <mat-tab labelClass="kthp-question-tab-title">
+              <mat-tab labelClass="mat-tab-chuandaura-title" [disabled]="true">
                 <ng-template mat-tab-label>
                   <div class="normal-color">
                     {{lvl.label}} ({{courseSelected[lvl.key]?courseSelected[lvl.key]:'0'}})
+                  </div>
+                  <div class="tqb-tbl-col-cdr-number__buttons">
+                    @if (canAdd) {
+                      <button type="button" (click)="$event.stopPropagation(); onOpenAddQuestion(lvl, i)"
+                        ngbTooltip="Thêm câu hỏi" placement="bottom" container="body" class="btn tqb-col__btn">
+                        <i class="pi pi-plus"></i>
+                      </button>
+                    }
+                    <button type="button" (click)="$event.stopPropagation(); onSelectTap(lvl, i)"
+                      ngbTooltip="Xem" placement="bottom" container="body" class="btn tqb-col__btn">
+                      <i class="pi pi-search"></i>
+                    </button>
                   </div>
                 </ng-template>
                 <div class="kthp-question-tab-body">
@@ -63,12 +80,6 @@
                         <button (click)="openSinhdeTuluan()" class="btn btn-primary" style="margin-right: 7px;">
                           <i class="fa fa-files-o"></i>
                           Sinh đề từ câu hỏi
-                        </button>
-                      }
-                      @if (canAdd) {
-                        <button type="button" (click)="onOpenAddQuestion(lvl, i)" class="btn btn-success">
-                          <i class="pi pi-plus"></i>
-                          {{lvl.key === 'GROUP_QUESTION' ? 'Thêm đề' : 'Thêm câu hỏi'}}
                         </button>
                       }
                     </div>
