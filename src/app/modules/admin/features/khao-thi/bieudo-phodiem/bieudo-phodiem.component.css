@@ -38,6 +38,19 @@
     flex: 1;
 }
 
+/* Keep the active count/percentage mode colors from the original view. */
+.container-top-right .p-button-primary {
+    color: #fff;
+    border-color: #3b82f6;
+    background: #3b82f6;
+}
+
+.container-top-right .ovic-button-none-selected {
+    color: #3b82f6;
+    border-color: transparent;
+    background: rgb(59 130 246 / 9%);
+}
+
 .layout_component_container-bottom {
     height: calc(100% - 41px);
     overflow: hidden;

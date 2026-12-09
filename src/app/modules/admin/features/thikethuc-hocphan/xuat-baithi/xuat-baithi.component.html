@@ -10,10 +10,7 @@
                 (keyup.enter)="startFilter($event['target']['value'],'name')" type="text" class="ovic-input-field"
                 placeholder="Nhập tên rồi nhấn enter" type="text" style="width: 100%; margin-right: 5px;">
             <p-popover #op appendTo="body">
-                <ng-template pTemplate>
-                    <ng-container [ngTemplateOutlet]="templateFilterShift">
-                    </ng-container>
-                </ng-template>
+                <ng-container [ngTemplateOutlet]="templateFilterShift"></ng-container>
             </p-popover>
             <button (click)="op.toggle($event)" class="btn btn-primary btn-icon"><i class="fa fa-filter"></i></button>
         </div>
