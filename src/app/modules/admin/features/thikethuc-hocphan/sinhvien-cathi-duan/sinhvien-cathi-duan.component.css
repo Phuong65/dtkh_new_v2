@@ -1,6 +1,70 @@
+/* Scope the legacy panel presentation to exam students, not global PrimeNG. */
+:host {
+    display: block;
+    height: 100%;
+    font-size: 14px;
+    color: #495057;
+}
+
+:host ::ng-deep .p-tabs {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+}
+
+:host ::ng-deep .p-tablist {
+    flex: 0 0 51px;
+}
+
+:host ::ng-deep .p-tablist-tab-list {
+    background: #f8f9fa;
+}
+
+:host ::ng-deep .p-tab {
+    box-sizing: border-box;
+    height: 51px;
+    min-height: 51px !important;
+    padding: 17.5px !important;
+    border: 0;
+    border-bottom: 2px solid #dee2e6;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 14px !important;
+    font-weight: 700;
+    color: #6c757d;
+    background: #f8f9fa;
+}
+
+:host ::ng-deep .p-tab[aria-selected='true'] {
+    color: #3b82f6;
+    border-bottom-color: #3b82f6;
+}
+
+:host ::ng-deep .p-tablist-active-bar {
+    display: none;
+}
+
+:host ::ng-deep .p-tabpanels,
+:host ::ng-deep .p-tabpanel {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+}
+
+:host ::ng-deep .p-tabpanels {
+    padding: 0;
+    overflow: auto;
+    background: #eee;
+    color: #495057;
+    font-size: 14px;
+}
+
 .layout-add-student {
     height: 100%;
     line-height: 1;
+    font-size: 14px;
 }
 
 .layout-add-student-top {
@@ -57,6 +121,63 @@
     height: 100%;
     border-right: 1px solid #c8c8c8;
     line-height: 1.25;
+    font-size: 14px;
+}
+
+:host ::ng-deep .layout-add-student-left .mat-mdc-list-option {
+    min-height: 72px;
+    height: 72px;
+    padding: 0;
+    border-bottom: 1px dashed #c8c8c8;
+    font-size: 16px;
+    line-height: 20px;
+    color: rgba(0, 0, 0, 0.87);
+}
+
+:host ::ng-deep .layout-add-student-left .mat-mdc-list-option.mdc-list-item--selected,
+:host ::ng-deep .layout-add-student-left .mat-mdc-list-option[aria-selected='true'] {
+    background: #2196f32b !important;
+}
+
+:host ::ng-deep .layout-add-student-left .mat-mdc-selection-list {
+    padding: 0;
+}
+
+:host ::ng-deep .layout-add-student-left .mdc-list-item__content {
+    padding: 0 32px 0 16px;
+}
+
+:host ::ng-deep .layout-add-student-left [mat-line] {
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 17.5px;
+    color: rgba(0, 0, 0, 0.87);
+}
+
+:host ::ng-deep .layout-add-student-left [mat-line]:first-child {
+    margin-bottom: 5px !important;
+}
+
+:host ::ng-deep .layout-add-student-left .mdc-list-item__end {
+    display: none;
+}
+
+:host ::ng-deep p-paginator .p-paginator {
+    min-height: 39px;
+    color: #6c757d;
+    background: #fff;
+}
+
+:host ::ng-deep p-paginator .p-paginator button {
+    width: 35px;
+    height: 35px;
+    margin: 2px;
+    color: #6c757d;
+}
+
+:host ::ng-deep p-paginator .p-paginator-page-selected {
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
 }
 
 .layout-add-student-right {

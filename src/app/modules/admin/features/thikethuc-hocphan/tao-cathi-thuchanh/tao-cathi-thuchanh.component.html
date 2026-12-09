@@ -7,10 +7,7 @@
         </div>
         <div class="layout_component_container-header-action">
             <p-popover #op appendTo="body">
-                <ng-template pTemplate>
-                    <ng-container [ngTemplateOutlet]="templateFilterShift">
-                    </ng-container>
-                </ng-template>
+                <ng-container [ngTemplateOutlet]="templateFilterShift"></ng-container>
             </p-popover>
             <button (click)="op.toggle($event)" style="line-height: 1; margin-left: 5px;" class="btn btn-primary">
                 <i class="fa fa-filter"></i>Tìm kiếm
@@ -48,8 +45,7 @@
                                 </button>
                                 }
                                 <mat-menu #menuActionShift="matMenu">
-                                    <button
-                                        [disabled]="shift['tuluan_ids'] && shift['tuluan_ids'].length ? true : false"
+                                    <button [disabled]="shift['bank_th'] ? true : false"
                                         (click)="startGetTestTuluanV2(shift)" mat-menu-item>
                                         <i class="fa fa-file-archive-o margin-right-10px width-16px"></i>
                                         <span>Sinh đề ngẫu nhiên</span>
@@ -60,7 +56,8 @@
                                         <i class="fa fa-file-archive-o margin-right-10px width-16px"></i>
                                         <span>Sinh đề ngẫu nhiên cũ</span>
                                     </button>
-                                    <button (click)="downloadTestV2(shift)" mat-menu-item>
+                                    <button [disabled]="shift['bank_th'] ? false : true" (click)="downloadTestV2(shift)"
+                                        mat-menu-item>
                                         <i class="fa fa-download margin-right-10px width-16px"></i>
                                         <span>Tải đề về</span>
                                     </button>
@@ -70,7 +67,8 @@
                                         <i class="fa fa-download margin-right-10px width-16px"></i>
                                         <span>Tải đề về cũ</span>
                                     </button>
-                                    <button (click)="downloadTestV2(shift,true)" mat-menu-item>
+                                    <button [disabled]="shift['bank_th'] ? false : true"
+                                        (click)="downloadTestV2(shift,true)" mat-menu-item>
                                         <i class="fa fa-download margin-right-10px width-16px"></i>
                                         <span>Phương án chấm</span>
                                     </button>
@@ -182,6 +180,7 @@
                         <div class="col-3">
                             <label>Thời gian bắt đầu:<span class="ovic-mark">*</span></label>
                             <p-datepicker dateFormat="dd/mm/yy" formControlName="time_start" [showTime]="true"
+                                [fluid]="true" style="display: block; width: 100%;"
                                 hourFormat="24"></p-datepicker>
                         </div>
                         <div class="col-3">

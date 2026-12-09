@@ -40,8 +40,27 @@ export interface CourseQuestions {
     question_root_id?: number;
     created_at?: string;
     updated_at?: string;
-
+    structure_code?: string;
+    skill?: string;
 }
+
+export interface StructureCodeOption {
+    label: string;
+    value: string;
+    ordering: number;
+    code: string;
+    limit_child: number;
+    skills?: string[];
+    point?: number;
+}
+
+export const STRUCTURE_CODE: StructureCodeOption[] = [
+    { label: 'Questions 1 - 8', value: '1-8', ordering: 1, code: 'Part-1', limit_child: 8, point: 2 },
+    { label: 'Questions 9 - 12', value: '9-12', ordering: 2, code: 'Part-2', limit_child: 4, point: 1 },
+    { label: 'Questions 13 - 16', value: '13-16', ordering: 3, code: 'Part-3', limit_child: 4, point: 1 },
+    { label: 'Questions 17 - 24', value: '17-24', ordering: 4, code: 'Part-4', limit_child: 8, point: 2 },
+    { label: 'Questions 25', value: '25', ordering: 5, code: 'Part-5', limit_child: 1, point: 4 },
+];
 
 export interface Answers {
     id: string;

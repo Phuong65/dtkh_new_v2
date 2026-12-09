@@ -6,4 +6,5 @@ export interface ThiQuestionBankTh {
     questions: number[];
     total: number;
     ordering: number;
+    shift_id?: number;
 }

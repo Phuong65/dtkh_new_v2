@@ -10,10 +10,7 @@
                 (keyup.enter)="startFilter($event['target']['value'],'name')" type="text" class="ovic-input-field"
                 placeholder="Nhập tên rồi nhấn enter" type="text" style="width: 100%; margin-right: 5px;">
             <p-popover #op appendTo="body">
-                <ng-template pTemplate>
-                    <ng-container [ngTemplateOutlet]="templateFilterShift">
-                    </ng-container>
-                </ng-template>
+                <ng-container [ngTemplateOutlet]="templateFilterShift"></ng-container>
             </p-popover>
             <button (click)="startDownLoadPoint()" style="margin-right: 5px;"
                 ngbTooltip="Tải bảng điểm để import vào phần mềm IU" container="body" placement="top"
@@ -21,12 +18,12 @@
             <button (click)="op.toggle($event)" class="btn btn-primary btn-icon"><i class="fa fa-filter"></i></button>
         </div>
         <div class="list-shift-layout">
-            <mat-selection-list [multiple]="false" class="selection-list-mat thongke-shift-list" #shifts>
+            <mat-selection-list [multiple]="false" [hideSingleSelectionIndicator]="true" class="selection-list-mat thongke-shift-list" #shifts>
                 @for (shift of list_shifts; track shift) {
                 <mat-list-option class="mat-list-no-endcontent" [selected]="selectedShift && selectedShift.id === shift.id ? true: false"
                     [value]="shift">
-                    <div matListItemLine style="display: flex;">
-                        <div (click)="onSelectShift(shift)" style="display: flex; flex: 1; padding: 10px;">
+                    <div class="shift-list-row">
+                        <div class="shift-list-details" (click)="onSelectShift(shift)">
                             <div style="padding: 2px; margin-right: 5px;">
                                 <span>
                                     @switch (shift.status) {
@@ -46,10 +43,10 @@
                                 </span>
                             </div>
                             <div >
-                                <div matListItemLine
+                                <div class="shift-list-title"
                                     style="font-size:14px; font-weight: 600; white-space: break-spaces; color: #333; margin-bottom: 5px;">
                                     {{shift.name}}</div>
-                                <div matListItemLine style="color: #666;">
+                                <div class="shift-list-meta" style="color: #666;">
                                     {{shift.time_start | date : 'dd/MM/yyyy HH:mm ':'UTC+7'}} -
                                     {{shift['user_created']?shift['user_created']['display_name']:''}}</div>
                             </div>

@@ -7,10 +7,7 @@
         </div>
         <div class="layout_component_container-header-action">
             <p-popover #op appendTo="body">
-                <ng-template pTemplate>
-                    <ng-container [ngTemplateOutlet]="templateFilterShift">
-                    </ng-container>
-                </ng-template>
+                <ng-container [ngTemplateOutlet]="templateFilterShift"></ng-container>
             </p-popover>
             <button (click)="op.toggle($event)" style="line-height: 1; margin-left: 5px;" class="btn btn-primary">
                 <i class="fa fa-filter"></i>Tìm kiếm
@@ -194,6 +191,7 @@
                         <div class="col-3">
                             <label>Thời gian bắt đầu:<span class="ovic-mark">*</span></label>
                             <p-datepicker dateFormat="dd/mm/yy" formControlName="time_start" [showTime]="true"
+                                [fluid]="true" style="display: block; width: 100%;"
                                 hourFormat="24"></p-datepicker>
                         </div>
                     </div>

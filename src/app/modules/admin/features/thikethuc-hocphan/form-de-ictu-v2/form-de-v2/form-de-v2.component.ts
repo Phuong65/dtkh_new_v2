@@ -23,7 +23,6 @@ import { BUTTON_NO, BUTTON_YES } from '@core/models/buttons';
 import { DonViService } from '@modules/shared/services/don-vi.service';
 import { DonVi } from '@modules/shared/models/don-vi';
 import { Router } from '@angular/router';
-import { FormDeChitietComponent } from '../../form-de-chitiet/form-de-chitiet.component';
 import { CourseFormKthpService } from '@modules/shared/services/course-form-kthp.service';
 import { ThiFormDetailsService } from '@modules/shared/services/thi-form-details.service';
 import { ThiFormService } from '@modules/shared/services/thi-form.service';
@@ -53,7 +52,6 @@ import { key_server } from '@env';
     DatePickerModule,
     MatMenuModule,
     PopoverModule,
-    FormDeChitietComponent,
     ButtonModule,
     FormDeKthpIctuV2Component,
     DialogModule,

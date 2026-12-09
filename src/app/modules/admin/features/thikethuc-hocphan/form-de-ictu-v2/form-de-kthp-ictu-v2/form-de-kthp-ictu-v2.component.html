@@ -1,7 +1,7 @@
-<div class="layout-form-details">
+<div class="layout-form-details" [class.layout-form-details-av4]="_course()?.av === 4">
     <div class="layout-form-details-body">
         @if (_course()) {
-<div style="overflow: auto; height: 100%; padding: 10px;">
+<div class="layout-form-details-body-table" [class.layout-form-details-body-table-av4]="_course().av === 4">
             <div>
 @switch (_course().av) {
                 @case (0) {
@@ -275,6 +275,54 @@
                         </ng-template>
                     </p-table>
                 </div>
+}
+                @case (4) {
+<div class="form-de-av4">
+    <div class="form-de-av4-card">
+        @if (loading_av4) {
+        <div class="form-de-av4-state form-de-av4-state-loading" role="status">
+            <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+            <strong>Đang tải dữ liệu cấu trúc đề</strong>
+            <span>Đang kiểm tra câu hỏi nguồn tại tuần 100.</span>
+        </div>
+        }
+        @if (!loading_av4 && error_av4) {
+        <div class="form-de-av4-state form-de-av4-state-error" role="alert">
+            <i class="fa fa-warning" aria-hidden="true"></i>
+            <strong>{{error_av4}}</strong>
+        </div>
+        }
+        @if (!loading_av4 && !error_av4 && available_skills_av4.length === 0) {
+        <div class="form-de-av4-state form-de-av4-state-warning" role="alert">
+            <i class="fa fa-info-circle" aria-hidden="true"></i>
+            <strong>Chưa có câu hỏi cha hợp lệ ở tuần 100.</strong>
+            <span>Vui lòng bổ sung câu hỏi nguồn trước khi tạo cấu hình KTHP.</span>
+        </div>
+        }
+        @if (!loading_av4 && !error_av4 && available_skills_av4.length > 0) {
+        <div class="form-de-av4-content">
+            <div class="form-de-av4-toolbar">
+                <div class="form-de-av4-metrics" aria-label="Tổng quan cấu hình">
+                    <div class="form-de-av4-metric"><i class="fa fa-list-ol" aria-hidden="true"></i><span><strong>{{list_form_av4.length}}/{{structure_code_options.length}}</strong> nhóm</span></div>
+                    <div class="form-de-av4-metric form-de-av4-metric-accent"><i class="fa fa-star" aria-hidden="true"></i><span>Tổng điểm: <strong>{{total_point_av4}}</strong></span></div>
+                </div>
+            </div>
+            <div class="form-de-av4-table-wrap">
+                <p-table [value]="list_form_av4" styleClass="tbl-danhSachUser table-reBorder table-scroll-able form-de-av4-table">
+                    <ng-template pTemplate="header"><tr><th style="width: 30%; text-align: left;">Nhóm câu hỏi</th><th style="width: 27%; text-align: left;">Kỹ năng <span class="form-de-av4-required">*</span></th><th style="width: 27%; text-align: left;">Mức (CĐR) <span class="form-de-av4-required">*</span></th><th style="width: 16%; text-align: center;">Điểm <span class="form-de-av4-required">*</span></th></tr></ng-template>
+                    <ng-template pTemplate="body" let-row let-rowIndex="rowIndex"><tr>
+                        <td><div class="form-de-av4-structure-cell"><span class="form-de-av4-part-badge">{{row.part}}</span><strong>{{row.label}}</strong><small>Nhóm {{rowIndex + 1}} · Mã {{row.structure_code}}</small></div></td>
+                        <td><p-select [options]="available_skills_av4" optionLabel="label" optionValue="value" [inputId]="'av4-skill-' + rowIndex" [attr.aria-label]="'Kỹ năng ' + row.label" [ngModel]="row.skill" [disabled]="true" placeholder="Chọn kỹ năng" styleClass="form-de-av4-dropdown"></p-select></td>
+                        <td><p-select [options]="available_cdrs_av4" optionLabel="label" optionValue="value" [inputId]="'av4-cdr-' + rowIndex" [attr.aria-label]="'Mức chuẩn đầu ra ' + row.label" [ngModel]="row.cdr" [disabled]="true" placeholder="Chọn mức CĐR" styleClass="form-de-av4-dropdown"></p-select></td>
+                        <td><div class="form-de-av4-point-field"><input [id]="'av4-point-' + rowIndex" [attr.aria-label]="'Điểm ' + row.label" class="ovic-input-field form-de-av4-point" type="number" [disabled]="true" [ngModel]="row.point"></div></td>
+                    </tr></ng-template>
+                    <ng-template pTemplate="emptymessage"><tr><td colspan="4"><div class="form-de-av4-empty"><i class="fa fa-list-alt" aria-hidden="true"></i><strong>Chưa có nhóm câu hỏi</strong><span>Môn học chưa có dữ liệu cấu hình ma trận đề KTHP.</span></div></td></tr></ng-template>
+                </p-table>
+            </div>
+        </div>
+        }
+    </div>
+</div>
 }
                 @case (2) {
 <div>

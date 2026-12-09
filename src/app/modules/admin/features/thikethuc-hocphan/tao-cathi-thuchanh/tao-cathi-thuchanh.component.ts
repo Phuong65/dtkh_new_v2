@@ -353,30 +353,24 @@ export class TaoCathiThuchanhComponent implements OnInit {
         }
 
         this.thiShiftsService.getThiShiftsByPageNew(condition_shift).pipe(mergeMap(_res => {
-            const form_ids = _res.data.map(m => m.form_id);
+            const shiftIds = _res.data.map(shift => shift.id).filter(Boolean);
+            if (!shiftIds.length) return of(_res);
 
-            if (form_ids.length) {
-                const condition_form: ConditionOption = {
-                    condition: [],
-                    set: [
-                        { label: 'limit', value: '-1' },
-                        { label: 'include', value: [...new Set(form_ids)].toString() },
-                        { label: 'include_by', value: 'id' }
-                    ],
-                    page: null
-                }
-                return this.thiFormService.getThiFormByPageNew(condition_form).pipe(mergeMap(_form => {
-                    _res.data.forEach(f => {
-                        const index = _form.data.findIndex(i => i.id === f.form_id);
-                        if (index !== -1) {
-                            f['form_label'] = _form.data[index].name;
-                        }
-                    })
-                    return of(_res);
-                }))
-            }
-
-            return of(_res);
+            const conditionBank: ConditionOption = {
+                condition: [],
+                set: [
+                    { label: 'limit', value: '-1' },
+                    { label: 'include', value: [...new Set(shiftIds)].toString() },
+                    { label: 'include_by', value: 'shift_id' }
+                ],
+                page: null
+            };
+            return this.thiQuestionBankThService.getThiQuestionBankThByPageNew(conditionBank).pipe(mergeMap(bank => {
+                _res.data.forEach(shift => {
+                    shift['bank_th'] = (bank.data || []).filter(item => item.shift_id === shift.id).length;
+                });
+                return of(_res);
+            }));
         })).subscribe({
             next: (_shifts) => {
                 this.notificationService.isProcessing(false);

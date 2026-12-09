@@ -1,12 +1,93 @@
-.layout-form-details{
+.layout-form-details {
     height: 100%;
 }
 
-.layout-form-details-body{
-    height: calc(100% - 75px);
+.layout-form-details-body {
+    height: 100%;
     padding: 10px;
     overflow: auto;
 }
+
+.layout-form-details-body-table:not(.layout-form-details-body-table-av4) { overflow: auto; height: 100%; padding: 10px; }
+.layout-form-details-av4 { display: flex; flex-direction: column; }
+.layout-form-details-av4 .layout-form-details-body { flex: 1 1 auto; min-height: 0; height: auto; padding: 0; background: #eaeaea; }
+.layout-form-details-body-table-av4 { min-width: 0; width: 100%; }
+
+/* Preserve the original matrix layout after the PrimeNG upgrade. */
+:host ::ng-deep .layout-form-details-body-table:not(.layout-form-details-body-table-av4) .p-datatable,
+:host ::ng-deep .layout-form-details-body-table:not(.layout-form-details-body-table-av4) .p-datatable-table-container {
+    overflow: visible !important;
+}
+
+:host ::ng-deep .layout-form-details-body-table:not(.layout-form-details-body-table-av4) .p-datatable-table {
+    table-layout: fixed;
+    min-width: 1201px;
+}
+
+:host ::ng-deep .layout-form-details-body-table:not(.layout-form-details-body-table-av4) .p-datatable-thead > tr > th {
+    background: #f8f9fa;
+    color: #343a40;
+}
+
+:host ::ng-deep .layout-form-details-body-table:not(.layout-form-details-body-table-av4) .p-datatable-thead > tr > th:first-child,
+:host ::ng-deep .layout-form-details-body-table:not(.layout-form-details-body-table-av4) .p-datatable-tbody > tr > td:first-child {
+    text-align: left;
+}
+
+.p-inputgroup {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+}
+
+.p-inputgroup .ovic-input-field {
+    display: block;
+    min-width: 0;
+}
+
+.p-inputgroup-addon {
+    display: flex;
+    flex: 0 0 60px;
+    min-width: 42px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ced4da;
+    border-left: 0;
+    background: #e9ecef;
+    color: #6c757d;
+}
+
+/* Read-only AV4 structure preview, retained from the original view. */
+.form-de-av4 { padding: 16px; color: #0f172a; }
+.form-de-av4-card { max-width: 1024px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.form-de-av4-state, .form-de-av4-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 16px; text-align: center; color: #64748b; }
+.form-de-av4-state .fa, .form-de-av4-empty .fa { font-size: 32px; }
+.form-de-av4-state span, .form-de-av4-empty span { font-size: 13px; }
+.form-de-av4-state-loading { color: #2563eb; }
+.form-de-av4-state-error { margin: 8px 0; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #b91c1c; }
+.form-de-av4-state-warning { margin: 8px 0; border: 1px solid #fde68a; border-radius: 8px; background: #fef9c3; color: #92400e; }
+.form-de-av4-content { display: flex; flex-direction: column; gap: 16px; }
+.form-de-av4-metrics { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-de-av4-metric { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; background: #f1f5f9; color: #334155; font-size: 13px; }
+.form-de-av4-metric-accent { background: #dbeafe; color: #1d4ed8; }
+.form-de-av4-table-wrap { overflow-x: auto; }
+:host ::ng-deep .form-de-av4-table .p-datatable-thead > tr > th { padding: 10px 12px; border-bottom: 2px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 13px; }
+:host ::ng-deep .form-de-av4-table .p-datatable-tbody > tr > td { padding: 10px 12px; vertical-align: middle; text-align: left !important; }
+:host ::ng-deep .form-de-av4-table .p-datatable-tbody > tr > td:last-child { text-align: center !important; }
+:host ::ng-deep .form-de-av4-dropdown { width: 100%; min-width: 140px; height: 30px; border: 1px solid #dfe3e8; border-radius: 0; background: #fff; }
+:host ::ng-deep .form-de-av4-dropdown.p-disabled { opacity: 1; }
+:host ::ng-deep .form-de-av4-dropdown .p-select-label { padding: 0 8px; color: #7b8188; line-height: 28px; }
+:host ::ng-deep .form-de-av4-dropdown .p-select-dropdown { display: none; }
+.form-de-av4-structure-cell { display: flex; flex-direction: column; gap: 2px; }
+.form-de-av4-part-badge { width: fit-content; padding: 2px 7px; border-radius: 4px; background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700; }
+.form-de-av4-structure-cell strong { font-size: 13px; }
+.form-de-av4-structure-cell small { color: #94a3b8; font-size: 11px; }
+.form-de-av4-required { margin-left: 2px; color: #dc2626; }
+.form-de-av4-point-field { display: flex; justify-content: center; }
+.form-de-av4-point { width: 80px; text-align: center; }
+
+@media (max-width: 720px) { .form-de-av4 { padding: 8px; } .form-de-av4-card { padding: 12px; } }
 
 .layout-form-details-footer{
     padding: 10px;

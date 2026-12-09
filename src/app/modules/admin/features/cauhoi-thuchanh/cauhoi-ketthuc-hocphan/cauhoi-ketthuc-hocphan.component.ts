@@ -458,7 +458,8 @@ export class CauhoiKetthucHocphanComponent implements OnInit {
 
                     condition: [
                         { conditionName: 'private', condition: OvicQueryCondition.equal, value: '1', orWhere: 'and' },
-                        { conditionName: 'course_plan_activity_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
+                        { conditionName: 'course_plan_activity_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' },
+                        { conditionName: 'form_th_kthp_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
                     ],
                     set: [
                         { label: 'limit', value: '-1' },
@@ -637,7 +638,8 @@ export class CauhoiKetthucHocphanComponent implements OnInit {
             condition: [
                 { conditionName: 'private', condition: OvicQueryCondition.equal, value: '1', orWhere: 'and' },
                 { conditionName: 'course_id', condition: OvicQueryCondition.equal, value: this.courseSelected.id.toString(), orWhere: 'and' },
-                { conditionName: 'type', condition: OvicQueryCondition.equal, value: this.type_question.key, orWhere: 'and' }
+                { conditionName: 'type', condition: OvicQueryCondition.equal, value: this.type_question.key, orWhere: 'and' },
+                { conditionName: 'form_th_kthp_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
             ],
             set: [
                 { label: 'limit', value: this.limit_tuluan.toString() },
@@ -661,7 +663,8 @@ export class CauhoiKetthucHocphanComponent implements OnInit {
             condition: [
                 { conditionName: 'private', condition: OvicQueryCondition.equal, value: '1', orWhere: 'and' },
                 { conditionName: 'course_id', condition: OvicQueryCondition.equal, value: this.courseSelected.id.toString(), orWhere: 'and' },
-                { conditionName: 'type', condition: OvicQueryCondition.equal, value: this.type_question.key, orWhere: 'and' }
+                { conditionName: 'type', condition: OvicQueryCondition.equal, value: this.type_question.key, orWhere: 'and' },
+                { conditionName: 'form_th_kthp_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
             ],
 
             set: [
@@ -679,7 +682,8 @@ export class CauhoiKetthucHocphanComponent implements OnInit {
                 { conditionName: 'status', condition: OvicQueryCondition.equal, value: '1', orWhere: 'and' },
                 { conditionName: 'course_plan_activity_id', condition: OvicQueryCondition.notEqual, value: '0', orWhere: 'and' },
                 { conditionName: 'type', condition: OvicQueryCondition.notEqual, value: 'GROUP_QUESTION', orWhere: 'and' },
-                { conditionName: 'type', condition: OvicQueryCondition.notEqual, value: 'QUESTION', orWhere: 'and' }
+                { conditionName: 'type', condition: OvicQueryCondition.notEqual, value: 'QUESTION', orWhere: 'and' },
+                { conditionName: 'form_th_kthp_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
             ],
             set: [
                 { label: 'limit', value: '-1' },
@@ -1311,7 +1315,8 @@ export class CauhoiKetthucHocphanComponent implements OnInit {
                 condition: [
                     { conditionName: 'private', condition: OvicQueryCondition.equal, value: '1', orWhere: 'and' },
                     { conditionName: 'course_id', condition: OvicQueryCondition.equal, value: this.courseSelected.id.toString(), orWhere: 'and' },
-                    { conditionName: 'type', condition: OvicQueryCondition.equal, value: this.type_question.key, orWhere: 'and' }
+                    { conditionName: 'type', condition: OvicQueryCondition.equal, value: this.type_question.key, orWhere: 'and' },
+                    { conditionName: 'form_th_kthp_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
                 ],
                 set: [
                     { label: 'limit', value: '-1' }
@@ -1407,7 +1412,8 @@ export class CauhoiKetthucHocphanComponent implements OnInit {
                                 condition: [
                                     { conditionName: 'tuluan_root_ids', condition: OvicQueryCondition.equal, value: group_q.tuluan_root_ids, orWhere: 'and' },
                                     { conditionName: 'course_id', condition: OvicQueryCondition.equal, value: this.courseSelected.id.toString(), orWhere: 'and' },
-                                    { conditionName: 'type', condition: OvicQueryCondition.equal, value: group_q.type, orWhere: 'and' }
+                                    { conditionName: 'type', condition: OvicQueryCondition.equal, value: group_q.type, orWhere: 'and' },
+                                    { conditionName: 'form_th_kthp_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
                                 ],
                                 set: [
                                     { label: 'limit', value: '1' }

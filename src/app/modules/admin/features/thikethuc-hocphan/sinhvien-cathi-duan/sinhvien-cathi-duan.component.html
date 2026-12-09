@@ -134,7 +134,7 @@
             @if ((list_room |filter: searRoom : ['room']).length > 0) {
 <div class="layout-add-student-left-bottom list-course-layout"
                >
-                <mat-selection-list [multiple]="false" class="selection-list-mat" #courses>
+                <mat-selection-list [multiple]="false" [hideSingleSelectionIndicator]="true" class="selection-list-mat" #courses>
                     @for (room of list_room | filter : searRoom : ['room'] ; track room) {
 <mat-list-option (click)="onSelectedRoom(room)"
                         [selected]="selectedRoom && selectedRoom.room === room.room ? true: false"
@@ -188,8 +188,8 @@
                     <ng-template pTemplate="body" let-student>
                         <tr>
                             <td style="text-align: center;">{{student['index_']}}</td>
-                            <td>{{student.student.full_name}}</td>
-                            <td>{{student.student.student_code}}</td>
+                            <td class="text-left">{{student.student.full_name}}</td>
+                            <td class="text-left">{{student.student.student_code}}</td>
                             <td style="text-align: center;">{{student.student.birthday}}</td>
                             <td style="text-align: center;">{{student.sbd}}</td>
                             <td style="text-align: center;">{{student.room}}</td>

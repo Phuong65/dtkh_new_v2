@@ -32,6 +32,65 @@
     overflow: auto;
 }
 
+:host ::ng-deep .thongke-shift-list {
+    padding: 0;
+}
+
+:host ::ng-deep .thongke-shift-list .mat-mdc-list-option {
+    min-height: 66px;
+    height: 66px;
+    padding: 0;
+    border-bottom: 1px dashed #c8c8c8;
+    font-size: 16px;
+    line-height: 22.8571px;
+    color: rgba(0, 0, 0, 0.87);
+}
+
+:host ::ng-deep .thongke-shift-list .mdc-list-item__content {
+    padding: 0;
+}
+
+:host ::ng-deep .thongke-shift-list .mdc-list-item__content {
+    white-space: normal;
+}
+
+:host ::ng-deep .thongke-shift-list .shift-list-row {
+    display: flex;
+    width: 100%;
+    min-height: 65px;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+:host ::ng-deep .thongke-shift-list .shift-list-details {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+}
+
+:host ::ng-deep .thongke-shift-list .shift-list-details > div:last-child {
+    min-width: 0;
+}
+
+:host ::ng-deep .thongke-shift-list .shift-list-title,
+:host ::ng-deep .thongke-shift-list .shift-list-meta {
+    display: block;
+    height: 20px;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+:host ::ng-deep .thongke-shift-list .shift-list-title {
+    margin-bottom: 5px !important;
+}
+
+:host ::ng-deep .thongke-shift-list .mdc-list-item__end {
+    display: none;
+}
+
 .button-close-left-body {
     margin-left: 5px;
     min-width: 0px;

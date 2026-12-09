@@ -3,7 +3,8 @@ import { ThiFormDetailsService } from '@shared/services/thi-form-details.service
 import { CourseQuestionFormService } from '@modules/shared/services/course-question-form.service';
 import { CourseQuestionForm } from '@modules/shared/models/course-question-form';
 import { CoursePlanActivitiesService } from '@modules/shared/services/course-plan-activities.service';
-import { Component, OnChanges, OnInit, SimpleChanges, ViewChild, ElementRef, inject, input, viewChildren } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnChanges, OnInit, SimpleChanges, ViewChild, ElementRef, inject, input, viewChildren } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '@modules/shared/shared.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -20,16 +21,27 @@ import { ThiForm } from '@modules/shared/models/thi-form';
 import { ThiFormDetails } from '@modules/shared/models/thi-form-details';
 import { ConditionOption } from '@modules/shared/models/condition-option';
 import { OvicQueryCondition } from '@core/models/dto';
-import { forkJoin, mergeMap, Observable, of } from 'rxjs';
+import { forkJoin, map, mergeMap, Observable, of } from 'rxjs';
 import { ElnKhoaHoc } from '@modules/shared/models/elng-khoa-hoc';
 import { SelectModule } from 'primeng/select';
-import { CHUAN_DAU_RA } from '@modules/shared/utils/syscat';
+import { CHUAN_DAU_RA, SKILL_TEST_TOTAL } from '@modules/shared/utils/syscat';
+import { CourseQuestions, STRUCTURE_CODE } from '@modules/shared/models/course-questions';
+import { CourseFormKthp } from '@modules/shared/models/course-form-kthp';
 import { DialogModule } from 'primeng/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { APP_CONFIGS } from '@env';
 import { CourseQuestionsService } from '@modules/shared/services/course-questions.service';
 import { PlanActivityCdr } from '@modules/admin/features/quanly-monhoc/monhoc-question-cdr/monhoc-question-cdr.component';
 import { CourseFormKthpService } from '@modules/shared/services/course-form-kthp.service';
+
+interface FormDeAv4Row {
+    structure_code: string;
+    label: string;
+    part: string;
+    skill: string;
+    cdr: number;
+    point: number;
+}
 
 @Component({
     selector: 'app-form-de-kthp-ictu-v2',
@@ -81,6 +93,16 @@ export class FormDeKthpIctuV2Component implements OnInit {
     progressValue: number = 0;
 
     displayModal: boolean = false;
+    readonly structure_code_options = [...STRUCTURE_CODE].sort((a, b) => a.ordering - b.ordering);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly changeDetector = inject(ChangeDetectorRef);
+    private av4Request = 0;
+    loading_av4 = false;
+    error_av4 = '';
+    list_form_av4: FormDeAv4Row[] = [];
+    available_skills_av4: { label: string; value: string }[] = [];
+    available_cdrs_av4: { label: string; value: number }[] = [];
+    total_point_av4 = 0;
 
     constructor() {
         const config = JSON.parse(localStorage.getItem('--app_configs-' + APP_CONFIGS.realm));
@@ -104,9 +126,14 @@ export class FormDeKthpIctuV2Component implements OnInit {
     }
 
     initFormDetail() {
-        this.notificationService.isProcessing(true);
         const _course = this._course();
         if (!_course) return;
+        if (_course.av === 4) {
+            this.loadType4();
+            return;
+        }
+        ++this.av4Request;
+        this.notificationService.isProcessing(true);
         _course['question_take_total'] = null;
         this.list_course_plan = null;
         switch (_course.av) {
@@ -595,6 +622,107 @@ export class FormDeKthpIctuV2Component implements OnInit {
         //         })
         //     }
         // }
+    }
+
+    private getType4Source(formCondition: ConditionOption): Observable<CourseQuestions[]> {
+        const condition: ConditionOption = {
+            ...formCondition,
+            condition: [...formCondition.condition,
+                { conditionName: 'status', condition: OvicQueryCondition.notEqual, value: '-3', orWhere: 'and' }
+            ]
+        };
+        return forkJoin([
+            this.coursePlanActivitiesService.getCoursePlanActivitiesByPageNew({
+                ...condition,
+                set: [...condition.set, { label: 'include', value: 'ACTIVITY_CDR,PLAN' }, { label: 'include_by', value: 'type' }]
+            }),
+            this.courseQuestionsService.getCourseQuestionsByPageNew({
+                ...condition,
+                condition: [...condition.condition,
+                    { conditionName: 'reference', condition: OvicQueryCondition.equal, value: 'course_plan_activities', orWhere: 'and' },
+                    { conditionName: 'group_id', condition: OvicQueryCondition.equal, value: '0', orWhere: 'and' }
+                ],
+                set: [...condition.set, { label: 'select', value: 'id,course_id,week,status,reference,reference_id,group_id,private,skill,cdr' }]
+            })
+        ]).pipe(map(([plans, questions]) => {
+            const courseId = Number(formCondition.condition[0].value);
+            const activityIds = new Set((plans.data || [])
+                .filter(p => Number(p.course_id) === courseId && Number(p.week) === 100 && Number(p.status) !== -3)
+                .map(p => Number(p.id)).filter(id => Number.isInteger(id) && id > 0));
+            return (questions.data || []).filter(q =>
+                Number(q.course_id) === courseId && Number(q.week) === 100 && Number(q.status) !== -3 &&
+                q.group_id != null && Number(q.group_id) === 0 && q.reference === 'course_plan_activities' &&
+                activityIds.has(Number(q.reference_id))
+            );
+        }));
+    }
+
+    private loadType4(): void {
+        const course = this._course();
+        const request = ++this.av4Request;
+        const isCurrent = () => this._course() === course && request === this.av4Request;
+        this.loading_av4 = true;
+        this.error_av4 = '';
+        this.list_form_av4 = [];
+        this.available_skills_av4 = [];
+        this.available_cdrs_av4 = [];
+        this.total_point_av4 = 0;
+        const formCondition: ConditionOption = {
+            condition: [
+                { conditionName: 'course_id', condition: OvicQueryCondition.equal, value: String(course.id), orWhere: 'and' },
+                { conditionName: 'week', condition: OvicQueryCondition.equal, value: '100', orWhere: 'and' }
+            ],
+            set: [{ label: 'limit', value: '-1' }],
+            page: null
+        };
+        forkJoin([
+            this.getType4Source(formCondition),
+            this.courseFormKthpService.getCourseFormKthpByPageNew(formCondition)
+        ]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: ([questions, form]) => {
+                if (!isCurrent()) return;
+                const skills = new Set(questions.map(q => q.skill).filter(Boolean));
+                const skillLabels: Record<string, string> = { speaking: 'Nói', writing: 'Viết' };
+                this.available_skills_av4 = [...skills].map(value => ({
+                    label: SKILL_TEST_TOTAL.find(s => s.value === value)?.label ?? skillLabels[value] ?? value, value
+                }));
+                const cdrs = new Set(questions.map(q => Number(q.cdr)).filter(c => Number.isInteger(c) && c > 0));
+                this.available_cdrs_av4 = [...cdrs].sort((a, b) => a - b).map(value => ({
+                    label: this.chuan_dau_ra.find(c => c.id === value)?.label ?? `Mức ${value}`, value
+                }));
+                this.setAv4Rows(form.data || []);
+                this.loading_av4 = false;
+                this.changeDetector.markForCheck();
+            },
+            error: () => {
+                if (!isCurrent()) return;
+                this.loading_av4 = false;
+                this.error_av4 = 'Tải cấu hình đề thi thất bại, vui lòng thử lại';
+                this.changeDetector.markForCheck();
+            }
+        });
+    }
+
+    private setAv4Rows(saved: CourseFormKthp[]): void {
+        const byCode = new Map(saved.map(row => [row.structure_code, row]));
+        const firstMissing = this.structure_code_options.findIndex(group => !byCode.has(group.value));
+        const groups = firstMissing === -1 ? this.structure_code_options : this.structure_code_options.slice(0, firstMissing);
+        if (saved.length !== groups.length || byCode.size !== groups.length) {
+            this.error_av4 = 'Cấu hình đã lưu không đúng thứ tự nhóm câu hỏi. Vui lòng kiểm tra dữ liệu trước khi chỉnh sửa.';
+            return;
+        }
+        this.list_form_av4 = groups.map(group => {
+            const row = byCode.get(group.value);
+            return {
+                structure_code: group.value,
+                label: group.label,
+                part: group.code,
+                skill: row.skill || '',
+                cdr: row.cdr == null ? null : Number(row.cdr),
+                point: row.point == null ? group.point ?? 0 : Number(row.point)
+            };
+        });
+        this.total_point_av4 = this.list_form_av4.reduce((sum, row) => sum + (row.point || 0), 0);
     }
 
     /** môn tiếng anh */

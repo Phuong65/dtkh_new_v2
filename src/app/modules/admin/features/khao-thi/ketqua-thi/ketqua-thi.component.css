@@ -35,6 +35,39 @@
     flex: 1;
 }
 
+/* Restore the original report controls without changing the shared theme. */
+:host ::ng-deep .container-top-left .set-widh-dropdown .p-select {
+    min-width: 93px;
+}
+
+:host ::ng-deep .container-top-left .p-select-label {
+    padding: 0 5px;
+    line-height: 28px !important;
+    color: #495057;
+}
+
+:host ::ng-deep .container-top-left .p-select-dropdown {
+    width: 42px;
+    height: 28px;
+    color: #6c757d;
+}
+
+.container-top-right .p-button-primary {
+    color: #fff;
+    border-color: #3b82f6;
+    background: #3b82f6;
+}
+
+.container-top-right .ovic-button-none-selected {
+    color: #3b82f6;
+    border-color: transparent;
+    background: rgb(59 130 246 / 9%);
+}
+
+:host ::ng-deep .container-bottom-right .p-datatable-thead > tr > th {
+    background: #f8f9fa;
+}
+
 .layout_component_container-bottom {
     height: calc(100% - 41px);
     overflow: hidden;
