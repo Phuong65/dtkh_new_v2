@@ -84,7 +84,7 @@ export class CtdtComponent implements OnInit, OnDestroy {
         return query ? this.boOptions().filter(bo => (bo.name || '').toLocaleLowerCase('vi').includes(query)) : this.boOptions();
     });
     readonly selectedBo = signal<BoCtdt | null>(null);
-    readonly boState = signal<AppState>('loading');
+    readonly boState = signal<AppState | 'unassigned-faculty'>('loading');
     readonly ctdtState = signal<AppState>('success');
     readonly ctdtTable = new IctuDataTable2<Ctdt>({ rows: 10, pageLinkSize: 5 });
     readonly ctdtDisplayMeta = signal<Record<number, CtdtDisplayMeta>>({});
@@ -150,8 +150,7 @@ export class CtdtComponent implements OnInit, OnDestroy {
             next: response => {
                 const id = Number(response.data?.[0]?.donvi_chuyenmon_id);
                 if (!Number.isInteger(id) || id <= 0) {
-                    this.boState.set('error');
-                    this.notificationService.toastWarning('Tài khoản chưa được phân vào Khoa. Vui lòng liên hệ Phòng Đào tạo.');
+                    this.boState.set('unassigned-faculty');
                     return;
                 }
                 this.facultyCategoryId = id;

@@ -21,7 +21,11 @@
                 <input class="admin-wrap-table__head-actions__search" pInputText type="search" placeholder="Tìm bộ CTĐT..." [value]="boSearchValue()"
                     (input)="onBoSearchChange($event)" aria-label="Tìm bộ chương trình đào tạo">
             </div>
-            @if (boState() === 'error') {
+            @if (boState() === 'unassigned-faculty') {
+            <p class="ctdt-master-card__empty ctdt-master-card__unassigned" role="status">
+                Bạn chưa được phân vào Khoa nào. Vui lòng liên hệ Phòng Đào tạo để được phân Khoa.
+            </p>
+            } @else if (boState() === 'error') {
             <div class="admin-table__alert-danger text-center w-100">
                 Tải danh sách Bộ CTĐT thất bại. Vui lòng <a href="javascript:"
                     class="admin-table__alert-danger__btn-reload" (click)="loadBoCtdt()">tải lại</a>.

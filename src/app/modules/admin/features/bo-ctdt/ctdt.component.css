@@ -221,6 +221,14 @@
     text-align: center;
 }
 
+.ctdt-master-card__unassigned {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
 .ctdt-master-card > .admin-table__alert-danger {
     height: auto;
     margin: 10px;

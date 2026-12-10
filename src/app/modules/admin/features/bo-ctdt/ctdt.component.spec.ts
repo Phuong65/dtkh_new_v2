@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { of, Subject, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '@core-new/service/notification.service';
 import { BoCtdt } from '@modules/shared/models/bo-ctdt';
@@ -178,6 +178,50 @@ describe('CtdtComponent sidebar Bộ CTĐT', () => {
         (fixture.nativeElement.querySelector('aside .admin-table__alert-danger__btn-reload') as HTMLElement).click();
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelectorAll('aside .ctdt-master-item').length).toBe(2);
+    });
+
+    const createFacultyFixture = (profileResult: Observable<unknown>) => {
+        fixture.destroy();
+        const auth = TestBed.inject(AuthService);
+        spyOn(auth, 'hasRouter').and.callFake(route => route === 'lanhdao-khoa');
+        const profile = TestBed.inject(ElngUserProfileService);
+        profile.getUserProfileByPageNewV2 = jasmine.createSpy('getUserProfileByPageNewV2').and.returnValue(profileResult);
+        fixture = TestBed.createComponent(CtdtComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    };
+
+    for (const data of [[], [{ donvi_chuyenmon_id: null }], [{ donvi_chuyenmon_id: 0 }]]) {
+        it(`shows a faculty assignment message instead of a load error for ${JSON.stringify(data)}`, () => {
+            createFacultyFixture(of({ data }));
+            const sidebar: HTMLElement = fixture.nativeElement.querySelector('aside');
+            expect(component.boState()).toBe('unassigned-faculty');
+            const message = sidebar.querySelector('[role="status"]') as HTMLElement;
+            expect(message.textContent).toContain('Bạn chưa được phân vào Khoa nào');
+            expect(getComputedStyle(message).textAlign).toBe('center');
+            expect(getComputedStyle(message).alignItems).toBe('center');
+            expect(sidebar.querySelector('.admin-table__alert-danger')).toBeNull();
+            expect(sidebar.querySelector('.admin-table__alert-danger__btn-reload')).toBeNull();
+            expect(sidebar.querySelector('ictu-paginator')).toBeNull();
+            expect(boService.get).not.toHaveBeenCalled();
+            expect(ctdtService.getCtdtByPageNew).not.toHaveBeenCalled();
+        });
+    }
+
+    it('keeps connection failures retryable instead of treating them as unassigned faculty', () => {
+        createFacultyFixture(throwError(() => new Error('network')));
+        expect(component.boState()).toBe('error');
+        expect(fixture.nativeElement.querySelector('aside .admin-table__alert-danger__btn-reload')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('aside [role="status"]')).toBeNull();
+        expect(boService.get).not.toHaveBeenCalled();
+    });
+
+    it('loads faculty-scoped programmes when a faculty is assigned', () => {
+        createFacultyFixture(of({ data: [{ donvi_chuyenmon_id: 2 }] }));
+        expect(component.boState()).toBe('success');
+        expect(boService.get).toHaveBeenCalled();
+        expect(ctdtService.getCtdtByPageNew.calls.mostRecent().args[0].condition)
+            .toContain(jasmine.objectContaining({ conditionName: 'category_id', value: '2' }));
     });
 
     it('does not request programmes when no Bộ is available', () => {

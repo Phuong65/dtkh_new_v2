@@ -1,1 +1,88 @@
-﻿<div class="p-3">h-cn-nghi.component works!</div>
+<div class="giangvien_container">
+    <div class="giangvien-head">
+        <div class="left">
+            <div class="title">
+                Danh sách sinh viên chậm tiến độ
+            </div>
+        </div>
+        <div class="right">
+
+        </div>
+    </div>
+    <div class="giangvien-body">
+        <div class="giangvien-table " style="overflow-x: scroll;">
+            <p-table [value]="listStudents" styleClass="tbl-danhSachUser ovic-ui-table table-border table-hover">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th class="text-center ovic-w-50px">STT</th>
+                        <th class="text-center ovic-w-120px">Mã SV</th>
+                        <th class="text-left ovic-w-200px">Họ và tên</th>
+                        <th class="text-center ">Lớp học phần chậm tiến độ</th>
+
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-row>
+                    <tr (click)="selectRow(row)" class="item-hover">
+                        <td class="text-center">{{ row['_index'] }}</td>
+                        <td class="text-center">{{row.student_code}}</td>
+                        <td class="text-left">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="title">{{ row['full_name'] }}</div>
+                            </div>
+                        </td>
+                        <td class="text-left">{{ replaceNameClass(row['_class_ids']) }}</td>
+
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="20">Chưa có dữ liệu</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+    <div class="giangvien-foot">
+
+    </div>
+</div>
+
+<ng-template #formViewStudent>
+    <div class="ovic-over-right-section">
+        <div class="ovic-over-right-section__head">
+            <h3 class="ovic-over-right-section__header">Danh sách nghỉ quá số buổi của sinh viên {{studentSelect ? studentSelect.full_name : ''}} </h3>
+            <button class="btn ovic-over-right-section__close-button" (click)="closeForm()"></button>
+        </div>
+        <div class="ovic-over-right-section__body users-layout-form" style="height: calc(100vh - 57px - 51px - 18px);">
+            <p-table [value]="listClassView" styleClass=" table-border table-hover">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th class="text-center ovic-w-50px">STT</th>
+                        <th class="text-left ">Lớp học phần</th>
+                        <th class="text-center ">Sổ buổi nghỉ</th>
+
+
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-row>
+                    <tr>
+                        <td class="text-center">{{ row['_index'] }}</td>
+                        <td class="text-left"><div>{{ row['_title'] }}</div></td>
+                        <td class="text-center">{{ row['_total'] }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="20">Chưa có dữ liệu</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+        <!--        <p class="ovic-form-notes ovic-over-right-section__foot-ovic-input-line">-->
+        <!--            <i class="pi pi-info-circle"></i>các trường có đánh dấu ( <span class="ovic-mark">*</span> ) là bắt-->
+        <!--            buộc phải nhập-->
+        <!--        </p>-->
+
+    </div>
+</ng-template>

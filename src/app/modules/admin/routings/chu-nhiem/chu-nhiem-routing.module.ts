@@ -19,8 +19,8 @@ const routes: Routes = [
     },
     {
         path: 'thong-bao',
-        // loadComponent: () => import('@modules/admin/features/chu-nhiem/thongbao-cho-sv/thongbao-cho-sv.component').then(c => c.ThongbaoChoSvComponent),
-        loadComponent: () => import('@modules/admin/features/home/home.component').then(c => c.HomeComponent),
+        // This feature remains locked, as in the original application.
+        loadComponent: () => import('@modules/admin/features/locked-content/locked-content.component').then(c => c.LockedContentComponent),
 
     },
 ];
