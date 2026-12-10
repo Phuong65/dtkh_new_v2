@@ -1,0 +1,52 @@
+<section class="admin-section--table ictu-admin-page he-dao-tao-page" aria-labelledby="he-dao-tao-title">
+    <div class="admin-wrap-table ictu-admin-table-shell">
+        <header class="admin-wrap-table__head">
+            <h1 id="he-dao-tao-title" class="admin-wrap-table__heading">Hệ đào tạo</h1>
+            <div class="admin-wrap-table__head-actions">
+                <input class="admin-wrap-table__head-actions__search" pInputText type="search"
+                    placeholder="Tìm mã hoặc tên hệ..." [value]="search()"
+                    (input)="searchChanged($any($event.target).value)" aria-label="Tìm hệ đào tạo">
+                <button type="button" mat-flat-button class="btn ictu-badge-btn--success-reverse ictu-admin-icon-button he-toolbar-button"
+                    (click)="openCreate()" [disabled]="!canAdd || busy()" aria-label="Thêm hệ đào tạo"
+                    pTooltip="Thêm hệ đào tạo" tooltipPosition="left"><i class="ti ti-plus" aria-hidden="true"></i></button>
+            </div>
+        </header>
+        <div class="admin-wrap-table__body ictu-admin-table-shell__body">
+            @if (loading()) {
+            <app-loading-progress heading="Đang tải hệ đào tạo..." backdropFilter="none"></app-loading-progress>
+            } @else if (loadError()) {
+            <div class="admin-table__alert-danger text-center w-100">Không tải được danh sách. <button type="button" class="admin-table__alert-danger__btn-reload he-reload" (click)="load()">Tải lại</button></div>
+            } @else {
+            <div class="ictu-admin-table-scroll">
+                <table class="admin-table table-hover">
+                    <thead><tr><th class="text-center he-id">ID</th><th>Mã hệ</th><th>Tên hệ</th><th class="text-center he-actions">Thao tác</th></tr></thead>
+                    <tbody>
+                        @for (item of visibleItems; track item.id) {
+                        <tr><td class="text-center">{{item.id}}</td><td><strong>{{item.kyhieu}}</strong></td><td>{{item.title}}</td><td class="text-center"><div class="admin-table__btn-actions ictu-admin-table-actions">
+                            @if (canEdit) { <button type="button" class="btn ictu-button-primary-light ictu-admin-icon-button" (click)="openEdit(item)" [disabled]="busy()" aria-label="Sửa hệ đào tạo" pTooltip="Sửa" tooltipPosition="left"><i class="ti ti-edit"></i></button> }
+                            @if (canDelete) { <button type="button" class="btn ictu-button-danger-light ictu-admin-icon-button" (click)="remove(item)" [disabled]="busy()" aria-label="Xóa hệ đào tạo" pTooltip="Xóa" tooltipPosition="left"><i class="ti ti-trash"></i></button> }
+                            @if (!canEdit && !canDelete) { <span class="text-muted">Chỉ xem</span> }
+                        </div></td></tr>
+                        } @empty { <tr><td colspan="4" class="he-empty">{{search().trim() ? 'Không tìm thấy hệ đào tạo phù hợp.' : 'Chưa có hệ đào tạo.'}}</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </div>
+        <footer class="admin-wrap-table__foot"><ictu-paginator [control]="paginator" (onChangePage)="paginator.changePage($event)"></ictu-paginator></footer>
+    </div>
+</section>
+
+<p-drawer [visible]="formOpen()" (visibleChange)="!$event && closeForm()" [dismissible]="!busy()" [closable]="!busy()" [closeOnEscape]="!busy()" header="{{editing() ? 'Sửa hệ đào tạo' : 'Thêm hệ đào tạo'}}" [style]="{ width: 'min(560px, 100vw)' }" appendTo="body" position="right" styleClass="ictu-p-drawer he-dao-tao-drawer">
+    <div class="ictu-p-drawer__content position-relative">
+        <div class="ictu-p-drawer__content__body position-relative">
+            <form [formGroup]="form" class="ictu-form" (ngSubmit)="save()">
+                <div class="ictu-form__row"><label class="ictu-form__label ictu-form__label--required" for="he-kyhieu">Mã hệ</label><input id="he-kyhieu" pInputText class="ictu-form__input-field" formControlName="kyhieu" maxlength="50" placeholder="Nhập mã hệ"></div>
+                <div class="ictu-form__row"><label class="ictu-form__label ictu-form__label--required" for="he-title">Tên hệ</label><input id="he-title" pInputText class="ictu-form__input-field" formControlName="title" maxlength="255" placeholder="Nhập tên hệ"></div>
+                @if (form.controls.kyhieu.touched && form.controls.kyhieu.invalid) { <small class="invalid">Mã hệ là bắt buộc.</small> }
+                @if (form.controls.title.touched && form.controls.title.invalid) { <small class="invalid">Tên hệ là bắt buộc.</small> }
+            </form>
+        </div>
+        <footer class="ictu-p-drawer__content__footer ictu-admin-drawer-footer"><button mat-flat-button type="button" class="btn ictu-badge-btn--secondary ictu-admin-footer-button" (click)="closeForm()" [disabled]="busy()">Hủy</button><button mat-flat-button type="button" class="btn ictu-badge-btn--primary-reverse ictu-admin-footer-button" (click)="save()" [disabled]="busy()"><i class="ti ti-device-floppy"></i> Lưu lại</button></footer>
+    </div>
+</p-drawer>

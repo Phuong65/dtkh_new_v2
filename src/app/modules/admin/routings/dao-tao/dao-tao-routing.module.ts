@@ -121,6 +121,10 @@ const routes: Routes = [
         loadComponent: () => import('@modules/admin/features/danh-muc/donvi/donvi.component').then(c => c.DonviComponent),
     },
     {
+        path: 'hedaotao',
+        loadComponent: () => import('@modules/admin/features/danh-muc/he-dao-tao/he-dao-tao.component').then(c => c.HeDaoTaoComponent),
+    },
+    {
         path: 'nganh',
         loadComponent: () => import('@modules/admin/features/danh-muc/nganh/nganh-bomon.component').then(c => c.NganhBomonComponent),
     },
