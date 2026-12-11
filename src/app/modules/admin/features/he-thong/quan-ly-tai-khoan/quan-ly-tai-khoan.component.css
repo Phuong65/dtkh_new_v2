@@ -133,6 +133,54 @@
     display: flex;
 }
 
+.training-systems-row {
+    position: relative;
+    min-height: 64px;
+}
+
+.training-checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+    width: 100%;
+}
+
+.training-checkbox-grid mat-checkbox {
+    min-height: 29px;
+}
+
+.training-checkbox-grid span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.training-error {
+    color: #b42318;
+    font-size: 12px;
+}
+
+.lecturer-account-form .checkbox-layout-form-parent {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+    width: 100%;
+    padding: 5px 0;
+}
+
+.lecturer-account-form .checkbox-layout-form-parent > .checkbox-layout-form {
+    width: auto;
+    min-width: 0;
+    min-height: 29px;
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .training-checkbox-grid,
+    .lecturer-account-form .checkbox-layout-form-parent {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 /* Restore the lecturer-account table toolbar without changing shared tables. */
 :host ::ng-deep .p-datatable-header .search-block {
     display: flex;
@@ -223,6 +271,11 @@
     --mat-checkbox-touch-target-size: 20px;
     --mat-checkbox-touch-target-display: none;
     --mat-checkbox-label-text-color: #333;
+    --mat-checkbox-selected-icon-color: #007bff;
+    --mat-checkbox-selected-hover-icon-color: #007bff;
+    --mat-checkbox-selected-focus-icon-color: #007bff;
+    --mat-checkbox-selected-pressed-icon-color: #007bff;
+    --mat-checkbox-selected-checkmark-color: #fff;
 }
 
 ::ng-deep .lecturer-account-form .mat-mdc-checkbox .mdc-form-field {
@@ -244,6 +297,11 @@
     width: 20px;
     height: 20px;
     border-radius: 0;
+}
+
+::ng-deep .lecturer-account-form .mat-mdc-checkbox .mdc-checkbox__native-control:enabled:checked ~ .mdc-checkbox__background {
+    border-color: #007bff;
+    background-color: #007bff;
 }
 
 ::ng-deep .lecturer-account-form .mat-mdc-checkbox .mat-mdc-checkbox-touch-target {

@@ -17,6 +17,7 @@ export interface ElngUserProfile {
     updated_by?: number;
     role_ids?: string[];
     bomon_id?: number;
+    he_dt?: number[];
     class_management_id?: number;
     user?: User;
 }

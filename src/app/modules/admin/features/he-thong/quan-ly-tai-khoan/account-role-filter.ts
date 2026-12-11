@@ -1,13 +1,11 @@
 import { Role } from '@core/models/role';
 
-/** Choose from the current account's roles, not the entire role catalogue. */
-export function lowestOrderedAccountRole(
-    roles: Pick<Role, 'id' | 'ordering'>[],
-    assignedIds: readonly (number | string)[]
+/** Return the ID of the role with the smallest valid ordering. */
+export function lowestOrderedRoleId(
+    roles: Pick<Role, 'id' | 'ordering'>[]
 ): number | null {
-    const assigned = new Set(assignedIds.map(String));
-    const candidates = roles.filter(role => assigned.has(String(role.id))
-        && role.ordering != null && String(role.ordering).trim() !== ''
+    const candidates = roles.filter(role => role.ordering != null
+        && String(role.ordering).trim() !== ''
         && Number.isFinite(Number(role.ordering)));
     const selected = candidates.reduce<(typeof candidates)[number] | null>((best, role) => {
         if (!best || Number(role.ordering) < Number(best.ordering)

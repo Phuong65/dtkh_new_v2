@@ -76,6 +76,29 @@
                             optionLabel="title" [formField]="f['bomon_id']" placeholder="---------"
                             [showClear]="false"></ovic-dropdown>
                     </div>
+                    <div class="form-row training-systems-row" [attr.aria-busy]="trainingState() === 'loading'">
+                        <label>Hệ đào tạo</label>
+                        @if (trainingState() === 'loading' || profileState() === 'loading') {
+                        <app-loading-progress heading="Đang tải hệ đào tạo..." backdropFilter="none"></app-loading-progress>
+                        }
+                        @if (trainingState() === 'error') {
+                        <div class="training-error" role="alert">{{trainingError()}}
+                            <button type="button" class="btn btn-link" (click)="loadTrainingOptions()">Tải lại</button>
+                        </div>
+                        }
+                        @if (profileState() === 'error') {
+                        <div class="training-error" role="alert">Không tải được hồ sơ hoặc dữ liệu hệ đào tạo không hợp lệ. Vui lòng đóng và mở lại tài khoản.</div>
+                        }
+                        <div class="training-checkbox-grid">
+                            @for (item of trainingSystems(); track item.id) {
+                            <mat-checkbox [checked]="f['he_dt'].value.includes(item.id)"
+                                (change)="toggleTrainingSystem(item.id, $event.checked)"
+                                [disabled]="trainingState() !== 'success' || profileState() !== 'success'">
+                                {{item.title}}@if (item.kyhieu) { <span> ({{item.kyhieu}})</span> }
+                            </mat-checkbox>
+                            }
+                        </div>
+                    </div>
                     <div class="form-row">
                         <label>Nhóm quyền <span class="ovic-mark">*</span></label>
                         <div class="checkbox-layout-form-parent">

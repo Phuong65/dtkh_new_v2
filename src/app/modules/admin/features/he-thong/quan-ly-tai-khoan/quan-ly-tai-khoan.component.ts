@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit, viewChild, ElementRef, TemplateRef } from '@angular/core';
+import { Component, DestroyRef, inject, signal, OnInit, viewChild, ElementRef, TemplateRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { RoleService } from '@core/services/role.service';
@@ -9,7 +10,10 @@ import { DEFAULT_MODAL_OPTIONS, ROLES } from '@shared/utils/syscat';
 import { debounceTime, forkJoin, Observable, of, Subject, Subscription, switchMap, firstValueFrom } from 'rxjs';
 import { User } from '@core/models/user';
 import { Role } from '@core/models/role';
-import { lowestOrderedAccountRole } from './account-role-filter';
+import { HeDt } from '@modules/shared/models/he-dt';
+import { HeDtService } from '@modules/shared/services/he-dt.service';
+import { lowestOrderedRoleId } from './account-role-filter';
+import { normalizeProfileTrainingIds, validateProfileTrainingIds } from './user-profile-training-systems';
 import { OvicRightContextMenu } from '@shared/models/ovic-right-context-menu';
 import { ProfileService } from '@core/services/profile.service';
 import { map, mergeMap } from 'rxjs/operators';
@@ -63,6 +67,9 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     private elngUserProfileService = inject(ElngUserProfileService);
     private elnChuyenMucService = inject(ElnChuyenMucService);
     private router = inject(Router);
+    private readonly heDtService = inject(HeDtService);
+    private readonly destroyRef = inject(DestroyRef);
+    private formRequestId = 0;
     private accountRequestId = 0;
     private retryAccountRequest: () => void = () => this.loadRolesValid();
     tplCreateAccount = viewChild.required<TemplateRef<any>>('tplCreateAccount');
@@ -76,6 +83,10 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     editUserId: number;
 
     dsNhomQuyen: Role[] = [];
+    readonly trainingSystems = signal<HeDt[]>([]);
+    readonly trainingState = signal<AppState>('error');
+    readonly trainingError = signal('');
+    readonly profileState = signal<AppState>('success');
 
     data: User[] = [];
     readonly accountState = signal<AppState>('loading');
@@ -137,7 +148,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         role_ids: [null, Validators.required],
         status: [null, Validators.required],
         donvi_chuyenmon_id: ['', Validators.required],
-        bomon_id: ['']
+        bomon_id: [''],
+        he_dt: this.fb.nonNullable.control<number[]>([])
     };
 
     /*
@@ -305,6 +317,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
             });
         }
 
+        this.loadTrainingOptions();
         this.loadRolesValid();
     }
 
@@ -359,7 +372,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
 
     loadPageEvent(page) {
         const requestId = this.beginAccountLoad(() => this.loadPageEvent(page));
-        const excludedRoleId = lowestOrderedAccountRole(this.dsNhomQuyen, this.auth.user.role_ids || []);
+        const excludedRoleId = lowestOrderedRoleId(this.dsNhomQuyen);
         const option: ConditionOption = {
             condition: excludedRoleId === null ? [] : [{
                 conditionName: 'role_ids',
@@ -512,6 +525,47 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         }
     }
 
+    loadTrainingOptions(force = false): void {
+        if (!force && (this.trainingState() === 'loading' || this.trainingState() === 'success')) return;
+        this.trainingState.set('loading');
+        this.trainingError.set('');
+        this.heDtService.getAllHeDt().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: rows => {
+                if (!Array.isArray(rows) || rows.some(row => !Number.isSafeInteger(Number(row.id)) || Number(row.id) <= 0)) {
+                    this.trainingState.set('error');
+                    this.trainingError.set('Danh mục hệ đào tạo không hợp lệ.');
+                    return;
+                }
+                this.trainingSystems.set(rows.map(row => ({ ...row, id: Number(row.id) })));
+                this.trainingState.set('success');
+            },
+            error: () => {
+                this.trainingState.set('error');
+                this.trainingError.set('Không tải được danh mục hệ đào tạo.');
+            }
+        });
+    }
+
+    toggleTrainingSystem(id: number, checked: boolean): void {
+        if (this.trainingState() !== 'success' || this.profileState() !== 'success') return;
+        if (!this.trainingSystems().some(item => item.id === id)) return;
+        const ids = new Set<number>(this.f['he_dt'].value || []);
+        checked ? ids.add(id) : ids.delete(id);
+        this.f['he_dt'].setValue([...ids]);
+        this.f['he_dt'].markAsDirty();
+    }
+
+    private canSaveTrainingSystems(): boolean {
+        if (this.trainingState() !== 'success' || this.profileState() !== 'success') return false;
+        try {
+            this.f['he_dt'].setValue(validateProfileTrainingIds(this.f['he_dt'].value, this.trainingSystems()));
+            return true;
+        } catch (error) {
+            this.notificationService.toastError('Hệ đào tạo phải là danh sách ID hợp lệ.');
+            return false;
+        }
+    }
+
     editUser(id) {
         this.changPassState = false;
         const user = this.data.find(u => u.id === id);
@@ -528,6 +582,10 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                 })
             }
             this.editUserId = id;
+            const requestId = ++this.formRequestId;
+            this.user_profile_id = null;
+            this.profileState.set('loading');
+            this.f['he_dt'].setValue([]);
             this.isUpdateForm = true;
             this.formTitle = 'Cập nhật tài khoản';
             this.f['display_name'].setValue(user.display_name);
@@ -547,14 +605,27 @@ export class QuanLyTaiKhoanComponent implements OnInit {
             }
             this.elngUserProfileService.getUserProfileByPageNewV2(condition).subscribe({
                 next: (_profile) => {
-                    if (_profile.data.length) {
-                        this.f['donvi_chuyenmon_id'].setValue(_profile.data[0].donvi_chuyenmon_id);
-                        this.f['bomon_id'].setValue(_profile.data[0].bomon_id);
-                        this.user_profile_id = _profile.data[0].id;
-                        this.loadBomon({ id: _profile.data[0].donvi_chuyenmon_id })
+                    if (requestId !== this.formRequestId || this.editUserId !== id) return;
+                    const profile = _profile.data?.[0];
+                    if (profile) {
+                        this.f['donvi_chuyenmon_id'].setValue(profile.donvi_chuyenmon_id);
+                        this.f['bomon_id'].setValue(profile.bomon_id);
+                        this.user_profile_id = profile.id;
+                        if (profile.donvi_chuyenmon_id) this.loadBomon({ id: profile.donvi_chuyenmon_id });
+                        try {
+                            this.f['he_dt'].setValue(normalizeProfileTrainingIds(profile.he_dt));
+                        } catch {
+                            this.profileState.set('error');
+                            return;
+                        }
+                    } else {
+                        this.user_profile_id = null;
                     }
+                    this.profileState.set('success');
                 },
-                error: () => null
+                error: () => {
+                    if (requestId === this.formRequestId) this.profileState.set('error');
+                }
             })
             this.notificationService.openSideNavigationMenu({ template: this.tplCreateAccount(), size: 700, offsetTop: '0px' });
             this.defaultPass = user.password;
@@ -584,6 +655,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         this.isUpdateForm = false;
         this.formTitle = 'Tạo tài khoản';
         this.resetForm(this.formSave);
+        this.formRequestId++;
+        this.profileState.set('success');
         this.notificationService.openSideNavigationMenu({ template: this.tplCreateAccount(), size: 700, offsetTop: '0px' });
     }
 
@@ -603,13 +676,16 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         this.getRoleIdsValue();
         if (this.passwordValidator(form.value.password)) {
             if (form.valid) {
+                if (!this.canSaveTrainingSystems()) return;
                 const data = { ...form.value };
                 const donvi_chuyenmon_id = data.donvi_chuyenmon_id;
                 const role_ids = data.role_ids;
                 const bomon_id = data.bomon_id;
+                const he_dt = data.he_dt;
                 delete data.role_ids;
                 delete data.donvi_chuyenmon_id;
                 delete data.bomon_id;
+                delete data.he_dt;
                 this.userService.creatUser(data).pipe(mergeMap((_res_) => {
                     return this.userService.addRoles(_res_, role_ids).pipe(mergeMap(() => {
                         return of(_res_)
@@ -627,6 +703,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                             address: null,
                             social_link: null,
                             donvi_chuyenmon_id: donvi_chuyenmon_id,
+                            he_dt: he_dt,
                             created_by: this.auth.user.id,
                             updated_by: this.auth.user.id,
                             teacher: 1,
@@ -635,7 +712,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
 
                         this.elngUserProfileService.addElngUserProfile(data_).subscribe({
                             next: () => {
-                                this.notificationService.toastSuccess('Thêm mới tài khoản thành công')
+                                this.notificationService.toastSuccess('Thêm mới tài khoản thành công');
+                                this.closeForm();
                             },
                             error: () => {
                                 // this.notificationService.toastError('Thêm mới tài khoản thất bại')
@@ -665,6 +743,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         this.getRoleIdsValue();
 
         if (form.valid) {
+            if (!this.canSaveTrainingSystems()) return;
             const data = { ...form.value };
             if (!this.changPassState) {
                 delete data.password;
@@ -689,9 +768,11 @@ export class QuanLyTaiKhoanComponent implements OnInit {
             const donvi_chuyenmon_id = data.donvi_chuyenmon_id && data.donvi_chuyenmon_id !== '' ? data.donvi_chuyenmon_id : 0;
             const role_ids = data.role_ids;
             const bomon_id = data.bomon_id && data.bomon_id !== '' ? data.bomon_id : 0;
+            const he_dt = data.he_dt;
             delete data.role_ids;
             delete data.donvi_chuyenmon_id;
             delete data.bomon_id;
+            delete data.he_dt;
 
             let request: Observable<any> = null;
 
@@ -706,6 +787,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                 address: null,
                 social_link: null,
                 donvi_chuyenmon_id: donvi_chuyenmon_id && donvi_chuyenmon_id !== '' ? donvi_chuyenmon_id : 0,
+                he_dt: he_dt,
                 created_by: this.auth.user.id,
                 updated_by: this.auth.user.id,
                 teacher: 1,
@@ -749,6 +831,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
             donvi_id: '', role_ids: null, status: null, donvi_chuyenmon_id: null, bomon_id: null
         });
         this.dsNhomQuyen.forEach(role => role['checked'] = false);
+        this.f['he_dt'].setValue([]);
         this.list_bomon = [];
         this.user_profile_id = null;
     }
@@ -909,6 +992,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     }
 
     closeForm() {
+        this.formRequestId++;
         this.notificationService.closeSideNavigationMenu();
         this.onFirstPageLoad();
     }
