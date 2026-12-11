@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, viewChild, ElementRef, TemplateRef } from '@angular/core';
+import { Component, inject, signal, OnInit, viewChild, ElementRef, TemplateRef } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { RoleService } from '@core/services/role.service';
@@ -9,6 +9,7 @@ import { DEFAULT_MODAL_OPTIONS, ROLES } from '@shared/utils/syscat';
 import { debounceTime, forkJoin, Observable, of, Subject, Subscription, switchMap, firstValueFrom } from 'rxjs';
 import { User } from '@core/models/user';
 import { Role } from '@core/models/role';
+import { lowestOrderedAccountRole } from './account-role-filter';
 import { OvicRightContextMenu } from '@shared/models/ovic-right-context-menu';
 import { ProfileService } from '@core/services/profile.service';
 import { map, mergeMap } from 'rxjs/operators';
@@ -35,10 +36,12 @@ import { TableModule } from 'primeng/table';
 import { Router } from '@angular/router';
 import { OvicTableComponent } from '@modules/shared/components/ovic-table/ovic-table.component';
 import { OvicRightContentMenuComponent } from '@modules/shared/components/ovic-right-content-menu/ovic-right-content-menu.component';
+import { AppState } from '@core-new/models/app-state';
+import { LoadingProgressComponent } from '@core-new/components/loading-progress/loading-progress.component';
 
 @Component({
     standalone: true,
-    imports: [CommonModule, SharedModule, ReactiveFormsModule, FormsModule, TableModule, PaginatorModule, MatCheckboxModule, OvicTableComponent, OvicRightContentMenuComponent],
+    imports: [CommonModule, SharedModule, ReactiveFormsModule, FormsModule, TableModule, PaginatorModule, MatCheckboxModule, OvicTableComponent, OvicRightContentMenuComponent, LoadingProgressComponent],
     selector: 'app-quan-ly-tai-khoan',
     templateUrl: './quan-ly-tai-khoan.component.html',
     styleUrls: ['./quan-ly-tai-khoan.component.css']
@@ -60,6 +63,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     private elngUserProfileService = inject(ElngUserProfileService);
     private elnChuyenMucService = inject(ElnChuyenMucService);
     private router = inject(Router);
+    private accountRequestId = 0;
+    private retryAccountRequest: () => void = () => this.loadRolesValid();
     tplCreateAccount = viewChild.required<TemplateRef<any>>('tplCreateAccount');
 
     formSave: FormGroup;
@@ -73,6 +78,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     dsNhomQuyen: Role[] = [];
 
     data: User[] = [];
+    readonly accountState = signal<AppState>('loading');
+    readonly accountError = signal('');
 
     cols: OvicTableStructure[] = [
         {
@@ -128,7 +135,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         password: ['', [Validators.required, Validators.minLength(8)]],
         donvi_id: [''],
         role_ids: [null, Validators.required],
-        status: [1, Validators.required],
+        status: [null, Validators.required],
         donvi_chuyenmon_id: ['', Validators.required],
         bomon_id: ['']
     };
@@ -260,6 +267,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     }
 
     ngOnInit(): void {
+        this.accountState.set('loading');
         const url = this.router.url.substring(7).split('?')[0];
         this.canEdit = this.auth.userCanEdit(url);
         this.canAdd = this.auth.userCanAdd(url);
@@ -301,10 +309,11 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     }
 
     loadRolesValid() {
+        const requestId = this.beginAccountLoad(() => this.loadRolesValid());
         const condition = this.httpHelper.paramsConditionBuilder([
             { conditionName: 'status', condition: OvicQueryCondition.greaterThan, value: '0', orWhere: 'and' },
             { conditionName: 'name', condition: OvicQueryCondition.notEqual, value: ROLES.student, orWhere: 'and' },
-        ]).set("select", "id,title").set("limit", -1).set("orderby", "ordering").set("order", "ASC")
+        ]).set("select", "id,title,ordering").set("limit", -1).set("orderby", "ordering").set("order", "ASC")
 
         const condition_donvi = this.httpHelper.paramsConditionBuilder([
             { conditionName: 'status', condition: OvicQueryCondition.greaterThan, value: '0', orWhere: 'and' },
@@ -318,6 +327,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
             this.elngUserProfileService.getElngUserProfileByCol('user_id', this.auth.user.id.toString())
         ]).subscribe({
             next: ([_resRoles, _resDonvi, _resUserDonvi, _user]) => {
+                if (requestId !== this.accountRequestId) return;
                 this.dsNhomQuyen = _resRoles;
                 this.list_donvi_chuyenmon = _resDonvi;
                 this.schoolName = _resUserDonvi.title;
@@ -343,17 +353,20 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                     });
                 }
             },
-            error: () => {
-                this.notificationService.isProcessing(false);
-                this.notificationService.toastError('Load dữ liệu không thành công');
-            }
+            error: () => this.failAccountLoad(requestId, 'Không tải được dữ liệu khởi tạo tài khoản giảng viên.')
         })
     }
 
     loadPageEvent(page) {
-        // this.notificationService.isProcessing(true);
+        const requestId = this.beginAccountLoad(() => this.loadPageEvent(page));
+        const excludedRoleId = lowestOrderedAccountRole(this.dsNhomQuyen, this.auth.user.role_ids || []);
         const option: ConditionOption = {
-            condition: [{ conditionName: 'role_ids', condition: OvicQueryCondition.notLike, value: '%'.concat(this.auth.roles[0]['id'].toString(), '%'), orWhere: 'and' }],
+            condition: excludedRoleId === null ? [] : [{
+                conditionName: 'role_ids',
+                condition: OvicQueryCondition.notLike,
+                value: `%${excludedRoleId}%`,
+                orWhere: 'and'
+            }],
             set: [],
             page: page
         }
@@ -389,6 +402,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
 
         this.userService.getUserByPageNew(option).subscribe({
             next: (_user) => {
+                if (requestId !== this.accountRequestId) return;
                 this.total_user = _user.recordsFiltered;
                 const start = (page - 1) * 20;
                 _user.data.map((u, key) => {
@@ -407,11 +421,15 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                     return u;
                 });
                 this.data = _user.data;
+                this.accountState.set('success');
+                this.accountError.set('');
                 this.notificationService.isProcessing(false);
             },
             error: () => {
-                this.notificationService.isProcessing(false);
-                this.notificationService.toastError('Load dữ liệu không thành công');
+                if (requestId !== this.accountRequestId) return;
+                this.data = [];
+                this.total_user = 0;
+                this.failAccountLoad(requestId, 'Tải danh sách tài khoản giảng viên thất bại.');
             }
         })
         // forkJoin([
@@ -566,11 +584,6 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         this.isUpdateForm = false;
         this.formTitle = 'Tạo tài khoản';
         this.resetForm(this.formSave);
-        this.f['status'].setValue(1);
-        if (this.donvi_chuyenmon_id) {
-            this.f['donvi_chuyenmon_id'].setValue(this.donvi_chuyenmon_id);
-            this.loadBomon({ id: this.donvi_chuyenmon_id });
-        }
         this.notificationService.openSideNavigationMenu({ template: this.tplCreateAccount(), size: 700, offsetTop: '0px' });
     }
 
@@ -579,7 +592,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     }
 
     passwordValidator(password) {
-        if (!password.match(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?!.*?[\s])(?=.*?[#?!@$%^&*-]).{8,30}$/)) {
+        if (typeof password !== 'string' || !password.match(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?!.*?[\s])(?=.*?[#?!@$%^&*-]).{8,30}$/)) {
             return false;
         }
         return true;
@@ -731,12 +744,18 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     }
 
     resetForm(form: FormGroup) {
-        form.reset({ role_ids: null, status: 0 });
-        this.dsNhomQuyen.forEach(f => {
-            f['checked'] = false;
-        })
-        this.f['donvi_chuyenmon_id'].setValue(this.list_donvi_chuyenmon && this.list_donvi_chuyenmon.length ? this.list_donvi_chuyenmon[0].id : 0);
+        form.reset({
+            username: '', display_name: '', phone: '', email: '', password: '',
+            donvi_id: '', role_ids: null, status: null, donvi_chuyenmon_id: null, bomon_id: null
+        });
+        this.dsNhomQuyen.forEach(role => role['checked'] = false);
+        this.list_bomon = [];
         this.user_profile_id = null;
+    }
+
+    get accountDepartmentOptions(): DonVi[] {
+        const options = this.list_donvi_chuyenmon || [];
+        return this.addDropdown ? options : options.filter(unit => unit.id === this.donvi_chuyenmon_id);
     }
 
     clickChangedPass() {
@@ -812,6 +831,25 @@ export class QuanLyTaiKhoanComponent implements OnInit {
         }
     }
 
+    private beginAccountLoad(retry: () => void): number {
+        const requestId = ++this.accountRequestId;
+        this.retryAccountRequest = retry;
+        this.accountState.set('loading');
+        this.accountError.set('');
+        return requestId;
+    }
+
+    retryLoadAccounts(): void {
+        this.retryAccountRequest();
+    }
+
+    private failAccountLoad(requestId: number, message: string): void {
+        if (requestId !== this.accountRequestId) return;
+        this.accountState.set('error');
+        this.accountError.set(message);
+        this.notificationService.isProcessing(false);
+    }
+
     onPageChangeUser(event) {
         this.selected_page = event.page;
         this.loadPageEvent(event.page + 1);
@@ -831,6 +869,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     }
 
     onChangeDropdownEvent(event: DonVi) {
+        const requestId = this.beginAccountLoad(() => this.onChangeDropdownEvent(event));
         if (event) {
             // this.object_condition['donvi_chuyenmon_id'] = event.id;
             const array_condition = [
@@ -842,6 +881,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
 
             this.elngUserProfileService.getElngUserProfileByCols(condition_user).subscribe({
                 next: (_resUser) => {
+                    if (requestId !== this.accountRequestId) return;
                     const tmp = [0];
                     _resUser.forEach(f => {
                         tmp.push(f.user_id);
@@ -849,9 +889,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                     this.user_profile_ids = tmp;
                     this.onFirstPageLoad();
                 },
-                error: () => {
-                    this.notificationService.toastError("Tải dữ liệu thất bại")
-                }
+                error: () => this.failAccountLoad(requestId, 'Tải danh sách GV theo đơn vị thất bại.')
             })
         } else {
             this.user_profile_ids = [];

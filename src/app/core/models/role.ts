@@ -7,6 +7,7 @@ export interface Role {
 	ucase_ids : UseCasePermission[],
 	provider : RolePermission[],
 	is_default : number,
+	ordering?: number | string,
 	status : number,
 	created_at? : string,
 	updated_at? : string,

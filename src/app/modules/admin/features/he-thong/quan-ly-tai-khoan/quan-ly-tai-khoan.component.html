@@ -1,5 +1,15 @@
-<div class="layout_component_container" style="padding: 5px;">
-    <div class="scroll-table-layout-set">
+<div class="layout_component_container lecturer-account-list" style="padding: 5px;"
+    [attr.aria-busy]="accountState() === 'loading'">
+    @if (accountState() === 'loading') {
+    <app-loading-progress heading="Đang tải danh sách tài khoản giảng viên..." backdropFilter="none"></app-loading-progress>
+    }
+    @if (accountState() === 'error') {
+    <div class="lecturer-account-list__error" role="alert">
+        <p>{{accountError()}}</p>
+        <button type="button" class="btn btn-primary" (click)="retryLoadAccounts()">Tải lại</button>
+    </div>
+    }
+    <div class="scroll-table-layout-set" [attr.inert]="accountState() !== 'success' ? '' : null">
         <!-- <ovic-table [headerButtons]="headButtons" [menuTemplate]="userMenu" [data]="data" styleClass="tbl-danhSachUser" dataKey="id" rowHover="false" [rows]="15" tableName="Danh sách tài khoản" [tblStructure]="cols" [enableSearch]="false" [globalFilterFields]="['name','email']" (editData)="editUser($event)" (deleteData)="deleteUser($event)" (switch)="switchEvent($event)" (addNewRow)="creatUser(tplCreateAccount)" (onButtonClick)="userActions($event)"></ovic-table>-->
         <ovic-table [headerButtons]="headButtons" [data]="data"
             styleClass="tbl-danhSachUser table-scroll-able table-able-dropdown table-reBorder" dataKey="id"
@@ -10,7 +20,7 @@
             searchType="server" searchPlaceholder="Nhập tên hiển thị rồi nhấn enter"
             (onSearch)="onSearchUser($event)"></ovic-table>
     </div>
-    <div class="page-layout-set">
+    <div class="page-layout-set" [attr.inert]="accountState() !== 'success' ? '' : null">
         <p-paginator #paginator (onPageChange)="onPageChangeUser($event)" [rows]="limit_user" [first]="pag_first"
             [totalRecords]="total_user"></p-paginator>
     </div>
@@ -48,17 +58,17 @@
                                 phải có ít nhất 1 chữ thường, 1 chữ hoa, 1 số và 1 ký tự đặc biệt, dài tối thiểu 8 ký
                                 tự)</span><span class="ovic-mark">*</span></label>
                         <input style="width: auto;" type="password" id="new_password" formControlName="password"
-                            [attr.disabled]=" !changPassState == true ? true : null" autocomplete="off">
+                            [attr.disabled]=" !changPassState == true ? true : null" autocomplete="new-password">
                         @if (isUpdateForm) {
                         <button class="btn btn-checker" [class.checked]="changPassState" (click)="clickChangedPass()"></button>
                         }
                     </div>
                     <div class="form-row">
                         <label for="name">Chọn đơn vị chuyên môn<span class="ovic-mark">*</span></label>
-                        <ovic-dropdown [disabled]="!addDropdown" (onChange)="loadBomon($event)"
-                            [options]="list_donvi_chuyenmon" [defaultValue]="f['donvi_chuyenmon_id'].value"
+                        <ovic-dropdown (onChange)="loadBomon($event)"
+                            [options]="accountDepartmentOptions" [defaultValue]="f['donvi_chuyenmon_id'].value"
                             optionId="id" optionLabel="title" [formField]="f['donvi_chuyenmon_id']"
-                            placeholder="---------" [showClear]="false"></ovic-dropdown>
+                            placeholder="---------" [showClear]="true"></ovic-dropdown>
                     </div>
                     <div class="form-row">
                         <label for="name">Chọn bộ môn<span class="ovic-mark"></span></label>

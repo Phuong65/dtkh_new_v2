@@ -1,3 +1,25 @@
+.lecturer-account-list {
+    position: relative;
+}
+
+.lecturer-account-list__error {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    background: #fff;
+    color: #b42318;
+    text-align: center;
+}
+
+.lecturer-account-list__error p {
+    margin: 0;
+}
+
 .btn-update {
     margin: 5px;
 }
