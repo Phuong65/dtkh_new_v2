@@ -353,7 +353,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     loadPageEvent(page) {
         // this.notificationService.isProcessing(true);
         const option: ConditionOption = {
-            condition: [{ conditionName: 'role_ids', condition: OvicQueryCondition.notLike, value: '%"'.concat(this.auth.user.role_ids[0], '"%'), orWhere: 'and' }],
+            condition: [{ conditionName: 'role_ids', condition: OvicQueryCondition.notLike, value: '%'.concat(this.auth.roles[0]['id'].toString(), '%'), orWhere: 'and' }],
             set: [],
             page: page
         }

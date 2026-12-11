@@ -110,3 +110,154 @@
 .flex-footer-right{
     display: flex;
 }
+
+/* Restore the lecturer-account table toolbar without changing shared tables. */
+:host ::ng-deep .p-datatable-header .search-block {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+:host ::ng-deep .p-datatable-header .search-block .input-search-locally {
+    flex: 0 0 250px;
+    width: 250px;
+    min-width: 0;
+}
+
+:host ::ng-deep .p-datatable-header .search-block .p-select {
+    flex: 0 0 249px;
+    width: 249px;
+    min-width: 0;
+    height: 30px;
+    margin-left: 14px !important;
+    border-radius: 0;
+    border-color: #ced4da;
+}
+
+:host ::ng-deep .p-datatable-header .search-block .p-select-label {
+    padding: 0 5px;
+    color: #333;
+    line-height: 28px !important;
+}
+
+:host ::ng-deep .p-datatable-header .search-block .p-select-dropdown {
+    width: 42px;
+    height: 28px;
+    color: #6c757d;
+}
+
+:host ::ng-deep .p-datatable-header .search-block .p-button-primary {
+    padding: 10px 15px;
+    column-gap: 0;
+    color: #fff;
+    background: #3b82f6;
+    border-color: #3b82f6;
+}
+
+:host ::ng-deep .table-reBorder table {
+    table-layout: fixed;
+}
+
+:host ::ng-deep .table-reBorder .p-datatable-thead > tr > th {
+    background: #f8f9fa;
+}
+
+:host ::ng-deep .table-reBorder .p-datatable-thead > tr > th:nth-child(n+3):nth-last-child(n+3),
+:host ::ng-deep .table-reBorder .p-datatable-tbody > tr > td:nth-child(n+3):nth-last-child(n+3) {
+    text-align: left;
+}
+
+:host ::ng-deep .page-layout-set .p-paginator {
+    gap: 0;
+    color: #6c757d;
+}
+
+:host ::ng-deep .page-layout-set .p-paginator button {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    margin: 2px;
+    border-radius: 0;
+}
+
+:host ::ng-deep .page-layout-set .p-paginator .p-paginator-page-selected {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+@media (max-width: 1000px) {
+    :host ::ng-deep .p-datatable-header .search-block {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        row-gap: 6px;
+    }
+}
+
+/* Match the original lecturer drawer checkbox geometry. */
+::ng-deep .lecturer-account-form .mat-mdc-checkbox {
+    height: 29px;
+    --mat-checkbox-state-layer-size: 20px;
+    --mat-checkbox-touch-target-size: 20px;
+    --mat-checkbox-touch-target-display: none;
+    --mat-checkbox-label-text-color: #333;
+}
+
+::ng-deep .lecturer-account-form .mat-mdc-checkbox .mdc-form-field {
+    height: 24px;
+    align-items: center;
+}
+
+::ng-deep .lecturer-account-form .mat-mdc-checkbox .mdc-checkbox {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    margin-right: 8px;
+}
+
+::ng-deep .lecturer-account-form .mat-mdc-checkbox .mdc-checkbox__background {
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 0;
+}
+
+::ng-deep .lecturer-account-form .mat-mdc-checkbox .mat-mdc-checkbox-touch-target {
+    display: none;
+}
+
+::ng-deep .lecturer-account-form .mat-mdc-checkbox .mdc-checkbox__native-control {
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+}
+
+::ng-deep .lecturer-account-form .mat-mdc-checkbox .mdc-label {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+    color: #333;
+}
+
+::ng-deep .lecturer-account-form .p-select {
+    border-radius: 0;
+    border-color: #ced4da;
+}
+
+::ng-deep .lecturer-account-form .p-select-label {
+    padding: 0 5px;
+    line-height: 28px !important;
+    color: #495057;
+}
+
+::ng-deep .lecturer-account-form .p-select-dropdown {
+    width: 42px;
+    height: 28px;
+    color: #6c757d;
+}
