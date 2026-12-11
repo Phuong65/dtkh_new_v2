@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal, OnInit, viewChild, ElementRef, TemplateRef } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, inject, signal, OnInit, viewChild, ElementRef, TemplateRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -13,7 +13,7 @@ import { Role } from '@core/models/role';
 import { HeDt } from '@modules/shared/models/he-dt';
 import { HeDtService } from '@modules/shared/services/he-dt.service';
 import { lowestOrderedRoleId } from './account-role-filter';
-import { normalizeProfileTrainingIds, validateProfileTrainingIds } from './user-profile-training-systems';
+import { normalizeProfileTrainingIds, profileTrainingLabel, validateProfileTrainingIds } from './user-profile-training-systems';
 import { OvicRightContextMenu } from '@shared/models/ovic-right-context-menu';
 import { ProfileService } from '@core/services/profile.service';
 import { map, mergeMap } from 'rxjs/operators';
@@ -69,6 +69,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     private router = inject(Router);
     private readonly heDtService = inject(HeDtService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly changeDetector = inject(ChangeDetectorRef);
+    private pageTrainingProfiles: Map<number, ElngUserProfile> | null = null;
     private formRequestId = 0;
     private accountRequestId = 0;
     private retryAccountRequest: () => void = () => this.loadRolesValid();
@@ -132,6 +134,14 @@ export class QuanLyTaiKhoanComponent implements OnInit {
             innerData: true,
             rowClass: '',
             header: 'Vai trò',
+            sortable: false,
+            headClass: ''
+        },
+        {
+            fieldType: 'normal',
+            field: ['he_dt_label'],
+            rowClass: '',
+            header: 'Hệ đào tạo',
             sortable: false,
             headClass: ''
         }
@@ -434,6 +444,7 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                     return u;
                 });
                 this.data = _user.data;
+                this.loadTrainingProfilesForPage(requestId, _user.data);
                 this.accountState.set('success');
                 this.accountError.set('');
                 this.notificationService.isProcessing(false);
@@ -538,6 +549,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                 }
                 this.trainingSystems.set(rows.map(row => ({ ...row, id: Number(row.id) })));
                 this.trainingState.set('success');
+                if (this.pageTrainingProfiles) this.applyTrainingLabels(this.pageTrainingProfiles);
+                this.changeDetector.markForCheck();
             },
             error: () => {
                 this.trainingState.set('error');
@@ -924,6 +937,36 @@ export class QuanLyTaiKhoanComponent implements OnInit {
 
     retryLoadAccounts(): void {
         this.retryAccountRequest();
+    }
+
+    private loadTrainingProfilesForPage(requestId: number, users: User[]): void {
+        const ids = users.map(user => Number(user.id)).filter(id => Number.isSafeInteger(id) && id > 0);
+        if (!ids.length) { this.pageTrainingProfiles = new Map(); return; }
+        const condition: ConditionOption = {
+            condition: [],
+            set: [{ label: 'include', value: ids.join(',') }, { label: 'include_by', value: 'user_id' }, { label: 'limit', value: '-1' }],
+            page: null
+        };
+        this.elngUserProfileService.getElngUserProfileByCols(this.httpHelper.paramsConditionBuilder(condition.condition).set('include', ids.join(',')).set('include_by', 'user_id').set('limit', '-1'))
+            .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+                next: profiles => {
+                    if (requestId !== this.accountRequestId) return;
+                    this.pageTrainingProfiles = new Map((profiles || []).map(profile => [Number(profile.user_id), profile]));
+                    this.applyTrainingLabels(this.pageTrainingProfiles);
+                    this.changeDetector.markForCheck();
+                },
+                error: () => {
+                    if (requestId !== this.accountRequestId) return;
+                    this.pageTrainingProfiles = new Map();
+                    this.data.forEach(user => user['he_dt_label'] = 'Chưa phân hệ');
+                    this.changeDetector.markForCheck();
+                }
+            });
+    }
+
+    private applyTrainingLabels(profiles: Map<number, ElngUserProfile>): void {
+        const systems = this.trainingSystems();
+        this.data.forEach(user => user['he_dt_label'] = profileTrainingLabel(profiles.get(Number(user.id))?.he_dt, systems));
     }
 
     private failAccountLoad(requestId: number, message: string): void {
