@@ -12,7 +12,7 @@ export function profileTrainingLabel(value: unknown, systems: readonly HeDt[]): 
     let ids: number[];
     try { ids = normalizeProfileTrainingIds(value); }
     catch { return 'Dữ liệu hệ đào tạo không hợp lệ'; }
-    if (!ids.length) return 'Chưa phân hệ';
+    if (!ids.length) return '-';
     const names = new Map(systems.map(item => [Number(item.id), item.title]));
     return ids.map(id => names.get(id) || `Hệ #${id}`).join(', ');
 }

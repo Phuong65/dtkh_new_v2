@@ -443,7 +443,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                     u['u_role'] = uRoles.join(', ');
                     return u;
                 });
-                this.data = _user.data;
+                this.pageTrainingProfiles = null;
+                this.data = _user.data.map(user => ({ ...user, he_dt_label: 'Đang tải...' }));
                 this.loadTrainingProfilesForPage(requestId, _user.data);
                 this.accountState.set('success');
                 this.accountError.set('');
@@ -942,12 +943,11 @@ export class QuanLyTaiKhoanComponent implements OnInit {
     private loadTrainingProfilesForPage(requestId: number, users: User[]): void {
         const ids = users.map(user => Number(user.id)).filter(id => Number.isSafeInteger(id) && id > 0);
         if (!ids.length) { this.pageTrainingProfiles = new Map(); return; }
-        const condition: ConditionOption = {
-            condition: [],
-            set: [{ label: 'include', value: ids.join(',') }, { label: 'include_by', value: 'user_id' }, { label: 'limit', value: '-1' }],
-            page: null
-        };
-        this.elngUserProfileService.getElngUserProfileByCols(this.httpHelper.paramsConditionBuilder(condition.condition).set('include', ids.join(',')).set('include_by', 'user_id').set('limit', '-1'))
+        const params = this.httpHelper.paramsConditionBuilder([])
+            .set('include', ids.join(','))
+            .set('include_by', 'user_id')
+            .set('limit', '-1');
+        this.elngUserProfileService.getElngUserProfileByCols(params)
             .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
                 next: profiles => {
                     if (requestId !== this.accountRequestId) return;
@@ -957,8 +957,8 @@ export class QuanLyTaiKhoanComponent implements OnInit {
                 },
                 error: () => {
                     if (requestId !== this.accountRequestId) return;
-                    this.pageTrainingProfiles = new Map();
-                    this.data.forEach(user => user['he_dt_label'] = 'Chưa phân hệ');
+                    this.pageTrainingProfiles = null;
+                    this.data = this.data.map(user => ({ ...user, he_dt_label: 'Không tải được hệ đào tạo' }));
                     this.changeDetector.markForCheck();
                 }
             });
@@ -966,7 +966,11 @@ export class QuanLyTaiKhoanComponent implements OnInit {
 
     private applyTrainingLabels(profiles: Map<number, ElngUserProfile>): void {
         const systems = this.trainingSystems();
-        this.data.forEach(user => user['he_dt_label'] = profileTrainingLabel(profiles.get(Number(user.id))?.he_dt, systems));
+        this.data = this.data.map(user => ({
+            ...user,
+            he_dt_label: profileTrainingLabel(profiles.get(Number(user.id))?.he_dt, systems)
+        }));
+        this.changeDetector.markForCheck();
     }
 
     private failAccountLoad(requestId: number, message: string): void {
